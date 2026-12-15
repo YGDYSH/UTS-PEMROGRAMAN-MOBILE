@@ -3,6 +3,7 @@
     'label' => null,
     'options' => [],
     'placeholder' => null,
+    'value' => null,
     'hint' => null,
     'error' => $errors->first($name),
 ])

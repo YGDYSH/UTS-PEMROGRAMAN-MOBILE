@@ -2,6 +2,7 @@
     'name',
     'label' => null,
     'type' => 'text',
+    'value' => null,
     'hint' => null,
     'help' => null,
     'error' => $errors->first($name),

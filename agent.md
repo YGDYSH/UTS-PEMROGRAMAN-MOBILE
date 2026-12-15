@@ -287,9 +287,9 @@ Do not add new features.
 ## 11. Progress list (update after each finished phase)
 
 - [x] Phase 1 — Design system, layouts, components
-- [ ] Phase 3 — Auth views and error pages
-- [ ] Phase 4 — Landing page and BMI calculator
-- [ ] Phase 5 — Onboarding and Profile
+- [x] Phase 3 — Auth views and error pages
+- [x] Phase 4 — Landing page and BMI calculator
+- [x] Phase 5 — Onboarding and Profile
 - [ ] Phase 7 — Workout Program CRUD
 - [ ] Phase 8 — Workout session and history
 - [ ] Phase 9 — Body logs, progress, charts

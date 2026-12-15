@@ -22,7 +22,7 @@ $toneClass = $tones[$tone] ?? $tones['default'];
         value="{{ $value }}" @checked((bool) $checked)
         class="peer sr-only">
 
-    <span class="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 py-2 rounded-full border text-xs sm:text-sm
+    <span class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-full border text-xs sm:text-sm
         bg-white text-navy border-slate-300 hover:border-primary/60 transition-colors duration-150
         focus-within:ring-2 focus-within:ring-primary/40 focus-within:ring-offset-1
         {{ $toneClass }}">

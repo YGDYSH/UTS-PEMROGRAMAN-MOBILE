@@ -7,13 +7,15 @@
     'confirmText' => 'Hapus',
     'cancelText' => 'Batal',
     'maxWidth' => 'max-w-sm',
+    'open' => false,
 ])
 
 @php
 $modalName = 'confirm-delete-' . md5($action);
 @endphp
 
-<x-modal :name="$modalName" :title="$title" :max-width="$maxWidth">
+<x-modal :name="$modalName" :title="$title" :max-width="$maxWidth"
+    x-init="open = {{ $open ? 'true' : 'false' }}">
     @isset($trigger)
         <x-slot name="trigger">
             {{ $trigger }}
@@ -27,17 +29,24 @@ $modalName = 'confirm-delete-' . md5($action);
         @endif
     </p>
 
-    <div class="flex justify-end gap-2 mt-6">
-        <x-button variant="ghost" size="sm" x-on:click="$dispatch('close-modal', {{ json_encode($modalName) }})">
-            {{ $cancelText }}
-        </x-button>
-        <form action="{{ $action }}" method="POST" x-on:submit="$dispatch('close-modal', {{ json_encode($modalName) }})">
-            @csrf
-            @method(strtoupper($method))
+    <form action="{{ $action }}" method="POST" class="mt-6 space-y-4"
+        x-on:submit="$dispatch('close-modal', {{ json_encode($modalName) }})">
+        @csrf
+        @method(strtoupper($method))
+
+        @isset($fields)
+            <div>{{ $fields }}</div>
+        @endisset
+
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+            <x-button type="button" variant="ghost" size="sm"
+                x-on:click="$dispatch('close-modal', {{ json_encode($modalName) }})">
+                {{ $cancelText }}
+            </x-button>
             <x-button type="submit" variant="danger" size="sm">
                 <x-icon name="trash" class="w-4 h-4" />
                 {{ $confirmText }}
             </x-button>
-        </form>
-    </div>
+        </div>
+    </form>
 </x-modal>

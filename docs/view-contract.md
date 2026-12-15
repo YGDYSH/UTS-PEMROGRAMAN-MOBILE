@@ -12,7 +12,11 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 
 | URL | View | Variabel | Catatan |
 |---|---|---|---|
-| `/preview/ui` — sebenarnya `/_preview/ui` (lihat `routes/preview.php`) | `ui-preview` | tidak ada | Halaman papan tinjau semua komponen. Boleh aman dihapus di produksi. |
+| `/_preview/ui` (lihat `routes/preview.php`) | `ui-preview` | tidak ada | Halaman papan tinjau semua komponen. Boleh aman dihapus di produksi. |
+| `/_preview/landing` | `landing` | `$quote` (object dummy) | FRONTEND-PREVIEW Phase 4 — data dummy. |
+| `/_preview/bmi` | `bmi` | `$inputs`, `$result` (array dummy) | FRONTEND-PREVIEW Phase 4 — simulasi hasil server. |
+| `/_preview/onboarding` | `onboarding` | `$equipment`, `$conditions` (array dummy) | FRONTEND-PREVIEW Phase 5 — wizard 4 langkah. |
+| `/_preview/profile` | `profile.edit` | `$user`, `$profile`, `$bmiData`, `$bodyLogs`, `$equipmentList`, `$conditionsList` (dummy) | FRONTEND-PREVIEW Phase 5 — user login disimulasikan di closure preview. |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
 
@@ -42,6 +46,57 @@ memastikan route dengan nama tersebut ada, frontend nanti diganti ke `route(...)
 
 Data halaman (dashboard, program, dll.) akan didokumentasikan di file ini
 setiap selesai fase.
+
+---
+
+## Fase 3 — Auth views dan halaman error
+
+| URL (nama route) | View | Variabel | Field form / catatan |
+|---|---|---|---|
+| `GET /login` (`login`) | `auth.login` | — | `POST login`: `email`, `password`, `remember` (checkbox opsional). Tampilkan `session('status')`. |
+| `GET /register` (`register`) | `auth.register` | — | `POST register`: `name`, `email`, `password`, `password_confirmation`, `terms` (checkbox, required di sisi klien). |
+| `GET /forgot-password` (`password.request`) | `auth.forgot-password` | — | `POST password.email`: `email`. |
+| `GET /reset-password/{token}` (`password.reset`) | `auth.reset-password` | `$request` (token, email) | `POST password.store`: `token`, `email`, `password`, `password_confirmation`. |
+| `GET /confirm-password` (`password.confirm`) | `auth.confirm-password` | — | `POST password.confirm`: `password`. |
+| `GET /verify-email` (`verification.notice`) | `auth.verify-email` | — | `POST verification.send` (CSRF), tombol keluar `POST logout`. |
+| Error 403 | `errors.403` | — | Layout `x-guest-public-layout`, tombol "Kembali ke Beranda" → `/`. |
+| Error 404 | `errors.404` | — | Layout `x-guest-public-layout`, tombol "Kembali ke Beranda" → `/`. |
+| Error 419 | `errors.419` | — | Layout `x-guest-public-layout`, tombol "Kembali ke Beranda" → `/`. |
+| Error 500 | `errors.500` | — | Layout `x-guest-public-layout`, tombol "Kembali ke Beranda" → `/`. |
+
+Komponen baru: `submit-button` (tombol submit + spinner otomatis dalam scope Alpine `loading`), `password-input` (input password dengan toggle tampilkan/sembunyikan). Keduanya memakai props yang sama dengan `button`/`input` (`name`, `label`, `hint`, `error`).
+
+Catatan: `x-app-layout` kini merender dokumen HTML lengkap (`<!DOCTYPE>`, `<head>` via `x-site-head`, `@vite`), dan menu Dashboard admin hanya aktif tepat di `/admin`.
+
+---
+
+## Fase 4 — Landing page dan Kalkulator BMI
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /` (nama route `landing`/`/` lihat `routes/web.php`) | `landing` | `$quote` — object `{ quote_text: string, author: string }` (controller sudah memberi fallback) | Layout `<x-guest-public-layout :transparent="true">`. Data dummy preview: `/_preview/landing`. |
+| `GET /kalkulator-bmi` (`bmi`) | `bmi` | `$result` — `null` atau array `{ bmi: float, category: string, badge_color: string, badge_tone: string, min_ideal_weight: float, max_ideal_weight: float, gauge_percentage: float, advice: string }`; `$inputs` — `{ gender: string, age: int, height: int|float, weight: int|float }` (default `pria`, 25, 165, 60) | Data dummy preview: `/_preview/bmi`. |
+| `POST /kalkulator-bmi` (`bmi.calculate`) | — (redirect balik ke `bmi`) | — | Field form: `gender` (`pria`\|`wanita`), `age` (18–100), `height` (100–250 cm), `weight` (20–300 kg). Validasi server ditampilkan inline; error memakai `$errors` dan `old()` dipakai untuk mengisi ulang input. |
+
+Catatan logika BMI live (Alpine) disamakan dengan `BmiService`: BMI dibulatkan 1 desimal sebelum kategori; batas `< 18.5` Kurus, `<= 25.0` Normal, `<= 27.0` Gemuk, `> 27.0` Obesitas; berat ideal `18.5 × tinggi(m)²` s.d. `25.0 × tinggi(m)²`; gauge memakai skala 14–34 (`((bmi - 14) / 20) * 100`, di-clamp 0–100). Halaman memuat `x-bmi-note` di kartu hasil dan `x-health-disclaimer` di bawah konten. CTA: guest diarahkan ke `/register`/`/login`; user login melihat tombol "Buat Program dari Hasil Ini" ke `/programs/create` (tombol "Simpan ke Riwayat" diaktifkan pada Phase 9 saat form POST `/body-logs` ditambahkan).
+
+---
+
+## Fase 5 — Onboarding wizard dan Profile
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /onboarding` (`onboarding.show`) | `onboarding` | `$equipment` — array nama alat latihan; `$conditions` — array nama kondisi tubuh | Halaman wizard standalone (`x-site-head`), bukan `x-app-layout`. `$equipment` fallback frontend memuat "Tanpa Alat (Bodyweight)", "Dumbbell Ringan (1-3 kg)", "Matras Olahraga", "Resistance Band", "Kursi Kokoh", dan frontend menambahkan "Gym Lengkap" bila belum ada. |
+| `POST /onboarding` (`onboarding.store`) | — (redirect ke `dashboard`) | — | Satu form final untuk 4 langkah. Field: `gender` (`pria`\|`wanita`), `birth_date` (date, wajib di UI), `height_cm` (100–250), `current_weight_kg` (20–300), `activity_level` (`sedentary`\|`light`\|`moderate`\|`active`), `fitness_level` (`beginner`\|`intermediate`\|`advanced`), `goal_type` (`lose_weight`\|`build_muscle`\|`stamina`\|`maintain`), `target_weight_kg` (20–300, wajib di UI), `target_weeks` (1–52, wajib di UI), `equipped_tools[]` (opsional, multi), `joint_conditions[]` (opsional, multi, kosong = tidak ada keluhan). |
+| `GET /profile` (`profile.edit`, juga dengan `?tab=data-diri\|tujuan\|alat\|kondisi\|akun`) | `profile.edit` | `$user` (model User: `name`, `email`), `$profile` (model/null `UserProfile`: `gender`, `birth_date`, `height_cm`, `current_weight_kg`, `target_weight_kg`, `target_weeks`, `activity_level`, `fitness_level`, `goal_type`, `equipped_tools[]`, `joint_conditions[]`, `streak_count`, accessor `age`), `$bmiData` (array/null hasil `BmiService::calculate`, bentuk sama dengan Fase 4), `$bodyLogs` (collection maks. 4 `BodyLog`: `weight_kg`, `bmi_value`, `log_date`, `notes`), `$equipmentList` (array nama alat), `$conditionsList` (array nama kondisi) | Memakai `<x-app-layout title="Profil Kebugaran">`. Tab Data Diri menampilkan ringkasan fisik readonly + kartu BMI (`x-bmi-note`) + riwayat berat mini; tombol "Perbarui Data" mengarah ke `onboarding.show`. |
+| `PATCH /profile/goal` (`profile.goal.update`) | — (redirect `profile.edit`) | — | Form tab Tujuan & Target: `goal_type`, `target_weight_kg` (20–300, opsional), `target_weeks` (1–52, opsional), `activity_level`, `fitness_level`. `@method('PATCH')` + `@csrf`. |
+| `PATCH /profile/equipment` (`profile.equipment.update`) | — (redirect `profile.edit`) | — | Form tab Alat: `equipped_tools[]` (multi checkbox via `x-chip`, opsional; backend fallback `['Tanpa Alat']` bila kosong). `@method('PATCH')` + `@csrf`. |
+| `PATCH /profile/conditions` (`profile.conditions.update`) | — (redirect `profile.edit`) | — | Form tab Kondisi: `joint_conditions[]` (multi checkbox + tombol "Tidak Ada Keluhan" yang mengosongkan pilihan; kosong = tanpa kondisi). Wajib menampilkan `x-health-disclaimer`. `@method('PATCH')` + `@csrf`. |
+| `PATCH /profile` (`profile.update`) | — (redirect `profile.edit` dengan `status=profile-updated`) | — | Form tab Akun — Informasi Akun: `name`, `email`. `@method('PATCH')` + `@csrf`. |
+| `PATCH /profile/password` (`profile.password.update`) | — (redirect `profile.edit`) | — | Form tab Akun — Ubah Kata Sandi: `current_password`, `password`, `password_confirmation`. `@method('PATCH')` + `@csrf`. |
+| `DELETE /profile` (`profile.destroy`) | — (redirect `/`) | — | Form hapus akun memakai `<x-confirm-delete>` dengan field `password` di dalam modal (error dibaca dari `$errors->userDeletion->first('password')`; modal otomatis terbuka bila error). `@method('DELETE')` + `@csrf`. |
+
+Catatan Phase 5: `confirm-delete` mendapat prop opsional `open` (modal otomatis terbuka, dipakai untuk error validasi hapus akun) dan slot bernama `fields` (isi field tambahan di dalam form konfirmasi). Komponen `input`, `select`, `textarea` kini menerima prop `value` agar nilai awal profil dapat diisi tanpa menunggu `old()`. Semua 5 form di halaman profil memiliki `x-data="{ loading: false }"`, `x-on:submit="loading = true"`, dan tombol `<x-submit-button>`. Tab awal mengikuti `?tab=` atau error validasi yang relevan.
 
 ---
 
