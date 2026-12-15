@@ -17,6 +17,10 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 | `/_preview/bmi` | `bmi` | `$inputs`, `$result` (array dummy) | FRONTEND-PREVIEW Phase 4 — simulasi hasil server. |
 | `/_preview/onboarding` | `onboarding` | `$equipment`, `$conditions` (array dummy) | FRONTEND-PREVIEW Phase 5 — wizard 4 langkah. |
 | `/_preview/profile` | `profile.edit` | `$user`, `$profile`, `$bmiData`, `$bodyLogs`, `$equipmentList`, `$conditionsList` (dummy) | FRONTEND-PREVIEW Phase 5 — user login disimulasikan di closure preview. |
+| `/_preview/programs` | `programs.index` | `$plans` (paginator dummy) | FRONTEND-PREVIEW Phase 7 — grid program + pencarian/filter dummy. |
+| `/_preview/programs/create` | `programs.create` | `$allExercises`, `$safeExercises`, `$excludedExercises` (dummy) | FRONTEND-PREVIEW Phase 7 — form buat program. |
+| `/_preview/programs/edit` | `programs.edit` | `$plan`, `$allExercises`, `$safeExercises`, `$excludedExercises` (dummy) | FRONTEND-PREVIEW Phase 7 — form edit program (termasuk contoh peringatan konflik). |
+| `/_preview/programs/show` | `programs.show` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 7 — detail program. |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
 
@@ -97,6 +101,28 @@ Catatan logika BMI live (Alpine) disamakan dengan `BmiService`: BMI dibulatkan 1
 | `DELETE /profile` (`profile.destroy`) | — (redirect `/`) | — | Form hapus akun memakai `<x-confirm-delete>` dengan field `password` di dalam modal (error dibaca dari `$errors->userDeletion->first('password')`; modal otomatis terbuka bila error). `@method('DELETE')` + `@csrf`. |
 
 Catatan Phase 5: `confirm-delete` mendapat prop opsional `open` (modal otomatis terbuka, dipakai untuk error validasi hapus akun) dan slot bernama `fields` (isi field tambahan di dalam form konfirmasi). Komponen `input`, `select`, `textarea` kini menerima prop `value` agar nilai awal profil dapat diisi tanpa menunggu `old()`. Semua 5 form di halaman profil memiliki `x-data="{ loading: false }"`, `x-on:submit="loading = true"`, dan tombol `<x-submit-button>`. Tab awal mengikuti `?tab=` atau error validasi yang relevan.
+
+---
+
+## Fase 7 — Workout Program CRUD
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /programs` (`programs.index`) | `programs.index` | `$plans` — `LengthAwarePaginator` berisi `WorkoutPlan` dengan relasi `items.exercise` sudah dimuat (9 per halaman, `withQueryString()`). Query string: `search` (filter nama), `goal` (filter `goal_type`). | Grid kartu (nama, badge tujuan, level turunan dari difficulty gerakan, jumlah gerakan & set, chip hari `days`, alat dari `required_tools`), kebab menu Edit/Hapus, pencarian & filter GET, pagination `{{ $plans->links() }}`, empty state, modal `confirm-delete` per program. |
+| `GET /programs/create` (`programs.create`) | `programs.create` | `$allExercises`, `$safeExercises`, `$excludedExercises` — collection `Exercise` (item hasil filter membawa properti dinamis `is_conflict` dan `exclude_reason`). | Form dinamis Alpine; konfigurasi data dikirim lewat `<script type="application/json" id="program-form-config">`. Modul `programForm` ada di `resources/js/program-form.js` dan didaftarkan di `resources/js/app.js`. |
+| `GET /programs/{program}` (`programs.show`) | `programs.show` | `$plan` — model `WorkoutPlan` dengan relasi `items.exercise` (controller mengirim `['plan' => $program]`). | Detail program + daftar gerakan, tombol Edit & Hapus (`confirm-delete`). Tombol **Mulai Latihan** sengaja disabled sampai Phase 8 (akan diarahkan ke `route('programs.session', $plan)`). |
+| `GET /programs/{program}/edit` (`programs.edit`) | `programs.edit` | `$plan` (dengan `items.exercise`), `$allExercises`, `$safeExercises`, `$excludedExercises`. | Form edit terisi dari `$plan` (fallback `old()`), submit `PUT /programs/{program}`. |
+| `POST /programs` (`programs.store`) | redirect `programs.index` | — | Field: `name` (required, max 255), `goal_type` (`lose_weight`\|`build_muscle`\|`stamina`\|`maintain`), `days[]` (`mon`\|`tue`\|`wed`\|`thu`\|`fri`\|`sat`\|`sun`, min 1), `notes` (nullable, max 1000), `items[]` (min 1): `items[i][exercise_id]` (nullable integer), `items[i][sets]` (1–10), `items[i][reps]` (1–100), `items[i][rest_seconds]` (0–300), `items[i][unit]` (`repetisi`\|`detik`), `items[i][sort_order]` (urutan = index + 1). `@csrf`. |
+| `PUT /programs/{program}` (`programs.update`) | redirect `programs.index` | — | Field sama dengan `store`; memakai `@csrf` + `@method('PUT')`. |
+| `DELETE /programs/{program}` (`programs.destroy`) | redirect `programs.index` | — | Form hapus di dalam modal `<x-confirm-delete>` dengan `@csrf` + `@method('DELETE')`. |
+| `POST /programs/auto` (`programs.auto`) | JSON | — | Body JSON `{ goal_type, days_per_week }` + header `X-CSRF-TOKEN` & `Accept: application/json` (dikirim lewat `fetch` dari tombol "Buat Program Otomatis"). Response yang dipakai: `{ name, goal_type, days, notes, items: [{ exercise_id, sets, reps, rest_seconds, unit }] }`; form langsung diisi dan tetap bisa diedit sebelum disimpan. |
+
+Catatan Phase 7:
+- Tidak ada file desain `programs-*` di `/design`, jadi tampilan mengikuti design system yang berlaku (card, badge, chip, tombol 44px).
+- Level program di kartu index diturunkan dari difficulty gerakan pada `items`: ada `advanced` → Lanjut, ada `intermediate` → Menengah, selain itu Pemula.
+- Peringatan konflik pada baris latihan memakai flag `is_conflict` / `exclude_reason` dari data `$excludedExercises` (bukan error validasi; user tetap boleh menyimpan). Pilihan `showAll` menampilkan semua `$allExercises` dengan urutan gerakan aman lebih dulu.
+- Validasi klien di Alpine mencegah submit jika nama kosong, hari belum dipilih, daftar latihan kosong, atau ada baris tanpa gerakan; error server tetap ditampilkan di ringkasan atas form dan `@error` masing-masing field.
+- Stepper set (1–10), target (1–100), dan istirahat (0–300, langkah 5) memakai tombol ± 44px; field names mengikuti index array `items[i][...]`.
 
 ---
 

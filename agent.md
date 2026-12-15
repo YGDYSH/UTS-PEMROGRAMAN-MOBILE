@@ -290,7 +290,7 @@ Do not add new features.
 - [x] Phase 3 — Auth views and error pages
 - [x] Phase 4 — Landing page and BMI calculator
 - [x] Phase 5 — Onboarding and Profile
-- [ ] Phase 7 — Workout Program CRUD
+- [x] Phase 7 — Workout Program CRUD
 - [ ] Phase 8 — Workout session and history
 - [ ] Phase 9 — Body logs, progress, charts
 - [ ] Phase 10 — User dashboard

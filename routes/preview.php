@@ -6,7 +6,236 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('_preview')->group(function () {
+// FRONTEND-PREVIEW — Phase 7: helper data dummy program latihan.
+$previewLogin = function (): void {
+    $user = new \App\Models\User();
+    $user->forceFill([
+        'name' => 'Rina Pratiwi',
+        'email' => 'rina.pratiwi@example.com',
+    ]);
+    $user->id = 1;
+    \Illuminate\Support\Facades\Auth::setUser($user);
+};
+
+$previewExercise = function (array $data) {
+    $exercise = new \App\Models\Exercise();
+    $exercise->forceFill($data);
+    return $exercise;
+};
+
+$previewExerciseLibrary = function () use ($previewExercise): array {
+    $base = [
+        [
+            'id' => 1,
+            'name' => 'Wall Push-up',
+            'primary_muscle' => 'Dada & Lengan',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Variasi push-up ramah pemula yang mengurangi beban pada pergelangan tangan dan bahu.',
+            'instructions' => 'Berdiri menghadap dinding, letakkan telapak tangan sejajar bahu, tekuk siku hingga dada mendekati dinding, lalu dorong kembali.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 2,
+            'name' => 'Glute Bridge',
+            'primary_muscle' => 'Panggul & Paha Belakang',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 15,
+            'sets_default' => 3,
+            'description' => 'Menguatkan otot panggul dan paha belakang tanpa membebani lutut.',
+            'instructions' => 'Berbaring telentang dengan lutut ditekuk, angkat panggul hingga badan dan paha membentuk garis lurus, tahan sebentar lalu turunkan perlahan.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 3,
+            'name' => 'Bird-Dog',
+            'primary_muscle' => 'Punggung Bawah & Core',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 10,
+            'sets_default' => 3,
+            'description' => 'Melatih keseimbangan dan stabilitas inti tubuh dengan gerakan merangkak.',
+            'instructions' => 'Posisi merangkak, luruskan tangan kanan dan kaki kiri secara bersamaan, tahan 2 detik, lalu ganti sisi.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 4,
+            'name' => 'Standing Knee Raises',
+            'primary_muscle' => 'Perut & Kardio Rendah Dampak',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 15,
+            'sets_default' => 3,
+            'description' => 'Gerakan kardio ringan untuk meningkatkan detak jantung tanpa melompat.',
+            'instructions' => 'Berdiri tegak, angkat lutut kanan ke arah perut, turunkan, lalu ganti lutut kiri secara bergantian.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 5,
+            'name' => 'Dumbbell Shoulder Press',
+            'primary_muscle' => 'Bahu & Lengan',
+            'difficulty' => 'intermediate',
+            'required_tools' => ['Dumbbell Ringan'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 10,
+            'sets_default' => 3,
+            'description' => 'Menguatkan otot bahu dan lengan atas dengan beban ringan.',
+            'instructions' => 'Pegang dumbbell di samping bahu, dorong ke atas hingga lengan hampir lurus, lalu turunkan perlahan.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 6,
+            'name' => 'Chair Squat',
+            'primary_muscle' => 'Kaki & Paha',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => ['Nyeri Lutut Parah'],
+            'duration_seconds' => 45,
+            'reps_default' => 10,
+            'sets_default' => 3,
+            'description' => 'Squat ke kursi untuk melatih kekuatan kaki dengan bantuan keseimbangan.',
+            'instructions' => 'Berdiri di depan kursi, turunkan panggul perlahan hingga menyentuh kursi, lalu berdiri kembali.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 7,
+            'name' => 'Pull-up',
+            'primary_muscle' => 'Punggung & Lengan',
+            'difficulty' => 'advanced',
+            'required_tools' => ['Gym Lengkap'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 8,
+            'sets_default' => 3,
+            'description' => 'Menguatkan otot punggung dan lengan dengan menggantung di palang.',
+            'instructions' => 'Gantung di palang dengan telapak tangan menghadap depan, tarik tubuh ke atas hingga dagu melewati palang, lalu turun perlahan.',
+            'is_active' => true,
+        ],
+    ];
+
+    $all = collect($base)->map(fn ($row) => $previewExercise($row))->values();
+    $safeIds = [1, 2, 3, 4, 5];
+    $excludedMeta = [
+        6 => ['is_conflict' => true, 'exclude_reason' => 'Hindari: nyeri lutut parah'],
+        7 => ['is_conflict' => false, 'exclude_reason' => 'Butuh: gym lengkap'],
+    ];
+
+    $safe = collect();
+    foreach ($safeIds as $id) {
+        $exercise = clone $all->firstWhere('id', $id);
+        $exercise->is_conflict = false;
+        $safe->push($exercise);
+    }
+
+    $excluded = collect();
+    foreach ($excludedMeta as $id => $meta) {
+        $exercise = clone $all->firstWhere('id', $id);
+        $exercise->is_conflict = $meta['is_conflict'];
+        $exercise->exclude_reason = $meta['exclude_reason'];
+        $excluded->push($exercise);
+    }
+
+    return ['all' => $all, 'safe' => $safe, 'excluded' => $excluded];
+};
+
+$previewPlan = function (array $attrs, array $items, array $library) {
+    $plan = new \App\Models\WorkoutPlan();
+    $plan->forceFill([
+        'user_id' => 1,
+        'name' => $attrs['name'],
+        'goal_type' => $attrs['goal_type'],
+        'days' => $attrs['days'],
+        'notes' => $attrs['notes'] ?? null,
+        'is_active' => $attrs['is_active'] ?? true,
+    ]);
+    $plan->id = $attrs['id'];
+
+    $planItems = collect($items)->values()->map(function ($row, $index) use ($library) {
+        $exercise = $library['all']->firstWhere('id', $row['exercise_id']);
+        $item = new \App\Models\WorkoutPlanItem();
+        $item->forceFill([
+            'workout_plan_id' => 1,
+            'exercise_id' => $row['exercise_id'],
+            'sets' => $row['sets'],
+            'reps' => $row['reps'],
+            'rest_seconds' => $row['rest_seconds'],
+            'unit' => $row['unit'] ?? 'repetisi',
+            'sort_order' => $index + 1,
+        ]);
+        if ($exercise) {
+            $item->setRelation('exercise', $exercise);
+        }
+        return $item;
+    });
+
+    $plan->setRelation('items', $planItems);
+    return $plan;
+};
+
+$previewPlans = function () use ($previewPlan, $previewExerciseLibrary) {
+    $library = $previewExerciseLibrary();
+
+    return collect([
+        $previewPlan([
+            'id' => 1,
+            'name' => 'Program Bakar Lemak & Ramah Sendi',
+            'goal_type' => 'lose_weight',
+            'days' => ['mon', 'wed', 'fri'],
+            'notes' => 'Latihan intensitas sedang untuk membakar lemak tanpa membebani sendi lutut. Jaga teknik tetap benar dan istirahat 45–60 detik antar set.',
+        ], [
+            ['exercise_id' => 1, 'sets' => 3, 'reps' => 12, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+            ['exercise_id' => 2, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+            ['exercise_id' => 3, 'sets' => 3, 'reps' => 10, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+            ['exercise_id' => 4, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 40, 'unit' => 'repetisi'],
+        ], $library),
+        $previewPlan([
+            'id' => 2,
+            'name' => 'Program Penguatan Otot Pemula',
+            'goal_type' => 'build_muscle',
+            'days' => ['tue', 'thu', 'sat'],
+            'notes' => 'Fokus pada postur dan kekuatan otot inti dengan alat sederhana di rumah. Tambah beban perlahan setelah 2 minggu.',
+        ], [
+            ['exercise_id' => 5, 'sets' => 4, 'reps' => 10, 'rest_seconds' => 60, 'unit' => 'repetisi'],
+            ['exercise_id' => 2, 'sets' => 4, 'reps' => 12, 'rest_seconds' => 60, 'unit' => 'repetisi'],
+            ['exercise_id' => 3, 'sets' => 3, 'reps' => 10, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+        ], $library),
+        $previewPlan([
+            'id' => 3,
+            'name' => 'Program Kebugaran & Stamina Aktif',
+            'goal_type' => 'stamina',
+            'days' => ['mon', 'tue', 'thu', 'sat'],
+            'notes' => 'Meningkatkan daya tahan jantung dan paru-paru dengan gerakan dinamis low impact.',
+        ], [
+            ['exercise_id' => 4, 'sets' => 3, 'reps' => 20, 'rest_seconds' => 30, 'unit' => 'repetisi'],
+            ['exercise_id' => 1, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 30, 'unit' => 'repetisi'],
+            ['exercise_id' => 2, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 30, 'unit' => 'repetisi'],
+        ], $library),
+        $previewPlan([
+            'id' => 4,
+            'name' => 'Program Pemeliharaan Tubuh Bugar',
+            'goal_type' => 'maintain',
+            'days' => ['wed', 'sun'],
+            'notes' => null,
+        ], [
+            ['exercise_id' => 3, 'sets' => 3, 'reps' => 12, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+            ['exercise_id' => 4, 'sets' => 3, 'reps' => 12, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+        ], $library),
+    ]);
+};
+
+Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans) {
     // Papan tinjau: semua komponen & varian design system Phase 1.
     Route::view('/ui', 'ui-preview')->name('preview.ui');
 
@@ -143,4 +372,61 @@ Route::prefix('_preview')->group(function () {
             'user', 'profile', 'bmiData', 'bodyLogs', 'equipmentList', 'conditionsList'
         ));
     })->name('preview.profile');
+
+    // FRONTEND-PREVIEW — Phase 7: daftar program latihan (dengan pencarian & filter dummy).
+    Route::get('/programs', function () use ($previewLogin, $previewPlans) {
+        $previewLogin();
+        $all = $previewPlans();
+        $search = trim((string) request('search', ''));
+        $goal = (string) request('goal', '');
+
+        $filtered = $all
+            ->when($search !== '', fn ($collection) => $collection->filter(fn ($plan) => stripos($plan->name, $search) !== false))
+            ->when($goal !== '', fn ($collection) => $collection->filter(fn ($plan) => $plan->goal_type === $goal))
+            ->values();
+
+        $plans = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered,
+            $filtered->count(),
+            9,
+            1,
+            ['path' => url('/_preview/programs'), 'query' => request()->query()]
+        );
+
+        return view('programs.index', compact('plans'));
+    })->name('preview.programs');
+
+    // FRONTEND-PREVIEW — Phase 7: form buat program dengan data gerakan dummy.
+    Route::get('/programs/create', function () use ($previewLogin, $previewExerciseLibrary) {
+        $previewLogin();
+        $library = $previewExerciseLibrary();
+
+        return view('programs.create', [
+            'allExercises' => $library['all'],
+            'safeExercises' => $library['safe'],
+            'excludedExercises' => $library['excluded'],
+        ]);
+    })->name('preview.programs.create');
+
+    // FRONTEND-PREVIEW — Phase 7: form edit program dengan data program dummy.
+    Route::get('/programs/edit', function () use ($previewLogin, $previewExerciseLibrary, $previewPlans) {
+        $previewLogin();
+        $library = $previewExerciseLibrary();
+        $plan = $previewPlans()->firstWhere('id', 2);
+
+        return view('programs.edit', [
+            'plan' => $plan,
+            'allExercises' => $library['all'],
+            'safeExercises' => $library['safe'],
+            'excludedExercises' => $library['excluded'],
+        ]);
+    })->name('preview.programs.edit');
+
+    // FRONTEND-PREVIEW — Phase 7: halaman detail program dengan data dummy.
+    Route::get('/programs/show', function () use ($previewLogin, $previewPlans) {
+        $previewLogin();
+        $plan = $previewPlans()->firstWhere('id', 1);
+
+        return view('programs.show', compact('plan'));
+    })->name('preview.programs.show');
 });
