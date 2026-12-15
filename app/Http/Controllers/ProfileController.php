@@ -199,6 +199,7 @@ class ProfileController extends Controller
             'Matras Olahraga',
             'Resistance Band',
             'Kursi Kokoh',
+            'Gym Lengkap',
         ];
     }
 
