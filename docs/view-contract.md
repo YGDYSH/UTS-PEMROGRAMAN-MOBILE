@@ -21,6 +21,8 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 | `/_preview/programs/create` | `programs.create` | `$allExercises`, `$safeExercises`, `$excludedExercises` (dummy) | FRONTEND-PREVIEW Phase 7 — form buat program. |
 | `/_preview/programs/edit` | `programs.edit` | `$plan`, `$allExercises`, `$safeExercises`, `$excludedExercises` (dummy) | FRONTEND-PREVIEW Phase 7 — form edit program (termasuk contoh peringatan konflik). |
 | `/_preview/programs/show` | `programs.show` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 7 — detail program. |
+| `/_preview/programs/session` | `programs.session` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 8 — sesi latihan interaktif (termasuk gerakan unit `detik`). |
+| `/_preview/workout-logs` | `workout-logs.index` | `$logs` (paginator dummy), `$plans` (dummy) | FRONTEND-PREVIEW Phase 8 — riwayat latihan; coba `?month=2026-11` untuk filter bulan dan `?month=2020-01` untuk empty state. |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
 
@@ -110,7 +112,7 @@ Catatan Phase 5: `confirm-delete` mendapat prop opsional `open` (modal otomatis 
 |---|---|---|---|
 | `GET /programs` (`programs.index`) | `programs.index` | `$plans` — `LengthAwarePaginator` berisi `WorkoutPlan` dengan relasi `items.exercise` sudah dimuat (9 per halaman, `withQueryString()`). Query string: `search` (filter nama), `goal` (filter `goal_type`). | Grid kartu (nama, badge tujuan, level turunan dari difficulty gerakan, jumlah gerakan & set, chip hari `days`, alat dari `required_tools`), kebab menu Edit/Hapus, pencarian & filter GET, pagination `{{ $plans->links() }}`, empty state, modal `confirm-delete` per program. |
 | `GET /programs/create` (`programs.create`) | `programs.create` | `$allExercises`, `$safeExercises`, `$excludedExercises` — collection `Exercise` (item hasil filter membawa properti dinamis `is_conflict` dan `exclude_reason`). | Form dinamis Alpine; konfigurasi data dikirim lewat `<script type="application/json" id="program-form-config">`. Modul `programForm` ada di `resources/js/program-form.js` dan didaftarkan di `resources/js/app.js`. |
-| `GET /programs/{program}` (`programs.show`) | `programs.show` | `$plan` — model `WorkoutPlan` dengan relasi `items.exercise` (controller mengirim `['plan' => $program]`). | Detail program + daftar gerakan, tombol Edit & Hapus (`confirm-delete`). Tombol **Mulai Latihan** sengaja disabled sampai Phase 8 (akan diarahkan ke `route('programs.session', $plan)`). |
+| `GET /programs/{program}` (`programs.show`) | `programs.show` | `$plan` — model `WorkoutPlan` dengan relasi `items.exercise` (controller mengirim `['plan' => $program]`). | Detail program + daftar gerakan, tombol Edit & Hapus (`confirm-delete`). Tombol **Mulai Latihan** mengarah ke `route('programs.session', $plan)` (disabled bila program belum punya gerakan). |
 | `GET /programs/{program}/edit` (`programs.edit`) | `programs.edit` | `$plan` (dengan `items.exercise`), `$allExercises`, `$safeExercises`, `$excludedExercises`. | Form edit terisi dari `$plan` (fallback `old()`), submit `PUT /programs/{program}`. |
 | `POST /programs` (`programs.store`) | redirect `programs.index` | — | Field: `name` (required, max 255), `goal_type` (`lose_weight`\|`build_muscle`\|`stamina`\|`maintain`), `days[]` (`mon`\|`tue`\|`wed`\|`thu`\|`fri`\|`sat`\|`sun`, min 1), `notes` (nullable, max 1000), `items[]` (min 1): `items[i][exercise_id]` (nullable integer), `items[i][sets]` (1–10), `items[i][reps]` (1–100), `items[i][rest_seconds]` (0–300), `items[i][unit]` (`repetisi`\|`detik`), `items[i][sort_order]` (urutan = index + 1). `@csrf`. |
 | `PUT /programs/{program}` (`programs.update`) | redirect `programs.index` | — | Field sama dengan `store`; memakai `@csrf` + `@method('PUT')`. |
@@ -123,6 +125,27 @@ Catatan Phase 7:
 - Peringatan konflik pada baris latihan memakai flag `is_conflict` / `exclude_reason` dari data `$excludedExercises` (bukan error validasi; user tetap boleh menyimpan). Pilihan `showAll` menampilkan semua `$allExercises` dengan urutan gerakan aman lebih dulu.
 - Validasi klien di Alpine mencegah submit jika nama kosong, hari belum dipilih, daftar latihan kosong, atau ada baris tanpa gerakan; error server tetap ditampilkan di ringkasan atas form dan `@error` masing-masing field.
 - Stepper set (1–10), target (1–100), dan istirahat (0–300, langkah 5) memakai tombol ± 44px; field names mengikuti index array `items[i][...]`.
+
+---
+
+## Fase 8 — Workout session dan Riwayat Latihan
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /programs/{plan}/session` (`programs.session`) | `programs.session` | `$plan` — model `WorkoutPlan` dengan relasi `items.exercise` sudah dimuat (`WorkoutSessionController@session`, cek kepemilikan/admin). | Halaman standalone minimal memakai `<x-site-head>` (bukan `<x-app-layout>`). Data sesi dikirim lewat `<script type="application/json" id="workout-session-config">`; logika ada di modul `resources/js/workout-session.js` (`Alpine.data('workoutSession')`, didaftarkan di `resources/js/app.js`). |
+| `GET /workout-logs` (`workout-logs.index`) | `workout-logs.index` | `$logs` — `LengthAwarePaginator` 15 item `WorkoutLog` dengan relasi `workoutPlan` & `exercise`, diurutkan `created_at` terbaru; filter opsional `month=YYYY-MM` (controller memfilter `created_at`). `$plans` — collection `WorkoutPlan` milik user untuk pilihan program di form manual. | Timeline dikelompokkan per bulan (label bulan Indonesia), filter bulan GET, pagination `{{ $logs->links() }}`, empty state, modal tambah catatan manual, modal edit per catatan, dan hapus dengan `confirm-delete`. |
+| `POST /workout-logs` (`workout-logs.store`) | redirect `progress` (sementara fallback `dashboard` sampai Phase 9) | — | Field sesuai `WorkoutLogStoreRequest`: `workout_plan_id` (nullable integer), `exercise_id` (nullable integer; tidak dikirim form saat ini), `duration_minutes` (required integer 1–360), `notes` (nullable string max 1000), `completed` (nullable boolean; form mengirim hidden `completed=1`). `@csrf`. Form selesai sesi mengirim `workout_plan_id` program + `duration_minutes` hasil hitungan sesi (dibulatkan, min 1, max 360) + `notes`; form tambah manual mengirim `workout_plan_id` opsional + `duration_minutes` + `notes`. |
+| `DELETE /workout-logs/{workout_log}` (`workout-logs.destroy`) | redirect `back()` dengan flash sukses | — | Form hapus di dalam `<x-confirm-delete>` dengan `@csrf` + `@method('DELETE')`. Controller mengecek kepemilikan/admin. |
+| `PUT /workout-logs/{workout_log}` (`workout-logs.update`) | **belum ada di backend** | — | Modal edit sudah tersedia dan mengirim `PUT /workout-logs/{id}` (`@csrf` + `@method('PUT')`, field `workout_plan_id`, `duration_minutes`, `notes`, `completed`). View otomatis memakai `route('workout-logs.update', $log)` bila route bernama itu sudah terdaftar. Lihat `docs/backend-requests.md`. |
+
+Catatan Phase 8:
+- Tidak ada file `/design/session.*` atau `/design/progress.*` di repo, jadi halaman sesi dan riwayat mengikuti design system yang berlaku.
+- Sesi latihan: header ringkas berisi tombol Keluar, timer durasi berjalan (`mm:ss`), tombol Selesai, dan progress bar "Latihan X dari N". Kartu gerakan menampilkan nama, otot utama, badge "Set X dari Y", target repetisi/detik, petunjuk, tombol set (masing-masing ≥ 44px, tap untuk menandai selesai), serta peringatan keselamatan.
+- Timer istirahat melingkar (SVG) otomatis mulai setelah set ditandai selesai memakai `rest_seconds`; tombol "Lewati" dan "+15 detik" tersedia. Saat seluruh set rencana selesai, modal selesai terbuka otomatis. Gerakan dengan `unit` `detik` (atau `seconds`) mendapat hitung mundur target detik dengan tombol Mulai/Jeda/Reset.
+- Tombol Sebelumnya/Berikutnya dan tombol "Selesai & Simpan Latihan" berukuran besar untuk mobile; peringatan `beforeunload` aktif selama sesi berjalan dan dimatikan saat form selesai dikirim.
+- Modal selesai menampilkan durasi (menit) dan total set selesai/rencana, textarea catatan, serta otomatis terbuka lagi bila ada error validasi dari server. Modul `workout-session.js` menerima `unit` `detik` maupun `seconds`; server memakai nilai `detik` sesuai kontrak program.
+- Nama bulan dan hari di halaman riwayat dihitung manual dengan array Bahasa Indonesia karena `config('app.locale')` masih `en`. Edit form akan otomatis beralih ke `route('workout-logs.update', $log)` begitu route update tersedia di backend.
+- Komponen `icon` mendapat ikon `pause`, dan actions pada `empty-state` kini `flex-wrap` agar dua tombol tidak meluber di layar 375px.
 
 ---
 

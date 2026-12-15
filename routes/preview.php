@@ -197,7 +197,7 @@ $previewPlans = function () use ($previewPlan, $previewExerciseLibrary) {
         ], [
             ['exercise_id' => 1, 'sets' => 3, 'reps' => 12, 'rest_seconds' => 45, 'unit' => 'repetisi'],
             ['exercise_id' => 2, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 45, 'unit' => 'repetisi'],
-            ['exercise_id' => 3, 'sets' => 3, 'reps' => 10, 'rest_seconds' => 45, 'unit' => 'repetisi'],
+            ['exercise_id' => 3, 'sets' => 3, 'reps' => 30, 'rest_seconds' => 45, 'unit' => 'detik'],
             ['exercise_id' => 4, 'sets' => 3, 'reps' => 15, 'rest_seconds' => 40, 'unit' => 'repetisi'],
         ], $library),
         $previewPlan([
@@ -235,7 +235,96 @@ $previewPlans = function () use ($previewPlan, $previewExerciseLibrary) {
     ]);
 };
 
-Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans) {
+// FRONTEND-PREVIEW — Phase 8: helper data dummy riwayat latihan.
+$previewLogs = function () use ($previewPlans) {
+    $plans = $previewPlans();
+
+    $makeLog = function (array $data) use ($plans) {
+        $log = new \App\Models\WorkoutLog();
+        $date = \Carbon\Carbon::parse($data['completed_at']);
+        $log->forceFill([
+            'user_id' => 1,
+            'workout_plan_id' => $data['workout_plan_id'] ?? null,
+            'exercise_id' => $data['exercise_id'] ?? null,
+            'duration_minutes' => $data['duration_minutes'],
+            'notes' => $data['notes'] ?? null,
+            'completed' => $data['completed'] ?? true,
+            'completed_at' => $date,
+            'created_at' => $data['created_at'] ?? $date,
+            'updated_at' => $data['created_at'] ?? $date,
+        ]);
+        $log->id = $data['id'];
+
+        if (! empty($data['workout_plan_id'])) {
+            $plan = $plans->firstWhere('id', $data['workout_plan_id']);
+            if ($plan) {
+                $log->setRelation('workoutPlan', $plan);
+            }
+        }
+
+        if (! empty($data['exercise_id'])) {
+            $exercise = new \App\Models\Exercise();
+            $exercise->forceFill([
+                'id' => $data['exercise_id'],
+                'name' => $data['exercise_name'] ?? 'Wall Push-up',
+                'primary_muscle' => 'Dada & Lengan',
+            ]);
+            $log->setRelation('exercise', $exercise);
+        }
+
+        return $log;
+    };
+
+    return collect([
+        $makeLog([
+            'id' => 1,
+            'workout_plan_id' => 1,
+            'exercise_id' => 1,
+            'exercise_name' => 'Wall Push-up',
+            'duration_minutes' => 32,
+            'completed_at' => '2026-12-15 07:35:00',
+            'notes' => 'Latihan pagi terasa ringan. Fokus menjaga punggung tetap netral saat wall push-up.',
+        ]),
+        $makeLog([
+            'id' => 2,
+            'workout_plan_id' => 2,
+            'duration_minutes' => 40,
+            'completed_at' => '2026-12-12 18:10:00',
+            'notes' => 'Beban dumbbell ringan, tambah 1 repetisi di set terakhir.',
+        ]),
+        $makeLog([
+            'id' => 3,
+            'workout_plan_id' => 1,
+            'duration_minutes' => 25,
+            'completed_at' => '2026-12-10 06:50:00',
+            'notes' => null,
+        ]),
+        $makeLog([
+            'id' => 4,
+            'workout_plan_id' => null,
+            'duration_minutes' => 20,
+            'completed_at' => '2026-11-28 17:20:00',
+            'notes' => 'Jalan cepat keliling kompleks dilanjutkan peregangan.',
+        ]),
+        $makeLog([
+            'id' => 5,
+            'workout_plan_id' => 3,
+            'duration_minutes' => 35,
+            'completed_at' => '2026-11-20 06:45:00',
+            'notes' => 'Kardio ringan, napas lebih terkontrol.',
+        ]),
+        $makeLog([
+            'id' => 6,
+            'workout_plan_id' => 4,
+            'duration_minutes' => 15,
+            'completed' => false,
+            'completed_at' => '2026-10-30 19:00:00',
+            'notes' => 'Sesi terhenti karena hujan, lanjut besok.',
+        ]),
+    ]);
+};
+
+Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs) {
     // Papan tinjau: semua komponen & varian design system Phase 1.
     Route::view('/ui', 'ui-preview')->name('preview.ui');
 
@@ -429,4 +518,39 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
 
         return view('programs.show', compact('plan'));
     })->name('preview.programs.show');
+
+    // FRONTEND-PREVIEW — Phase 8: halaman sesi latihan interaktif dengan data dummy.
+    Route::get('/programs/session', function () use ($previewLogin, $previewPlans) {
+        $previewLogin();
+        $plan = $previewPlans()->firstWhere('id', 1);
+
+        return view('programs.session', compact('plan'));
+    })->name('preview.programs.session');
+
+    // FRONTEND-PREVIEW — Phase 8: riwayat latihan dengan filter bulan dummy.
+    Route::get('/workout-logs', function () use ($previewLogin, $previewPlans, $previewLogs) {
+        $previewLogin();
+        $plans = $previewPlans();
+        $all = $previewLogs();
+        $month = trim((string) request('month', ''));
+
+        $filtered = $all
+            ->when($month !== '', function ($collection) use ($month) {
+                return $collection->filter(function ($log) use ($month) {
+                    $date = $log->completed_at ?? $log->created_at;
+                    return $date && $date->format('Y-m') === $month;
+                });
+            })
+            ->values();
+
+        $logs = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered,
+            $filtered->count(),
+            15,
+            1,
+            ['path' => url('/_preview/workout-logs'), 'query' => request()->query()]
+        );
+
+        return view('workout-logs.index', compact('logs', 'plans'));
+    })->name('preview.workout-logs');
 });
