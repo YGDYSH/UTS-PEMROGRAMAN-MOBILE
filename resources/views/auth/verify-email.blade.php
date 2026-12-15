@@ -1,31 +1,33 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+<x-auth-layout title="Verifikasi Email">
+    <div class="mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary-dark text-xs font-semibold mb-3">
+            <x-icon name="mail" class="w-3.5 h-3.5" />
+            Satu Langkah Lagi
+        </span>
+        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">Verifikasi Emailmu</h1>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+            Terima kasih sudah mendaftar! Sebelum memulai, verifikasi alamat emailmu melalui tautan yang sudah kami kirimkan.
+            Jika belum menerima email, kami siap mengirim ulang.
+        </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <div class="mb-4 rounded-xl bg-primary/10 border border-primary/20 px-4 py-3 text-sm text-primary-dark">
+            Tautan verifikasi baru telah dikirim ke alamat email yang kamu daftarkan.
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
+    <div class="space-y-3">
+        <form method="POST" action="{{ route('verification.send') }}" x-data="{ loading: false }" x-on:submit="loading = true">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <x-submit-button variant="primary" size="lg" loading-text="Mengirim ulang..." class="w-full">
+                Kirim Ulang Email Verifikasi
+            </x-submit-button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
+            <x-button variant="ghost" type="submit" class="w-full">Keluar</x-button>
         </form>
     </div>
-</x-guest-layout>
+</x-auth-layout>

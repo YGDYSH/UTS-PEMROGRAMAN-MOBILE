@@ -1,27 +1,26 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+<x-auth-layout title="Konfirmasi Password">
+    <div class="mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary-dark text-xs font-semibold mb-3">
+            <x-icon name="shield" class="w-3.5 h-3.5" />
+            Area Aman
+        </span>
+        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">Konfirmasi Password</h1>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+            Ini adalah area aman aplikasi. Konfirmasi passwordmu sebelum melanjutkan.
+        </p>
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-4"
+        x-data="{ loading: false }" x-on:submit="loading = true">
         @csrf
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
+        <x-password-input name="password" label="Password" placeholder="Masukkan passwordmu"
+            required autocomplete="current-password" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
+        <div class="pt-2">
+            <x-submit-button variant="primary" size="lg" loading-text="Memeriksa..." class="w-full">
+                Konfirmasi
+            </x-submit-button>
         </div>
     </form>
-</x-guest-layout>
+</x-auth-layout>

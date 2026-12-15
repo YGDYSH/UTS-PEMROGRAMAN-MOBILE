@@ -1,25 +1,31 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<x-auth-layout title="Lupa Password">
+    <div class="mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary-dark text-xs font-semibold mb-3">
+            <x-icon name="mail" class="w-3.5 h-3.5" />
+            Pemulihan Akun
+        </span>
+        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">Lupa Password?</h1>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+            Tidak masalah. Masukkan email yang terdaftar, kami akan mengirimkan tautan untuk membuat password baru.
+        </p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4"
+        x-data="{ loading: false }" x-on:submit="loading = true">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-input id="email" name="email" type="email" label="Email" placeholder="nama@email.com"
+            required autofocus autocomplete="username" />
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <div class="pt-2">
+            <x-submit-button variant="primary" size="lg" loading-text="Mengirim tautan..." class="w-full">
+                Kirim Tautan Reset Password
+            </x-submit-button>
         </div>
     </form>
-</x-guest-layout>
+
+    <p class="mt-6 text-center text-sm text-muted">
+        Ingat passwordmu?
+        <a href="{{ route('login') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4 decoration-primary/40 ml-1">Kembali ke halaman masuk</a>
+    </p>
+</x-auth-layout>

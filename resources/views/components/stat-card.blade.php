@@ -31,9 +31,9 @@ $iconBg = [
         @if ($trend)
             <p class="mt-1 text-xs {{ ($tone === 'success' || $tone === 'primary') ? 'text-success' : ($tone === 'danger' ? 'text-danger' : 'text-muted') }}">{{ $trend }}</p>
         @endif
-        @isset($slot)
+        @if ($slot->isNotEmpty())
             <div class="mt-2">{{ $slot }}</div>
-        @endisset
+        @endif
     </div>
     @isset($icon)
         <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center {{ ($iconBg[$tone] ?? $iconBg['primary']) }}">

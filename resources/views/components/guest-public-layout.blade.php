@@ -8,14 +8,20 @@
 <body class="bg-surface text-navy font-sans antialiased min-h-screen">
 
 {{-- Navbar: transparan overlay (untuk hero) atau solid sticky --}}
-<header @class([
-        'fixed inset-x-0 top-0 z-40 bg-navy/0 text-white' => $transparent,
+<header
+    @if ($transparent)
+        x-data="{ scrolled: false }"
+        x-on:scroll.window="scrolled = window.scrollY > 20"
+        x-bind:class="scrolled ? 'bg-navy/95 shadow-lg backdrop-blur-md' : 'bg-transparent'"
+    @endif
+    @class([
+        'fixed inset-x-0 top-0 z-40 text-white transition-colors duration-200' => $transparent,
         'sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100 text-navy' => ! $transparent,
     ])>
     <nav class="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-18 flex items-center justify-between gap-4"
         x-data="{ menuOpen: false }">
         {{-- Logo --}}
-        <a href="#" class="flex items-center gap-2 font-headline font-black text-lg sm:text-xl tracking-tight">
+        <a href="{{ url('/') }}" class="flex items-center gap-2 font-headline font-black text-lg sm:text-xl tracking-tight">
             <span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
                 <x-icon name="zap" class="w-4.5 h-4.5" />
             </span>
@@ -24,18 +30,18 @@
 
         {{-- Link desktop --}}
         <div class="hidden md:flex items-center gap-6 text-[12px] font-headline font-semibold tracking-widest uppercase">
-            <a href="#fitur" @class(['opacity-80 hover:opacity-100 transition'])>Fitur</a>
-            <a href="#program" class="text-primary font-bold flex items-center gap-1">Program
+            <a href="{{ url('/') }}#fitur" @class(['opacity-80 hover:opacity-100 transition'])>Fitur</a>
+            <a href="{{ url('/') }}#program" class="text-primary font-bold flex items-center gap-1">Program
                 <span class="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
             </a>
-            <a href="#cara-kerja" @class(['opacity-80 hover:opacity-100 transition'])>Cara Kerja</a>
+            <a href="{{ url('/') }}#cara-kerja" @class(['opacity-80 hover:opacity-100 transition'])>Cara Kerja</a>
             <a href="{{ url('/kalkulator-bmi') }}" @class(['hover:text-accent transition'])>Kalkulator BMI</a>
         </div>
 
         {{-- Aksi kanan --}}
         <div class="flex items-center gap-3 sm:gap-5">
-            <a href="#" class="hidden sm:inline-flex text-[13px] font-headline font-semibold opacity-90 hover:opacity-100 transition">Masuk</a>
             @guest
+                <a href="{{ url('/login') }}" class="hidden sm:inline-flex text-[13px] font-headline font-semibold opacity-90 hover:opacity-100 transition">Masuk</a>
                 <a href="{{ url('/register') }}"
                     class="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-full text-xs sm:text-sm font-headline font-bold {{ $transparent ? 'bg-white text-navy' : 'bg-primary text-white' }} hover:opacity-90 transition shadow-sm">
                     Daftar Gratis
@@ -65,9 +71,9 @@
             x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
             class="absolute top-full inset-x-4 mt-2 rounded-2xl bg-white text-navy shadow-xl border border-slate-100 p-4 md:hidden">
             <div class="flex flex-col gap-1 text-sm font-headline font-semibold">
-                <a href="#fitur" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Fitur</a>
-                <a href="#program" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Program</a>
-                <a href="#cara-kerja" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Cara Kerja</a>
+                <a href="{{ url('/') }}#fitur" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Fitur</a>
+                <a href="{{ url('/') }}#program" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Program</a>
+                <a href="{{ url('/') }}#cara-kerja" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Cara Kerja</a>
                 <a href="{{ url('/kalkulator-bmi') }}" x-on:click="menuOpen = false" class="min-h-11 flex items-center px-3 rounded-xl hover:bg-slate-100 transition">Kalkulator BMI</a>
                 @guest
                     <div class="grid grid-cols-2 gap-2 pt-2 mt-2 border-t border-slate-100">
@@ -75,15 +81,18 @@
                         <a href="{{ url('/register') }}" class="min-h-11 flex items-center justify-center rounded-button bg-primary text-white hover:bg-primary-dark transition">Daftar</a>
                     </div>
                 @endguest
+                @auth
+                    <div class="pt-2 mt-2 border-t border-slate-100">
+                        <a href="{{ url('/dashboard') }}" x-on:click="menuOpen = false" class="min-h-11 flex items-center justify-center rounded-button bg-primary text-white hover:bg-primary-dark transition font-semibold">Buka Dashboard</a>
+                    </div>
+                @endauth
             </div>
         </div>
     </nav>
 </header>
 
 {{-- Konten halaman --}}
-<main @class([
-        'pt-16' => $transparent,
-    ])>
+<main>
     {{ $slot }}
 </main>
 
@@ -108,8 +117,8 @@
             <div class="md:col-span-3">
                 <h4 class="font-headline font-bold text-xs uppercase tracking-wider text-slate-300 mb-3">Eksplorasi</h4>
                 <ul class="space-y-2 text-xs font-headline text-slate-400">
-                    <li><a class="hover:text-white transition" href="#program">Program Latihan</a></li>
-                    <li><a class="hover:text-white transition" href="#cara-kerja">Cara Kerja</a></li>
+                    <li><a class="hover:text-white transition" href="{{ url('/') }}#program">Program Latihan</a></li>
+                    <li><a class="hover:text-white transition" href="{{ url('/') }}#cara-kerja">Cara Kerja</a></li>
                     <li><a class="hover:text-white transition" href="{{ url('/kalkulator-bmi') }}">Kalkulator BMI</a></li>
                     <li><a class="hover:text-white transition" href="{{ url('/register') }}">Daftar Gratis</a></li>
                 </ul>

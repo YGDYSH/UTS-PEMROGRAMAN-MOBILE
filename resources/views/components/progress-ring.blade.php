@@ -9,7 +9,10 @@
 
 @php
 $clamped = max(0, min(100, (int) $value));
-$radius = (max(40, (int) $size) / 2) - $stroke;
+$box = max(40, (int) $size);
+$strokeW = max(4, (int) $stroke);
+$radius = ($box - $strokeW) / 2;
+$center = $box / 2;
 $circumference = 2 * M_PI * $radius;
 $offset = $circumference * (1 - $clamped / 100);
 $colors = [
@@ -24,23 +27,22 @@ $colors = [
 $strokeColor = $colors[$tone] ?? $colors['primary'];
 @endphp
 
-<div class="relative inline-flex items-center justify-center shrink-0" style="width: {{ $size }}px; height: {{ $size }}px"
+<div class="relative inline-flex items-center justify-center shrink-0" style="width: {{ $box }}px; height: {{ $box }}px"
     role="img" aria-label="{{ $sublabel ?? $label ?? 'Progres ' . $clamped . ' persen' }}">
-    <svg width="{{ $size }}" height="{{ $size }}" viewBox="0 0 {{ $size + 8 + $stroke * 2 }} {{ $size + 8 + $stroke * 2 }}" class="absolute inset-0 translate-x-[-4px] translate-y-[-4px]">
-        <circle cx="{{ ($size + 8) / 2 + $stroke }}" cy="{{ ($size + 8) / 2 + $stroke }}" r="{{ $radius }}"
-            fill="none" stroke="#E2E8F0" stroke-width="{{ $stroke }}" />
-        <circle cx="{{ ($size + 8) / 2 + $stroke }}" cy="{{ ($size + 8) / 2 + $stroke }}" r="{{ $radius }}"
-            fill="none" stroke="{{ $strokeColor }}" stroke-width="{{ $stroke }}" stroke-linecap="round"
-            stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ $offset }}"
-            transform="rotate(-90 {{ ($size + 8) / 2 + $stroke }} {{ ($size + 8) / 2 + $stroke }})" />
+    <svg width="{{ $box }}" height="{{ $box }}" viewBox="0 0 {{ $box }} {{ $box }}" class="absolute inset-0 -rotate-90">
+        <circle cx="{{ $center }}" cy="{{ $center }}" r="{{ $radius }}"
+            fill="none" stroke="#E2E8F0" stroke-width="{{ $strokeW }}" />
+        <circle cx="{{ $center }}" cy="{{ $center }}" r="{{ $radius }}"
+            fill="none" stroke="{{ $strokeColor }}" stroke-width="{{ $strokeW }}" stroke-linecap="round"
+            stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ $offset }}" />
     </svg>
-    <div class="text-center leading-tight">
-        @isset($slot)
+    <div class="relative text-center leading-tight px-2">
+        @if ($slot->isNotEmpty())
             {{ $slot }}
         @else
-            <span class="block font-headline font-extrabold text-navy" style="font-size: {{ max(16, $size * 0.22) }}px">{{ $clamped }}%</span>
-            @if ($label)
-                <span class="block text-[10px] sm:text-xs text-muted mt-0.5 max-w-[90px] mx-auto">{{ $label }}</span>
+            <span class="block font-headline font-extrabold text-navy" style="font-size: {{ max(16, $box * 0.22) }}px">{{ $clamped }}%</span>
+            @if ($label || $sublabel)
+                <span class="block text-[10px] sm:text-xs text-muted mt-0.5 max-w-[92px] mx-auto">{{ $label ?? $sublabel }}</span>
             @endif
         @endif
     </div>

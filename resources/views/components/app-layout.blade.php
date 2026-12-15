@@ -3,6 +3,12 @@
     'mode' => 'user', // 'user' | 'admin'
 ])
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <x-site-head :title="$title" />
+</head>
+<body class="bg-surface text-navy font-sans antialiased">
 <div class="min-h-screen bg-surface text-navy font-sans antialiased"
     x-data="{ drawerOpen: false }">
 
@@ -37,7 +43,9 @@
             $adminBadge = null;
         }
 
-        $isActive = fn (array $item) => request()->is($item['match']) || str_starts_with(request()->path(), $item['match']);
+        $isActive = fn (array $item) => $item['match'] === 'admin'
+            ? request()->is('admin')
+            : (request()->is($item['match']) || str_starts_with(request()->path(), $item['match']));
     @endphp
 
     {{-- SIDEBAR DESKTOP (navy) --}}
@@ -187,3 +195,5 @@
         </div>
     </nav>
 </div>
+</body>
+</html>

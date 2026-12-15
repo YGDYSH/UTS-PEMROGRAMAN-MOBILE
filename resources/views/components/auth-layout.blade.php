@@ -34,8 +34,8 @@
         <footer class="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between text-muted text-xs gap-2">
             <span>&copy; {{ date('Y') }} BugarKu Nusantara. Hak cipta dilindungi.</span>
             <div class="flex items-center gap-4">
-                <a href="#" class="hover:text-primary transition">Bantuan</a>
-                <a href="#" class="hover:text-primary transition">Panduan</a>
+                <a href="{{ url('/') }}#cara-kerja" class="hover:text-primary transition">Panduan</a>
+                <a href="{{ url('/kalkulator-bmi') }}" class="hover:text-primary transition">Kalkulator BMI</a>
             </div>
         </footer>
     </div>
