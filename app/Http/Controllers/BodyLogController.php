@@ -22,13 +22,25 @@ class BodyLogController extends Controller
         $height = $profile?->height_cm ?? 165.0;
         $bmiResult = $bmiService->calculate((float) $validated['weight_kg'], (float) $height);
 
-        BodyLog::create([
-            'user_id' => $user->id,
-            'weight_kg' => $validated['weight_kg'],
-            'bmi_value' => $bmiResult['bmi'],
-            'log_date' => $validated['log_date'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        $existingLog = BodyLog::where('user_id', $user->id)
+            ->whereDate('log_date', $validated['log_date'])
+            ->first();
+
+        if ($existingLog) {
+            $existingLog->update([
+                'weight_kg' => $validated['weight_kg'],
+                'bmi_value' => $bmiResult['bmi'],
+                'notes' => $validated['notes'] ?? $existingLog->notes,
+            ]);
+        } else {
+            BodyLog::create([
+                'user_id' => $user->id,
+                'weight_kg' => $validated['weight_kg'],
+                'bmi_value' => $bmiResult['bmi'],
+                'log_date' => $validated['log_date'],
+                'notes' => $validated['notes'] ?? null,
+            ]);
+        }
 
         // Perbarui bobot terkini di profil pengguna
         if ($profile) {

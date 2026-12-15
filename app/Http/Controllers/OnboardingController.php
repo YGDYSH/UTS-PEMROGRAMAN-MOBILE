@@ -37,6 +37,7 @@ class OnboardingController extends Controller
                 'Matras Olahraga',
                 'Resistance Band',
                 'Kursi Kokoh',
+                'Gym Lengkap',
             ];
         }
 
@@ -88,15 +89,28 @@ class OnboardingController extends Controller
             ]
         );
 
-        // Catat bobot pertama di riwayat BodyLog
+        // Catat bobot di riwayat BodyLog (aman jika user memperbarui data di hari yang sama)
         $bmiResult = $bmiService->calculate((float) $validated['current_weight_kg'], (float) $validated['height_cm']);
-        BodyLog::create([
-            'user_id' => $user->id,
-            'weight_kg' => $validated['current_weight_kg'],
-            'bmi_value' => $bmiResult['bmi'],
-            'log_date' => now()->toDateString(),
-            'notes' => 'Penimbangan awal dari Onboarding BugarKu.',
-        ]);
+        $today = now()->toDateString();
+        $existingLog = BodyLog::where('user_id', $user->id)
+            ->whereDate('log_date', $today)
+            ->first();
+
+        if ($existingLog) {
+            $existingLog->update([
+                'weight_kg' => $validated['current_weight_kg'],
+                'bmi_value' => $bmiResult['bmi'],
+                'notes' => 'Penimbangan dari Onboarding BugarKu.',
+            ]);
+        } else {
+            BodyLog::create([
+                'user_id' => $user->id,
+                'weight_kg' => $validated['current_weight_kg'],
+                'bmi_value' => $bmiResult['bmi'],
+                'log_date' => $today,
+                'notes' => 'Penimbangan dari Onboarding BugarKu.',
+            ]);
+        }
 
         return redirect()->route('dashboard')->with('success', 'Profil kebugaran Anda berhasil disimpan! Mari mulai langkah sehat pertamamu.');
     }
