@@ -3,12 +3,14 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
-## Status Phase 1–10
+## Status Phase 1–11
 
 Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan endpoint
 `workout-logs.update`, Phase 9 membutuhkan `body-logs.update` serta (opsional)
-penyimpanan keputusan evaluasi, dan Phase 10 tidak meminta endpoint baru
-(lihat bagian "Kebutuhan endpoint Phase 8" dan "Kebutuhan endpoint Phase 9").
+penyimpanan keputusan evaluasi, Phase 10 tidak meminta endpoint baru, dan
+Phase 11 tidak meminta endpoint wajib baru tetapi mencatat dua gap opsional:
+filter `duration` pada rekomendasi dan penambahan satu gerakan tanpa replace
+seluruh item program (lihat bagian "Kebutuhan endpoint Phase 11").
 Frontend sudah memakai kontrak yang ada:
 
 - Route auth (`/login`, `/register`, `/logout`, lupa/reset/konfirmasi password,
@@ -62,6 +64,20 @@ Frontend sudah memakai kontrak yang ada:
   route yang sudah tersedia: `programs.session`, `programs.show`,
   `programs.index`, `programs.create`, `progress`, `workout-logs`, dan
   `profile`.
+- Rekomendasi memakai `GET /recommendations` (`recommendations`: `$safeExercises`,
+  `$excludedExercises`, `$userTools`, `$userConditions`, `$equipmentList`,
+  `$conditionsList`, `$userPlans`) dengan query string GET `tools[]`,
+  `conditions[]`, `muscle`, `level`, `duration`, dan `page`. Tombol "Tambah ke
+  Program" memakai route yang sudah ada: membuka form edit program
+  (`programs.edit?add_exercise={id}`) atau form buat program
+  (`programs.create?exercise={id}`) yang langsung mengisi gerakan di form
+  (lihat `programs/_form.blade.php`), lalu user menyimpan lewat
+  `PUT /programs/{program}` atau `POST /programs`.
+- Nutrisi memakai `GET /nutrition` (`nutrition`: `$user`, `$profile`,
+  `$nutritionPlan` dari `NutritionService::calculatePlan`) untuk ring target
+  kalori & makro, strategi, Formula Piring T, saran menu 3 waktu makan, dan
+  tips. `$profile` null atau tinggi/berat belum terisi menampilkan empty state
+  dengan tautan ke profil.
 
 ### Kebutuhan endpoint Phase 8 (BELUM ada)
 
@@ -114,6 +130,51 @@ Frontend sudah memakai kontrak yang ada:
      status/keputusan terakhir pada profil atau tabel terpisah. Frontend akan
      memakai endpoint tersebut bila tersedia.
 
+### Kebutuhan endpoint Phase 11 (BELUM ada / opsional)
+
+1. **Filter `duration` pada `GET /recommendations` (penting agar filter berfungsi di backend)**
+   - Form filter di view `recommendations` mengirim query string GET `tools[]`,
+     `conditions[]`, `muscle`, `level`, dan `duration` (estimasi durasi latihan
+     dalam menit: `5`, `7`, `10`).
+   - `RecommendationController@index` saat ini membaca `tools`, `conditions`,
+     `muscle`, dan `level`, tetapi belum membaca `duration`. Di preview
+     (`/_preview/recommendations`) filter durasi sudah disimulasikan dengan
+     estimasi `ceil(sets_default × (duration_seconds + 45) / 60)` menit dan
+     saat ini hanya bekerja di sisi tampilan.
+   - Mohon tambahkan filter durasi di backend (misalnya berdasarkan estimasi
+     yang sama dari `sets_default` & `duration_seconds`, atau tambahkan kolom
+     `estimated_minutes`), agar daftar aman dan daftar "Disembunyikan" ikut
+     tersaring sama seperti di preview.
+   - Catatan: `RecommendationController@index` juga mengirim collection belum
+     terpaginasi; view membentuk `LengthAwarePaginator` lokal per 6 kartu
+     dengan `page` dari query string. Bila backend ingin paginasi server-side,
+     view sudah kompatibel dengan paginator dari controller.
+
+2. **(Opsional) Endpoint tambah satu gerakan ke program yang sudah ada**
+   - Spesifikasi "Tambah ke Program" meminta modal kecil untuk memilih program
+     atau membuat program baru. Backend belum punya endpoint tambah 1 item ke
+     program yang ada (`PUT /programs/{program}` mengganti seluruh `items`).
+   - Alur frontend saat ini: memilih program yang ada akan membuka
+     `GET /programs/{program}/edit?add_exercise={exercise_id}`; form edit sudah
+     terisi gerakan tersebut di baris terakhir (dengan `sets`/`reps` default
+     gerakan) dan menampilkan banner konfirmasi. User lalu menekan Simpan yang
+     mengirim `PUT /programs/{program}` dengan seluruh item (termasuk gerakan
+     baru). Membuat program baru membuka
+     `GET /programs/create?exercise={exercise_id}` with gerakan sudah terisi.
+   - Bila diinginkan penambahan langsung tanpa membuka form edit, mohon
+     sediakan endpoint mis. `POST /programs/{program}/items` dengan body
+     `{ exercise_id, sets, reps, rest_seconds, unit }`; frontend bisa
+     diarahkan ke sana nanti.
+
+3. **Catatan konsistensi data alat (bukan permintaan endpoint)**
+   - `RecommendationService::filterSafeExercises` mencocokkan nama alat secara
+     persis (`in_array` lowercase). Nilai profil dari onboarding mis.
+     `Dumbbell Ringan (1-3 kg)`, sedangkan data exercise bisa memakai nama
+     lebih pendek (`Dumbbell Ringan`). Di preview nama pada pustaka gerakan
+     sudah disamakan dengan opsi profil; mohon pastikan seed/admin memakai
+     penamaan yang konsisten agar gerakan tidak salah masuk "Disembunyikan
+     (Butuh: ...)".
+
 ### Catatan untuk tim backend (bukan permintaan endpoint)
 
 - Perubahan backend terbaru (`9d417b7`) sudah menambahkan "Gym Lengkap" di
@@ -145,9 +206,9 @@ Frontend sudah memakai kontrak yang ada:
 - Tombol "Simpan ke Riwayat" di halaman BMI sudah aktif sejak Phase 9 untuk
   user login dan memakai `POST /body-logs` (`weight_kg`, `log_date`) yang
   route-nya sudah ada. Guest tidak melihat tombol ini.
-- Status `php artisan test` per Phase 10 (18 Des 2026, total 42 test): 31 lulus,
-  1 gagal, 10 error — sama seperti Phase 8 dan 9. Kegagalan tetap berasal dari
-  skema test backend (`ProfileTest`: tabel `user_profiles` belum ada di migrasi
-  test; test lain: kolom `users.is_active` dan `users.role` belum ada di
-  migrasi/SQLite test), bukan dari view frontend. Mohon dilengkapi agar feature
-  test hijau.
+- Status `php artisan test` per Phase 11 (18 Des 2026): 31 lulus, 1 gagal, 10
+  error dari total 42 test — sama seperti Phase 8–10. Kegagalan tetap berasal
+  dari skema test backend (`ProfileTest`: tabel `user_profiles` belum ada di
+  migrasi test; test lain: kolom `users.is_active` dan `users.role` belum ada
+  di migrasi/SQLite test), bukan dari view frontend. Mohon dilengkapi agar
+  feature test hijau.

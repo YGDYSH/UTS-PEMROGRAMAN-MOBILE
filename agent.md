@@ -294,7 +294,7 @@ Do not add new features.
 - [x] Phase 8 - Workout session and history
 - [x] Phase 9 - Body logs, progress, charts
 - [x] Phase 10 — User dashboard
-- [ ] Phase 11 — Recommendations and Nutrition
+- [x] Phase 11 — Recommendations and Nutrition
 - [ ] Phase 12 — Admin panel
 - [ ] Phase 13 — Polish, responsive, accessibility
 

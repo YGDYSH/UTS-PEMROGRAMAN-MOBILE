@@ -86,7 +86,7 @@ $previewExerciseLibrary = function () use ($previewExercise): array {
             'name' => 'Dumbbell Shoulder Press',
             'primary_muscle' => 'Bahu & Lengan',
             'difficulty' => 'intermediate',
-            'required_tools' => ['Dumbbell Ringan'],
+            'required_tools' => ['Dumbbell Ringan (1-3 kg)'],
             'contraindicated' => [],
             'duration_seconds' => 45,
             'reps_default' => 10,
@@ -121,6 +121,132 @@ $previewExerciseLibrary = function () use ($previewExercise): array {
             'sets_default' => 3,
             'description' => 'Menguatkan otot punggung dan lengan dengan menggantung di palang.',
             'instructions' => 'Gantung di palang dengan telapak tangan menghadap depan, tarik tubuh ke atas hingga dagu melewati palang, lalu turun perlahan.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 8,
+            'name' => 'Plank Matras',
+            'primary_muscle' => 'Perut & Core',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Matras Olahraga'],
+            'contraindicated' => [],
+            'duration_seconds' => 60,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Menjaga stabilitas inti tubuh dan postur dengan tumpuan lengan bawah di matras.',
+            'instructions' => 'Tumpukan siku di bawah bahu, luruskan tubuh dari kepala hingga tumit, tahan sambil menjaga perut tetap kencang.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 9,
+            'name' => 'Sit-up Penuh',
+            'primary_muscle' => 'Perut & Core',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => ['Ramah Punggung Bawah (Lower Back Safe)'],
+            'duration_seconds' => 45,
+            'reps_default' => 15,
+            'sets_default' => 3,
+            'description' => 'Gerakan perut klasik yang mengangkat seluruh punggung dari lantai.',
+            'instructions' => 'Berbaring telentang, tekuk lutut, lalu angkat badan hingga siku mendekati lutut.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 10,
+            'name' => 'Goblet Squat Dumbbell',
+            'primary_muscle' => 'Kaki & Paha',
+            'difficulty' => 'intermediate',
+            'required_tools' => ['Dumbbell Ringan (1-3 kg)'],
+            'contraindicated' => [],
+            'duration_seconds' => 50,
+            'reps_default' => 10,
+            'sets_default' => 3,
+            'description' => 'Squat dengan beban ringan di depan dada untuk melatih kekuatan kaki dan inti tubuh.',
+            'instructions' => 'Pegang dumbbell di depan dada, turunkan panggul ke belakang dan bawah, lalu berdiri kembali.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 11,
+            'name' => 'Forward Lunge',
+            'primary_muscle' => 'Kaki & Paha',
+            'difficulty' => 'intermediate',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => [],
+            'duration_seconds' => 50,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Melangkah ke depan dan menurunkan lutut belakang untuk melatih keseimbangan serta otot paha.',
+            'instructions' => 'Langkahkan satu kaki ke depan, tekuk kedua lutut hingga 90 derajat, lalu dorong kembali ke posisi awal.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 12,
+            'name' => 'Dumbbell Romanian Deadlift',
+            'primary_muscle' => 'Panggul & Paha Belakang',
+            'difficulty' => 'intermediate',
+            'required_tools' => ['Dumbbell Ringan (1-3 kg)'],
+            'contraindicated' => [],
+            'duration_seconds' => 50,
+            'reps_default' => 10,
+            'sets_default' => 3,
+            'description' => 'Menguatkan paha belakang dan panggul dengan gerakan hip hinge terkontrol.',
+            'instructions' => 'Pegang dumbbell di depan paha, dorong panggul ke belakang sambil menurunkan beban, lalu kembali tegak.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 13,
+            'name' => 'Resistance Band Row',
+            'primary_muscle' => 'Punggung & Lengan',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Resistance Band'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Menarik pita elastis ke arah perut untuk memperkuat otot punggung atas.',
+            'instructions' => 'Ikat pita di titik kokoh, pegang kedua ujungnya, tarik siku ke belakang hingga pita mendekati perut.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 14,
+            'name' => 'Jump Squat',
+            'primary_muscle' => 'Kaki & Paha',
+            'difficulty' => 'intermediate',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => ['Bebas Tekanan Lutut (Knee-Friendly)'],
+            'duration_seconds' => 45,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Squat dengan lompatan ringan untuk melatih daya ledak kaki.',
+            'instructions' => 'Turun ke posisi squat lalu lompat ringan, mendarat dengan lutut tertekuk lembut.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 15,
+            'name' => 'Wall Sit Isometrik',
+            'primary_muscle' => 'Kaki & Paha',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Tanpa Alat'],
+            'contraindicated' => ['Bebas Tekanan Lutut (Knee-Friendly)'],
+            'duration_seconds' => 45,
+            'reps_default' => 1,
+            'sets_default' => 3,
+            'description' => 'Menahan posisi duduk di dinding untuk melatih daya tahan otot paha.',
+            'instructions' => 'Sandarkan punggung di dinding, turunkan panggul hingga paha sejajar lantai, tahan sesuai kemampuan.',
+            'is_active' => true,
+        ],
+        [
+            'id' => 16,
+            'name' => 'Resistance Band Bicep Curl',
+            'primary_muscle' => 'Lengan',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Resistance Band'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'description' => 'Melatih otot lengan depan dengan hambatan pita elastis.',
+            'instructions' => 'Injak pita dengan kedua kaki, pegang ujungnya, tekuk siku ke atas lalu turunkan perlahan.',
             'is_active' => true,
         ],
     ];
@@ -532,7 +658,115 @@ $previewProgressData = function (bool $empty = false) use ($previewPlans): array
     return compact('profile', 'progress', 'bodyLogs', 'workoutLogs');
 };
 
-Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs, $previewProgressData) {
+// FRONTEND-PREVIEW — Phase 11: helper data dummy halaman rekomendasi latihan (filter GET berfungsi).
+$previewRecommendationData = function () use ($previewExerciseLibrary, $previewPlans): array {
+    $empty = request()->boolean('empty');
+
+    $equipmentNames = [
+        'Tanpa Alat (Bodyweight)',
+        'Dumbbell Ringan (1-3 kg)',
+        'Matras Olahraga',
+        'Resistance Band',
+        'Kursi Kokoh',
+        'Gym Lengkap',
+    ];
+    $conditionNames = [
+        'Bebas Tekanan Lutut (Knee-Friendly)',
+        'Ramah Punggung Bawah (Lower Back Safe)',
+        'Ramah Pergelangan Tangan (Wrist Safe)',
+        'Bebas Hentakan Tinggi (Low Impact)',
+    ];
+
+    $profileTools = ['Matras Olahraga', 'Dumbbell Ringan (1-3 kg)'];
+    $profileConditions = ['Ramah Punggung Bawah (Lower Back Safe)'];
+
+    $clean = fn ($value) => array_values(array_filter(
+        array_map(fn ($item) => is_string($item) ? trim($item) : '', (array) $value),
+        fn ($item) => $item !== ''
+    ));
+
+    $userTools = request()->has('tools') ? $clean(request()->input('tools', [])) : $profileTools;
+    $userConditions = request()->has('conditions') ? $clean(request()->input('conditions', [])) : $profileConditions;
+
+    $muscle = trim((string) request('muscle', ''));
+    $level = trim((string) request('level', ''));
+    $duration = max(0, (int) request('duration', 0));
+
+    $all = $empty ? collect() : $previewExerciseLibrary()['all'];
+
+    $candidates = $all
+        ->when($muscle !== '', fn ($collection) => $collection->filter(
+            fn ($exercise) => stripos((string) $exercise->primary_muscle, $muscle) !== false
+        ))
+        ->when($level !== '', fn ($collection) => $collection->filter(
+            fn ($exercise) => (string) $exercise->difficulty === $level
+        ))
+        ->values();
+
+    $filtered = app(\App\Services\RecommendationService::class)
+        ->filterSafeExercises($candidates, $userTools, $userConditions);
+
+    $estimateMinutes = fn ($exercise) => max(1, (int) ceil(
+        max(1, (int) ($exercise->sets_default ?? 3))
+        * (max(15, (int) ($exercise->duration_seconds ?? 45)) + 45) / 60
+    ));
+
+    if ($duration > 0) {
+        $filtered['safe'] = $filtered['safe']
+            ->filter(fn ($exercise) => $estimateMinutes($exercise) <= $duration)
+            ->values();
+        $filtered['excluded'] = $filtered['excluded']
+            ->filter(fn ($exercise) => $estimateMinutes($exercise) <= $duration)
+            ->values();
+    }
+
+    return [
+        'safeExercises' => $filtered['safe'],
+        'excludedExercises' => $filtered['excluded'],
+        'userTools' => $userTools,
+        'userConditions' => $userConditions,
+        'equipmentList' => $equipmentNames,
+        'conditionsList' => $conditionNames,
+        'userPlans' => $previewPlans(),
+    ];
+};
+
+// FRONTEND-PREVIEW — Phase 11: helper data dummy panduan nutrisi (pakai NutritionService asli).
+$previewNutritionData = function (): array {
+    $empty = request()->boolean('empty');
+    $goalOptions = ['lose_weight', 'build_muscle', 'stamina', 'maintain'];
+    $goal = in_array(request('goal'), $goalOptions, true) ? request('goal') : 'lose_weight';
+
+    $profile = null;
+    if (! $empty) {
+        $profile = new \App\Models\UserProfile();
+        $profile->forceFill([
+            'gender' => 'wanita',
+            'birth_date' => '1998-05-12',
+            'height_cm' => 160,
+            'current_weight_kg' => 58.5,
+            'target_weight_kg' => 54,
+            'target_weeks' => 8,
+            'activity_level' => 'light',
+            'fitness_level' => 'beginner',
+            'goal_type' => $goal,
+            'equipped_tools' => ['Matras Olahraga', 'Dumbbell Ringan (1-3 kg)'],
+            'joint_conditions' => ['Ramah Punggung Bawah (Lower Back Safe)'],
+            'streak_count' => 5,
+            'last_active_at' => now(),
+        ]);
+    }
+
+    $nutritionPlan = app(\App\Services\NutritionService::class)->calculatePlan($profile);
+
+    return [
+        'user' => auth()->user(),
+        'profile' => $profile,
+        'nutritionPlan' => $nutritionPlan,
+    ];
+};
+
+Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs, $previewProgressData, $previewRecommendationData, $previewNutritionData) {
     // Papan tinjau: semua komponen & varian design system Phase 1.
     Route::view('/ui', 'ui-preview')->name('preview.ui');
 
@@ -852,4 +1086,20 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
             'quote'
         ));
     })->name('preview.dashboard');
+
+    // FRONTEND-PREVIEW — Phase 11: rekomendasi latihan dengan filter alat, kondisi, otot, level, durasi.
+    // Coba ?empty=1 untuk daftar kosong, atau ubah query filter lewat form.
+    Route::get('/recommendations', function () use ($previewLogin, $previewRecommendationData) {
+        $previewLogin();
+
+        return view('recommendations', $previewRecommendationData());
+    })->name('preview.recommendations');
+
+    // FRONTEND-PREVIEW — Phase 11: panduan nutrisi dengan target kalori & makro dari profil dummy.
+    // Coba ?empty=1 untuk data profil kosong, atau ?goal=build_muscle|stamina|maintain.
+    Route::get('/nutrition', function () use ($previewLogin, $previewNutritionData) {
+        $previewLogin();
+
+        return view('nutrition', $previewNutritionData());
+    })->name('preview.nutrition');
 });
