@@ -3,11 +3,13 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
-## Status Phase 1–8
+## Status Phase 1–9
 
-Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan satu endpoint
-`workout-logs.update` (lihat bagian "Kebutuhan endpoint Phase 8"). Frontend
-sudah memakai kontrak yang ada:
+Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan endpoint
+`workout-logs.update` dan Phase 9 membutuhkan `body-logs.update` serta
+(opsional) penyimpanan keputusan evaluasi (lihat bagian "Kebutuhan endpoint
+Phase 8" dan "Kebutuhan endpoint Phase 9"). Frontend sudah memakai kontrak yang
+ada:
 
 - Route auth (`/login`, `/register`, `/logout`, lupa/reset/konfirmasi password,
   verifikasi email) dan view `auth.*` sudah tersedia; frontend hanya me-restyle
@@ -47,6 +49,13 @@ sudah memakai kontrak yang ada:
   paginator 15 dengan relasi `workoutPlan` & `exercise`, filter `month=YYYY-MM`;
   `$plans` collection program milik user), `POST /workout-logs`, dan
   `DELETE /workout-logs/{workout_log}` (`workout-logs.destroy`).
+- Progres memakai `GET /progress` (`progress`: `$user`, `$profile`, `$progress`
+  dari `ProgressService::getUserProgress`, `$bodyLogs` paginator `body_page`,
+  `$workoutLogs` paginator `workout_page`), `POST /body-logs`
+  (`body-logs.store`: `weight_kg`, `log_date`, `notes`), dan
+  `DELETE /body-logs/{body_log}` (`body-logs.destroy`). Tombol "Simpan ke
+  Riwayat" di halaman BMI sudah aktif untuk user login dan memakai
+  `body-logs.store`.
 
 ### Kebutuhan endpoint Phase 8 (BELUM ada)
 
@@ -68,6 +77,36 @@ sudah memakai kontrak yang ada:
      $log)` begitu route bernama tersebut tersedia; sebelum itu submit edit
      akan mendapat 405 dari backend.
 
+### Kebutuhan endpoint Phase 9 (BELUM ada)
+
+1. **`PUT/PATCH /body-logs/{body_log}` — `body-logs.update`**
+   - `BodyLogController` saat ini hanya punya `store` dan `destroy`
+     (`Route::resource('body-logs', ...)->only(['store','destroy'])`).
+   - Spesifikasi Phase 9 meminta aksi **edit** catatan berat badan di halaman
+     `/progress`. Modal edit di view sudah ada dan mengirim form
+     `PUT /body-logs/{id}` dengan `@csrf`, `@method('PUT')`, serta field
+     `weight_kg`, `log_date`, `notes` (dan hidden `body_log_id` untuk membuka
+     kembali modal yang tepat saat validasi gagal).
+   - Mohon tambahkan route `PUT/PATCH /body-logs/{body_log}`
+     (`body-logs.update`), method `update` di `BodyLogController` dengan cek
+     kepemilikan/admin seperti `destroy`, dan request validasi dengan aturan
+     sama seperti `BodyLogStoreRequest`: `weight_kg` required numeric 20–300,
+     `log_date` required date, `notes` nullable string max 500. Sebaiknya
+     hitung ulang `bmi_value` dari tinggi profil dan perbarui
+     `current_weight_kg`/`last_active_at` profil. Redirect `back()` dengan
+     flash sukses.
+   - View `progress` otomatis memakai `route('body-logs.update', $log)` begitu
+     route bernama tersebut tersedia; sebelum itu submit edit akan mendapat
+     405 dari backend.
+
+2. **(Opsional) Penyimpanan keputusan evaluasi — "Terapkan" / "Abaikan"**
+   - Saat ini kedua tombol di tab Evaluasi hanya menyimpan state lokal di
+     perangkat (belum ada route/kolom backend). Bila keputusan ingin
+     dipersistenkan, mohon sediakan endpoint (mis.
+     `POST /progress/evaluation` dengan `action=apply|dismiss`) dan simpan
+     status/keputusan terakhir pada profil atau tabel terpisah. Frontend akan
+     memakai endpoint tersebut bila tersedia.
+
 ### Catatan untuk tim backend (bukan permintaan endpoint)
 
 - Perubahan backend terbaru (`9d417b7`) sudah menambahkan "Gym Lengkap" di
@@ -84,9 +123,9 @@ sudah memakai kontrak yang ada:
 - Form selesai sesi mengirim `workout_plan_id`, `duration_minutes`, `notes`,
   `completed=1` (tanpa `exercise_id`); form tambah manual mengirim field yang
   sama dengan `workout_plan_id` opsional. Setelah `store`, controller
-  me-redirect ke `route('progress')`; karena view `progress` baru dibuat pada
-  Phase 9, `ProgressController@index` saat ini fallback ke `dashboard`. Mohon
-  pastikan redirect ke `progress` tetap valid setelah halaman progress dibuat.
+  me-redirect ke `route('progress')`. Sejak Phase 9 view `progress` sudah ada
+  sehingga redirect tersebut sudah valid (controller memilih view `progress`
+  bila tersedia).
 - `WorkoutLogStoreRequest` membolehkan `workout_plan_id` dan `exercise_id`
   berupa integer apa pun tanpa validasi `exists`/kepemilikan. Frontend hanya
   menawarkan program milik user di form manual, tetapi backend sebaiknya tetap
@@ -96,10 +135,12 @@ sudah memakai kontrak yang ada:
   Frontend mewajibkan user memilih gerakan per baris lewat validasi klien,
   tetapi backend tetap perlu memastikan item tanpa `exercise_id` aman ditangani
   bila request dikirim langsung.
-- Untuk Phase 9 nanti, tombol "Simpan ke Riwayat" di halaman BMI akan memakai
-  `POST /body-logs` (`weight_kg`, `log_date`) yang route-nya sudah ada.
-- Status `php artisan test` per Phase 8 (setelah PR #3 di-merge, total 42 test):
-  31 lulus, 1 gagal, 10 error. Kegagalan tetap berasal dari skema test backend
-  (`ProfileTest`: tabel `user_profiles` belum ada di migrasi test; test lain:
-  kolom `users.is_active` dan `users.role` belum ada di migrasi/SQLite test),
-  bukan dari view frontend. Mohon dilengkapi agar feature test hijau.
+- Tombol "Simpan ke Riwayat" di halaman BMI sudah aktif sejak Phase 9 untuk
+  user login dan memakai `POST /body-logs` (`weight_kg`, `log_date`) yang
+  route-nya sudah ada. Guest tidak melihat tombol ini.
+- Status `php artisan test` per Phase 9 (18 Des 2026, total 42 test): 31 lulus,
+  1 gagal, 10 error — sama seperti Phase 8. Kegagalan tetap berasal dari skema
+  test backend (`ProfileTest`: tabel `user_profiles` belum ada di migrasi test;
+  test lain: kolom `users.is_active` dan `users.role` belum ada di
+  migrasi/SQLite test), bukan dari view frontend. Mohon dilengkapi agar feature
+  test hijau.

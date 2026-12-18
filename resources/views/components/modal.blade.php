@@ -29,7 +29,6 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
-                x-show.duration.150ms
                 x-on:click.outside="open = false"
                 role="dialog" aria-modal="true" aria-labelledby="modal-{{ $name }}-title"
                 class="relative w-full {{ $maxWidth }} bg-white rounded-2xl shadow-xl">

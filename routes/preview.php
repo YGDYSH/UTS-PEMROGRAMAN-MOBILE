@@ -324,7 +324,215 @@ $previewLogs = function () use ($previewPlans) {
     ]);
 };
 
-Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs) {
+// FRONTEND-PREVIEW — Phase 9: helper data dummy halaman progres (isi penuh atau kosong).
+$previewProgressData = function (bool $empty = false) use ($previewPlans): array {
+    $plans = $previewPlans();
+    $profile = new \App\Models\UserProfile();
+    $profile->forceFill([
+        'user_id' => 1,
+        'gender' => 'wanita',
+        'birth_date' => '1998-05-12',
+        'height_cm' => 160,
+        'current_weight_kg' => 58.5,
+        'target_weight_kg' => 54,
+        'target_weeks' => 8,
+        'activity_level' => 'light',
+        'fitness_level' => 'beginner',
+        'goal_type' => 'lose_weight',
+        'equipped_tools' => ['Matras Olahraga', 'Dumbbell Ringan (1-3 kg)'],
+        'joint_conditions' => ['Bebas Tekanan Lutut (Knee-Friendly)'],
+        'streak_count' => 5,
+        'last_active_at' => now(),
+    ]);
+
+    if ($empty) {
+        $profile->forceFill([
+            'current_weight_kg' => 0,
+            'target_weight_kg' => 0,
+            'streak_count' => 0,
+        ]);
+
+        $progress = [
+            'current_weight' => 0.0,
+            'initial_weight' => 0.0,
+            'target_weight' => 0.0,
+            'weight_change' => 0.0,
+            'progress_percent' => 0,
+            'streak' => 0,
+            'workouts_this_week' => 0,
+            'planned_days_count' => 3,
+            'weight_chart' => ['labels' => [], 'data' => [], 'target' => 0.0],
+            'workout_chart' => ['labels' => [], 'data' => []],
+            'evaluation' => [
+                'status' => 'Data Belum Cukup',
+                'tone' => 'warning',
+                'message' => 'Catat berat badan Anda minimal 2 kali dalam beberapa minggu untuk melihat analisis perkembangan dan evaluasi kepatuhan.',
+            ],
+            'recent_logs' => collect(),
+        ];
+
+        $bodyLogs = new \Illuminate\Pagination\LengthAwarePaginator(
+            collect(), 0, 10, 1,
+            ['path' => url('/_preview/progress'), 'query' => request()->query(), 'pageName' => 'body_page']
+        );
+        $workoutLogs = new \Illuminate\Pagination\LengthAwarePaginator(
+            collect(), 0, 10, 1,
+            ['path' => url('/_preview/progress'), 'query' => request()->query(), 'pageName' => 'workout_page']
+        );
+
+        return compact('profile', 'progress', 'bodyLogs', 'workoutLogs');
+    }
+
+    $today = \Carbon\Carbon::today();
+    $bulanSingkat = [
+        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+        7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+    ];
+
+    // 12 catatan berat badan (2 halaman pagination) tersebar ~11 minggu terakhir.
+    $bodySeed = [
+        [1, 58.5, 'Penimbangan pagi setelah jalan santai 20 menit.'],
+        [8, 59.0, 'Mulai rutin minum air 2 liter sehari.'],
+        [15, 59.4, 'Tidur lebih cukup, badan terasa lebih ringan.'],
+        [22, 60.0, 'Penimbangan awal bulan.'],
+        [29, 60.6, 'Kurangi minuman manis bertahap.'],
+        [36, 61.2, 'Jalan cepat 3 kali minggu ini.'],
+        [43, 61.8, 'Porsi nasi dikurangi sedikit.'],
+        [50, 62.4, 'Mulai latihan beban ringan.'],
+        [57, 63.0, 'Catatan awal setelah onboarding.'],
+        [64, 63.5, 'Timbang sebelum sarapan.'],
+        [71, 64.0, 'Konsistensi jalan pagi mulai terbentuk.'],
+        [78, 64.5, 'Kondisi awal sebelum program.'],
+    ];
+
+    $sortedBodyLogs = collect($bodySeed)->map(function ($row, $index) use ($today) {
+        [$daysAgo, $weight, $notes] = $row;
+        $date = $today->copy()->subDays($daysAgo);
+        $log = new \App\Models\BodyLog();
+        $log->forceFill([
+            'user_id' => 1,
+            'weight_kg' => $weight,
+            'bmi_value' => round($weight / (1.6 * 1.6), 1),
+            'log_date' => $date->toDateString(),
+            'notes' => $notes,
+        ]);
+        $log->id = 12 - $index;
+        return $log;
+    })->sortByDesc(fn ($log) => $log->log_date->timestamp)->values();
+
+    // Riwayat latihan dummy yang selaras dengan grafik 8 minggu terakhir.
+    $workoutSeed = [
+        [1, 1, 32, 'Latihan pagi terasa ringan. Fokus menjaga punggung tetap netral saat wall push-up.'],
+        [4, 4, 18, 'Peregangan dan jalan santai sore.'],
+        [8, 2, 40, 'Beban dumbbell ringan, tambah 1 repetisi di set terakhir.'],
+        [11, 1, 25, null],
+        [15, 3, 35, 'Kardio ringan, napas lebih terkontrol.'],
+        [22, 1, 30, 'Konsistensi mulai terasa, istirahat antar set pas.'],
+        [29, 2, 38, 'Fokus postur punggung saat squat ringan.'],
+        [36, 1, 28, 'Sesi singkat sebelum berangkat kerja.'],
+        [50, null, 20, 'Jalan cepat keliling kompleks dilanjutkan peregangan.'],
+    ];
+
+    $workoutLogsCollection = collect($workoutSeed)->map(function ($row, $index) use ($today, $plans) {
+        [$daysAgo, $planId, $duration, $notes] = $row;
+        $date = $today->copy()->subDays($daysAgo)->setTime(7, 30);
+        $log = new \App\Models\WorkoutLog();
+        $log->forceFill([
+            'user_id' => 1,
+            'workout_plan_id' => $planId,
+            'duration_minutes' => $duration,
+            'notes' => $notes,
+            'completed' => true,
+            'completed_at' => $date,
+            'created_at' => $date,
+            'updated_at' => $date,
+        ]);
+        $log->id = $index + 1;
+        if ($planId) {
+            $plan = $plans->firstWhere('id', $planId);
+            if ($plan) {
+                $log->setRelation('workoutPlan', $plan);
+            }
+        }
+        return $log;
+    })->sortByDesc(fn ($log) => $log->completed_at->timestamp)->values();
+
+    // Grafik berat badan: 8 catatan terakhir (urut lama -> baru).
+    $chartLogs = $sortedBodyLogs->sortBy(fn ($log) => $log->log_date->timestamp)->take(-8)->values();
+    $weightChartLabels = $chartLogs->map(fn ($log) => $log->log_date->format('j') . ' ' . $bulanSingkat[(int) $log->log_date->format('n')])->all();
+    $weightChartData = $chartLogs->map(fn ($log) => (float) $log->weight_kg)->all();
+
+    // Grafik latihan: jumlah sesi selesai per minggu untuk 8 minggu terakhir.
+    $workoutChartLabels = [];
+    $workoutChartData = [];
+    for ($i = 7; $i >= 0; $i--) {
+        $weekStart = now()->subWeeks($i)->startOfWeek();
+        $weekEnd = now()->subWeeks($i)->endOfWeek();
+        $count = $workoutLogsCollection->filter(function ($log) use ($weekStart, $weekEnd) {
+            return $log->completed && $log->completed_at->between($weekStart, $weekEnd);
+        })->count();
+        $workoutChartLabels[] = 'Mgg ' . $weekStart->format('d/m');
+        $workoutChartData[] = $count;
+    }
+
+    $workoutsThisWeek = $workoutLogsCollection->filter(function ($log) use ($today) {
+        return $log->completed && $log->completed_at->between($today->copy()->startOfWeek(), $today->copy()->endOfWeek());
+    })->count();
+
+    $initialWeight = 64.5;
+    $latestWeight = 58.5;
+    $targetWeight = 54.0;
+    $weightChange = round($latestWeight - $initialWeight, 1);
+    $progressPercent = (int) round(min(100, abs($weightChange) / abs($initialWeight - $targetWeight) * 100));
+
+    $progress = [
+        'current_weight' => $latestWeight,
+        'initial_weight' => $initialWeight,
+        'target_weight' => $targetWeight,
+        'weight_change' => $weightChange,
+        'progress_percent' => $progressPercent,
+        'streak' => 5,
+        'workouts_this_week' => $workoutsThisWeek,
+        'planned_days_count' => 3,
+        'weight_chart' => [
+            'labels' => $weightChartLabels,
+            'data' => $weightChartData,
+            'target' => $targetWeight,
+        ],
+        'workout_chart' => [
+            'labels' => $workoutChartLabels,
+            'data' => $workoutChartData,
+        ],
+        'evaluation' => [
+            'status' => 'Sesuai Target',
+            'tone' => 'success',
+            'message' => 'Luar biasa! Tren berat badan Anda konsisten menurun (6 kg). Pertahankan pola latihan dan defisit kalori Anda saat ini.',
+        ],
+        'recent_logs' => $sortedBodyLogs->take(10),
+    ];
+
+    $bodyPage = max(1, (int) request('body_page', 1));
+    $bodyLogs = new \Illuminate\Pagination\LengthAwarePaginator(
+        $sortedBodyLogs->forPage($bodyPage, 10)->values(),
+        $sortedBodyLogs->count(),
+        10,
+        $bodyPage,
+        ['path' => url('/_preview/progress'), 'query' => request()->query(), 'pageName' => 'body_page']
+    );
+
+    $workoutPage = max(1, (int) request('workout_page', 1));
+    $workoutLogs = new \Illuminate\Pagination\LengthAwarePaginator(
+        $workoutLogsCollection->forPage($workoutPage, 10)->values(),
+        $workoutLogsCollection->count(),
+        10,
+        $workoutPage,
+        ['path' => url('/_preview/progress'), 'query' => request()->query(), 'pageName' => 'workout_page']
+    );
+
+    return compact('profile', 'progress', 'bodyLogs', 'workoutLogs');
+};
+
+Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs, $previewProgressData) {
     // Papan tinjau: semua komponen & varian design system Phase 1.
     Route::view('/ui', 'ui-preview')->name('preview.ui');
 
@@ -339,7 +547,11 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
     })->name('preview.landing');
 
     // FRONTEND-PREVIEW — Phase 4: kalkulator BMI beserta contoh hasil server.
-    Route::get('/bmi', function () {
+    // Tambahkan ?auth=1 untuk melihat tombol "Simpan ke Riwayat" sebagai user login (Phase 9).
+    Route::get('/bmi', function () use ($previewLogin) {
+        if (request()->boolean('auth')) {
+            $previewLogin();
+        }
         $inputs = ['gender' => 'pria', 'age' => 25, 'height' => 165, 'weight' => 60];
         $result = [
             'bmi' => 22.0,
@@ -553,4 +765,18 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
 
         return view('workout-logs.index', compact('logs', 'plans'));
     })->name('preview.workout-logs');
+
+    // FRONTEND-PREVIEW — Phase 9: halaman progres, riwayat berat badan, dan evaluasi.
+    // Coba ?empty=1 untuk empty state (tanpa data), atau ?body_page=2 untuk halaman kedua tabel berat badan.
+    Route::get('/progress', function () use ($previewLogin, $previewProgressData) {
+        $previewLogin();
+        $user = auth()->user();
+        $empty = request()->boolean('empty');
+
+        extract($previewProgressData($empty), EXTR_OVERWRITE);
+
+        $user->setRelation('profile', $profile);
+
+        return view('progress', compact('user', 'profile', 'progress', 'bodyLogs', 'workoutLogs'));
+    })->name('preview.progress');
 });

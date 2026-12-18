@@ -6,7 +6,7 @@
     $initialGender = in_array($initialGender, ['wanita', 'female'], true) ? 'wanita' : 'pria';
     $initialAge = old('age', $inputs['age'] ?? 25);
     $initialHeight = old('height', $inputs['height'] ?? 165);
-    $initialWeight = old('weight', $inputs['weight'] ?? 60);
+    $initialWeight = old('weight', old('weight_kg', $inputs['weight'] ?? 60));
 
     $initialBmi = $result ? number_format((float) $result['bmi'], 1, ',', '.') : '0,0';
 @endphp
@@ -409,10 +409,37 @@
                         </p>
                     @endguest
                     @auth
-                        <x-button href="{{ url('/programs/create') }}" variant="accent" size="lg" class="w-full">
-                            Buat Program dari Hasil Ini
-                            <x-icon name="arrow-right" class="w-4 h-4" />
-                        </x-button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <form method="POST" action="{{ route('body-logs.store') }}"
+                                x-data="{ loading: false }" x-on:submit="loading = true">
+                                @csrf
+                                <input type="hidden" name="weight_kg" value="{{ $initialWeight }}" x-bind:value="weight">
+                                <input type="hidden" name="log_date" value="{{ now()->toDateString() }}">
+                                <x-submit-button variant="primary" size="md" loading-text="Menyimpan..." class="w-full">
+                                    <x-icon name="save" class="w-4 h-4" />
+                                    Simpan ke Riwayat
+                                </x-submit-button>
+                            </form>
+                            <x-button href="{{ url('/programs/create') }}" variant="accent" size="md" class="w-full">
+                                Buat Program dari Hasil Ini
+                                <x-icon name="arrow-right" class="w-4 h-4" />
+                            </x-button>
+                        </div>
+                        @error('weight_kg')
+                            <p class="flex items-center justify-center gap-1 text-xs text-danger" role="alert">
+                                <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+                        @error('log_date')
+                            <p class="flex items-center justify-center gap-1 text-xs text-danger" role="alert">
+                                <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+                        <p class="text-center text-[11px] text-muted">
+                            Tersimpan dengan tanggal hari ini dan bisa dikelola di halaman Progres.
+                        </p>
                         <p class="text-center text-xs text-muted">
                             Kamu juga bisa melihat perkembanganmu di
                             <a href="{{ url('/progress') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4">halaman Progres</a>.

@@ -149,6 +149,27 @@ Catatan Phase 8:
 
 ---
 
+## Fase 9 — Body log, progres, dan grafik
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /progress` (`progress`) | `progress` | `$user`, `$profile`, `$progress` (array dari `ProgressService::getUserProgress`: `current_weight`, `initial_weight`, `target_weight`, `weight_change`, `progress_percent`, `streak`, `workouts_this_week`, `planned_days_count`, `weight_chart`, `workout_chart`, `evaluation`, `recent_logs`), `$bodyLogs` (`LengthAwarePaginator` 10, page name `body_page`, urut `log_date` terbaru), `$workoutLogs` (`LengthAwarePaginator` 10, page name `workout_page`, urut `created_at` terbaru, relasi `workoutPlan`). | Tiga tab Alpine: **Berat Badan** (form tambah, grafik garis + garis target putus-putus, tabel riwayat dengan edit/hapus + pagination), **Riwayat Latihan** (grafik batang 8 minggu + daftar latihan terbaru + tautan ke `/workout-logs`), **Evaluasi** (badge status, pesan, progress ring, tombol Terapkan/Abaikan). Tab awal mengikuti `?tab=berat|latihan|evaluasi`. |
+| `POST /body-logs` (`body-logs.store`) | redirect `back()` dengan flash sukses | — | Form tambah catatan berat badan: `weight_kg` (required numeric 20–300), `log_date` (required date), `notes` (nullable string max 500). `@csrf`. Tanggal yang sama akan memperbarui catatan yang ada (upsert). Juga dipakai tombol **Simpan ke Riwayat** di halaman BMI (hanya user login; field `weight_kg` terikat nilai kalkulator dan `log_date` = hari ini). |
+| `DELETE /body-logs/{body_log}` (`body-logs.destroy`) | redirect `back()` dengan flash sukses | — | Form hapus di dalam `<x-confirm-delete>` (`@csrf` + `@method('DELETE')`); controller mengecek kepemilikan/admin dan memperbarui berat terkini profil. |
+| `PUT/PATCH /body-logs/{body_log}` (`body-logs.update`) | **belum ada di backend** | — | Modal edit di tab Berat Badan mengirim `PUT /body-logs/{id}` (`@csrf` + `@method('PUT')`, field `weight_kg`, `log_date`, `notes`, hidden `body_log_id`). View otomatis memakai `route('body-logs.update', $log)` bila route bernama tersebut tersedia; sebelum itu submit edit akan mendapat 405. Lihat `docs/backend-requests.md`. |
+| Tombol **Terapkan** / **Abaikan** evaluasi | belum ada endpoint | — | Saat ini hanya state Alpine lokal (`applied`/`dismissed`) dengan umpan balik, karena belum ada endpoint penyimpanan keputusan evaluasi. Lihat `docs/backend-requests.md`. |
+
+Catatan Phase 9:
+- Tidak ada file `/design/progress.*` di repo, jadi tampilan mengikuti design system yang berlaku (card, badge, chip, tombol 44px).
+- Data grafik dikirim lewat `<script type="application/json" id="progress-charts-config">` (bukan PHP di dalam JS). Modul `resources/js/charts.js` membuat grafik garis berat badan (dengan dataset target putus-putus) dan grafik batang latihan mingguan; modul diimpor dari `resources/js/app.js`. Label `Mgg ` pada grafik batang dirapikan di tick callback.
+- Grafik responsif dengan tinggi tetap (`h-60`/`h-64`/`h-72`) dan `maintainAspectRatio: false`. Saat tab diganti, container mengirim event `progress:tab-change`; modul menyesuaikan ukuran grafik. Grafik yang belum terlihat tetap dibuat dan di-resize saat tab aktif.
+- Empty state ditampilkan bila data grafik kosong atau total latihan mingguan 0, dan bila `$bodyLogs`/`$workoutLogs` kosong. `x-health-disclaimer` wajib ada di tab Evaluasi.
+- Nama bulan dan hari dihitung manual dengan array Bahasa Indonesia karena `config('app.locale')` masih `en`.
+- `resources/views/progress/_body-log-form.blade.php` dipakai untuk form tambah dan modal edit; `$useOld` mengaktifkan `old()` hanya untuk form yang relevan agar error validasi tidak bocor ke form lain.
+- Komponen `modal` diperbaiki: atribut `x-show.duration.150ms` tanpa ekspresi dihapus karena memicu `Alpine Expression Error` di semua halaman yang memakai modal.
+
+---
+
 ## Aturan global halaman
 
 - Semua halaman list wajib sediakan empty state.

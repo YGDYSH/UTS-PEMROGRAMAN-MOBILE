@@ -93,6 +93,8 @@
 
 {{-- Konten halaman --}}
 <main>
+    {{-- FRONTEND-PREVIEW Phase 9: flash toast untuk aksi simpan dari halaman publik (mis. BMI -> /body-logs) --}}
+    <x-toast class="max-w-7xl w-full mx-auto mt-4" />
     {{ $slot }}
 </main>
 
