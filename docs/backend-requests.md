@@ -3,13 +3,13 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
-## Status Phase 1–9
+## Status Phase 1–10
 
 Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan endpoint
-`workout-logs.update` dan Phase 9 membutuhkan `body-logs.update` serta
-(opsional) penyimpanan keputusan evaluasi (lihat bagian "Kebutuhan endpoint
-Phase 8" dan "Kebutuhan endpoint Phase 9"). Frontend sudah memakai kontrak yang
-ada:
+`workout-logs.update`, Phase 9 membutuhkan `body-logs.update` serta (opsional)
+penyimpanan keputusan evaluasi, dan Phase 10 tidak meminta endpoint baru
+(lihat bagian "Kebutuhan endpoint Phase 8" dan "Kebutuhan endpoint Phase 9").
+Frontend sudah memakai kontrak yang ada:
 
 - Route auth (`/login`, `/register`, `/logout`, lupa/reset/konfirmasi password,
   verifikasi email) dan view `auth.*` sudah tersedia; frontend hanya me-restyle
@@ -56,6 +56,12 @@ ada:
   `DELETE /body-logs/{body_log}` (`body-logs.destroy`). Tombol "Simpan ke
   Riwayat" di halaman BMI sudah aktif untuk user login dan memakai
   `body-logs.store`.
+- Dashboard memakai `GET /dashboard` (`dashboard`: `$user`, `$profile`,
+  `$todayIndonesian`, `$bmiData`, `$progress`, `$activePlan`, `$todayPlan`,
+  `$quote` dari `DashboardController`). Semua tautan aksi dashboard memakai
+  route yang sudah tersedia: `programs.session`, `programs.show`,
+  `programs.index`, `programs.create`, `progress`, `workout-logs`, dan
+  `profile`.
 
 ### Kebutuhan endpoint Phase 8 (BELUM ada)
 
@@ -100,9 +106,10 @@ ada:
      405 dari backend.
 
 2. **(Opsional) Penyimpanan keputusan evaluasi — "Terapkan" / "Abaikan"**
-   - Saat ini kedua tombol di tab Evaluasi hanya menyimpan state lokal di
-     perangkat (belum ada route/kolom backend). Bila keputusan ingin
-     dipersistenkan, mohon sediakan endpoint (mis.
+   - Saat ini kedua tombol di tab Evaluasi halaman `/progress` dan tombol
+     "Terapkan" / "Abaikan" di kartu "Saran Penyesuaian" dashboard hanya
+     menyimpan state lokal di perangkat (belum ada route/kolom backend). Bila
+     keputusan ingin dipersistenkan, mohon sediakan endpoint (mis.
      `POST /progress/evaluation` dengan `action=apply|dismiss`) dan simpan
      status/keputusan terakhir pada profil atau tabel terpisah. Frontend akan
      memakai endpoint tersebut bila tersedia.
@@ -138,9 +145,9 @@ ada:
 - Tombol "Simpan ke Riwayat" di halaman BMI sudah aktif sejak Phase 9 untuk
   user login dan memakai `POST /body-logs` (`weight_kg`, `log_date`) yang
   route-nya sudah ada. Guest tidak melihat tombol ini.
-- Status `php artisan test` per Phase 9 (18 Des 2026, total 42 test): 31 lulus,
-  1 gagal, 10 error — sama seperti Phase 8. Kegagalan tetap berasal dari skema
-  test backend (`ProfileTest`: tabel `user_profiles` belum ada di migrasi test;
-  test lain: kolom `users.is_active` dan `users.role` belum ada di
+- Status `php artisan test` per Phase 10 (18 Des 2026, total 42 test): 31 lulus,
+  1 gagal, 10 error — sama seperti Phase 8 dan 9. Kegagalan tetap berasal dari
+  skema test backend (`ProfileTest`: tabel `user_profiles` belum ada di migrasi
+  test; test lain: kolom `users.is_active` dan `users.role` belum ada di
   migrasi/SQLite test), bukan dari view frontend. Mohon dilengkapi agar feature
   test hijau.

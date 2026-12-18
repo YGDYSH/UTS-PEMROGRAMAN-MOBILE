@@ -293,7 +293,7 @@ Do not add new features.
 - [x] Phase 7 — Workout Program CRUD
 - [x] Phase 8 - Workout session and history
 - [x] Phase 9 - Body logs, progress, charts
-- [ ] Phase 10 — User dashboard
+- [x] Phase 10 — User dashboard
 - [ ] Phase 11 — Recommendations and Nutrition
 - [ ] Phase 12 — Admin panel
 - [ ] Phase 13 — Polish, responsive, accessibility

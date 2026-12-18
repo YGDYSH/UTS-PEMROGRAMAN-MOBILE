@@ -1,17 +1,645 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+@php
+    $user = $user ?? auth()->user();
+    $profile = $profile ?? null;
+    $progress = is_array($progress ?? null) ? $progress : [];
+    $bmiData = is_array($bmiData ?? null) ? $bmiData : null;
+    $activePlan = $activePlan ?? null;
+    $todayPlan = $todayPlan ?? null;
+    $quote = $quote ?? null;
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
+    $bulanIndo = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+    ];
+    $hariIndo = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => 'Jumat',
+        'Saturday' => 'Sabtu',
+    ];
+
+    if (empty($todayIndonesian)) {
+        try {
+            $now = \Carbon\Carbon::now();
+            $todayIndonesian = ($hariIndo[$now->dayName] ?? $now->dayName) . ', '
+                . $now->format('d') . ' '
+                . $bulanIndo[(int) $now->format('n')] . ' '
+                . $now->format('Y');
+        } catch (\Throwable $e) {
+            $todayIndonesian = date('d/m/Y');
+        }
+    }
+
+    $formatKg = function ($value) {
+        if ($value === null || $value === '' || ! is_numeric($value)) return '—';
+        return number_format((float) $value, 1, ',', '.') . ' kg';
+    };
+    $formatNumber = function ($value, int $decimals = 1) {
+        if ($value === null || $value === '' || ! is_numeric($value)) return '—';
+        return number_format((float) $value, $decimals, ',', '.');
+    };
+
+    $userName = trim((string) ($user->name ?? 'Sahabat BugarKu'));
+    $firstName = $userName !== '' ? explode(' ', $userName)[0] : 'Sahabat';
+    $hour = (int) date('G');
+    $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
+
+    // BMI & kategori
+    $bmiValue = $bmiData && isset($bmiData['bmi']) && is_numeric($bmiData['bmi'])
+        ? $formatNumber($bmiData['bmi'], 1)
+        : null;
+    $bmiCategory = $bmiData['category'] ?? null;
+    $bmiTone = match ($bmiCategory) {
+        'Kurus' => 'blue',
+        'Normal' => 'green',
+        'Gemuk' => 'yellow',
+        'Obesitas' => 'red',
+        default => 'gray',
+    };
+    $bmiStatTone = match ($bmiCategory) {
+        'Kurus' => 'primary',
+        'Normal' => 'success',
+        'Gemuk' => 'warning',
+        'Obesitas' => 'danger',
+        default => 'navy',
+    };
+
+    // Ringkasan berat badan
+    $currentWeightRaw = $progress['current_weight'] ?? ($profile?->current_weight_kg ?? null);
+    $currentWeight = is_numeric($currentWeightRaw) && (float) $currentWeightRaw > 0 ? (float) $currentWeightRaw : null;
+    $targetWeightRaw = $progress['target_weight'] ?? ($profile?->target_weight_kg ?? null);
+    $targetWeight = is_numeric($targetWeightRaw) && (float) $targetWeightRaw > 0 ? (float) $targetWeightRaw : null;
+    $initialWeightRaw = $progress['initial_weight'] ?? $currentWeight;
+    $initialWeight = is_numeric($initialWeightRaw) && (float) $initialWeightRaw > 0 ? (float) $initialWeightRaw : null;
+    $weightChangeRaw = $progress['weight_change'] ?? null;
+    $weightChange = ($weightChangeRaw !== null && is_numeric($weightChangeRaw) && $initialWeight !== null && $currentWeight !== null)
+        ? (float) $weightChangeRaw
+        : null;
+    $weightChangeText = $weightChange !== null
+        ? (($weightChange > 0 ? '+' : '') . number_format($weightChange, 1, ',', '.') . ' kg')
+        : '—';
+    $weightChangeTone = $weightChange === null ? 'text-muted' : ($weightChange < 0 ? 'text-success' : ($weightChange > 0 ? 'text-accent' : 'text-navy'));
+
+    // Streak & latihan minggu ini
+    $streak = (int) ($progress['streak'] ?? $profile?->streak_count ?? 0);
+    $workoutsThisWeekRaw = $progress['workouts_this_week'] ?? null;
+    $workoutsThisWeek = is_numeric($workoutsThisWeekRaw) ? (int) $workoutsThisWeekRaw : 0;
+    $plannedDaysCountRaw = $progress['planned_days_count'] ?? null;
+    $plannedDaysCount = is_numeric($plannedDaysCountRaw) ? (int) $plannedDaysCountRaw : 0;
+    $hasPlanContext = $activePlan !== null || $workoutsThisWeek > 0;
+    $workoutStatValue = $hasPlanContext
+        ? ($plannedDaysCount > 0 ? $workoutsThisWeek . ' / ' . $plannedDaysCount : (string) $workoutsThisWeek)
+        : '—';
+    $workoutStatTrend = ! $hasPlanContext
+        ? 'Belum ada program aktif'
+        : ($workoutsThisWeek > 0 ? 'Sesi selesai minggu ini' : 'Belum ada sesi minggu ini');
+
+    // Data grafik
+    $weightChartRaw = is_array($progress['weight_chart'] ?? null) ? $progress['weight_chart'] : [];
+    $weightChartLabels = array_values(array_map('strval', (array) ($weightChartRaw['labels'] ?? [])));
+    $weightChartData = array_values(array_map('floatval', (array) ($weightChartRaw['data'] ?? [])));
+    $hasWeightChart = count($weightChartLabels) > 0 && count($weightChartData) > 0;
+
+    $workoutChartRaw = is_array($progress['workout_chart'] ?? null) ? $progress['workout_chart'] : [];
+    $workoutChartLabels = array_values(array_map('strval', (array) ($workoutChartRaw['labels'] ?? [])));
+    $workoutChartData = array_values(array_map('intval', (array) ($workoutChartRaw['data'] ?? [])));
+    $hasWorkoutChart = count($workoutChartLabels) > 0 && array_sum($workoutChartData) > 0;
+
+    $chartConfig = [
+        'weight' => [
+            'labels' => $weightChartLabels,
+            'data' => $weightChartData,
+            'target' => $targetWeight,
+        ],
+        'workout' => [
+            'labels' => $workoutChartLabels,
+            'data' => $workoutChartData,
+        ],
+    ];
+
+    $weightTrend = $currentWeight === null
+        ? 'Catat berat badanmu'
+        : ($hasWeightChart && $weightChange !== null
+            ? $weightChangeText . ' sejak catatan pertama'
+            : 'Belum ada riwayat perubahan');
+
+    // Evaluasi / saran penyesuaian
+    $evaluation = is_array($progress['evaluation'] ?? null) ? $progress['evaluation'] : [];
+    $evalStatus = $evaluation['status'] ?? 'Data Belum Cukup';
+    $evalTone = $evaluation['tone'] ?? 'warning';
+    $evalMessage = $evaluation['message'] ?? 'Catat berat badan Anda minimal 2 kali dalam beberapa minggu untuk melihat analisis perkembangan dan evaluasi kepatuhan.';
+    $evalBadgeTone = ['success' => 'green', 'danger' => 'red', 'warning' => 'yellow'][$evalTone] ?? 'gray';
+    $evalPanelClass = match ($evalTone) {
+        'success' => 'border-emerald-200 bg-emerald-50/70',
+        'danger' => 'border-rose-200 bg-rose-50/70',
+        default => 'border-amber-200 bg-amber-50/70',
+    };
+    $evalIconClass = match ($evalTone) {
+        'success' => 'bg-emerald-100 text-emerald-700',
+        'danger' => 'bg-rose-100 text-rose-700',
+        default => 'bg-amber-100 text-amber-700',
+    };
+    $evalIconName = match ($evalTone) {
+        'success' => 'check-circle',
+        default => 'info',
+    };
+    $isEvaluationInsufficient = $evalStatus === 'Data Belum Cukup';
+
+    $progressPercentRaw = $progress['progress_percent'] ?? 0;
+    $progressPercent = $isEvaluationInsufficient
+        ? 0
+        : max(0, min(100, (int) round((float) $progressPercentRaw)));
+    $hasGoalData = $currentWeight !== null && $targetWeight !== null;
+
+    $goalLabels = [
+        'lose_weight' => 'Menurunkan berat badan',
+        'build_muscle' => 'Membangun massa otot',
+        'stamina' => 'Meningkatkan stamina',
+        'maintain' => 'Menjaga kebugaran',
+    ];
+    $goalLabel = $goalLabels[$profile?->goal_type ?? ''] ?? null;
+
+    // Program hari ini
+    $planItems = collect();
+    if ($todayPlan) {
+        $rawItems = $todayPlan->items ?? [];
+        $planItems = $rawItems instanceof \Illuminate\Support\Collection ? $rawItems : collect($rawItems);
+    }
+    $estimatedMinutes = 0;
+    $totalSets = 0;
+    if ($planItems->isNotEmpty()) {
+        $estimatedSeconds = 0;
+        foreach ($planItems as $item) {
+            $sets = max(1, (int) ($item->sets ?? 1));
+            $reps = max(0, (int) ($item->reps ?? 0));
+            $rest = max(0, (int) ($item->rest_seconds ?? 0));
+            $unit = strtolower((string) ($item->unit ?? 'repetisi'));
+            $workSeconds = $unit === 'detik' ? $reps : $reps * 3;
+            $estimatedSeconds += $sets * ($workSeconds + $rest);
+            $totalSets += $sets;
+        }
+        $estimatedMinutes = max(1, (int) ceil($estimatedSeconds / 60));
+    }
+
+    // Kutipan harian
+    $quoteText = $quote->quote_text ?? null;
+    $quoteAuthor = $quote->author ?? null;
+    if (! $quoteText) {
+        $quoteText = 'Setiap repetisi kecil hari ini adalah investasi kesehatan jangka panjangmu.';
+        $quoteAuthor = $quoteAuthor ?: 'BugarKu';
+    }
+@endphp
+
+<x-app-layout title="Dashboard">
+    <div class="space-y-5">
+        {{-- SAPAAN & TANGGAL --}}
+        <section class="relative overflow-hidden bg-white rounded-card border border-slate-100 shadow-card p-5 sm:p-6"
+            aria-label="Sapaan hari ini">
+            <div class="absolute -right-12 -top-14 w-48 h-48 rounded-full bg-primary/10 blur-2xl pointer-events-none"
+                aria-hidden="true"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary-dark text-xs font-bold">
+                        <x-icon name="calendar" class="w-3.5 h-3.5" />
+                        {{ $todayIndonesian }}
+                    </p>
+                    <h1 class="mt-3 font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight leading-tight">
+                        {{ $greeting }}, {{ $firstName }}!
+                    </h1>
+                    <p class="mt-1.5 text-sm text-muted leading-relaxed max-w-xl">
+                        @if ($todayPlan)
+                            Saatnya bergerak! Program hari ini sudah menunggumu — mulai dari gerakan ringan yang nyaman untuk sendi.
+                        @elseif ($streak > 0)
+                            Terus jaga konsistensi! Catat progres dan pilih latihan yang sesuai ritmemu hari ini.
+                        @else
+                            Mulai langkah pertamamu hari ini. Tidak perlu terburu-buru — yang penting konsisten.
+                        @endif
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                        <x-icon name="flame" class="w-4 h-4" />
+                        Streak {{ $streak }} hari
+                    </span>
+                    <x-button href="{{ url('/progress?tab=berat') }}" variant="outline" size="md">
+                        <x-icon name="plus" class="w-4 h-4" />
+                        Catat Berat
+                    </x-button>
                 </div>
             </div>
-        </div>
+        </section>
+
+        {{-- 4 KARTU STATISTIK (2x2 di mobile) --}}
+        <section aria-label="Ringkasan statistik" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <x-stat-card label="BMI" :value="$bmiValue ?? '—'" :tone="$bmiStatTone">
+                <x-slot:icon><x-icon name="scale" class="w-5 h-5" /></x-slot:icon>
+                @if ($bmiCategory)
+                    <x-badge :tone="$bmiTone">{{ $bmiCategory }}</x-badge>
+                @else
+                    <p class="text-[11px] sm:text-xs text-muted">Belum dihitung</p>
+                @endif
+            </x-stat-card>
+
+            <x-stat-card label="Berat Saat Ini"
+                :value="$currentWeight !== null ? $formatKg($currentWeight) : '—'"
+                tone="primary" :trend="$weightTrend">
+                <x-slot:icon><x-icon name="activity" class="w-5 h-5" /></x-slot:icon>
+            </x-stat-card>
+
+            <x-stat-card label="Streak" :value="$streak . ' hari'" tone="warning"
+                :trend="$streak > 0 ? 'Berturut-turut, mantap!' : 'Mulai hari ini'">
+                <x-slot:icon><x-icon name="flame" class="w-5 h-5" /></x-slot:icon>
+            </x-stat-card>
+
+            <x-stat-card label="Latihan/Minggu" :value="$workoutStatValue" tone="navy" :trend="$workoutStatTrend">
+                <x-slot:icon><x-icon name="dumbbell" class="w-5 h-5" /></x-slot:icon>
+            </x-stat-card>
+        </section>
+
+        {{-- PROGRAM HARI INI + SARAN PENYESUAIAN --}}
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            <div class="lg:col-span-7">
+                <x-card title="Program Hari Ini" subtitle="Latihan terjadwal yang siap kamu jalankan"
+                    padding="p-4 sm:p-6" class="h-full">
+                    @if ($todayPlan)
+                        @php
+                            $planDays = array_map('strtolower', (array) ($todayPlan->days ?? []));
+                            $dayShort = [
+                                'mon' => 'Sen', 'tue' => 'Sel', 'wed' => 'Rab', 'thu' => 'Kam',
+                                'fri' => 'Jum', 'sat' => 'Sab', 'sun' => 'Min',
+                            ];
+                            $planGoalLabels = [
+                                'lose_weight' => 'Turun BB',
+                                'build_muscle' => 'Bangun Otot',
+                                'stamina' => 'Stamina',
+                                'maintain' => 'Jaga Kebugaran',
+                            ];
+                        @endphp
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-primary-dark">Jadwal hari ini</p>
+                                <h3 class="mt-1 font-headline text-lg sm:text-xl font-extrabold text-navy leading-snug">
+                                    {{ $todayPlan->name }}
+                                </h3>
+                                @if ($todayPlan->notes)
+                                    <p class="mt-1.5 text-xs sm:text-sm text-muted leading-relaxed">{{ $todayPlan->notes }}</p>
+                                @endif
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                @if ($todayPlan->goal_type)
+                                    <x-badge tone="green">{{ $planGoalLabels[$todayPlan->goal_type] ?? ucfirst(str_replace('_', ' ', (string) $todayPlan->goal_type)) }}</x-badge>
+                                @endif
+                                <x-badge tone="gray">{{ $planItems->count() }} gerakan</x-badge>
+                            </div>
+                        </div>
+
+                        @if (! empty($planDays))
+                            <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span class="text-muted mr-0.5">Hari program:</span>
+                                @foreach ($dayShort as $key => $label)
+                                    <span @class([
+                                        'inline-flex items-center px-2 py-0.5 rounded-full border font-semibold',
+                                        'bg-primary/10 border-primary/20 text-primary-dark' => in_array($key, $planDays, true),
+                                        'bg-slate-50 border-slate-200 text-slate-400' => ! in_array($key, $planDays, true),
+                                    ])>{{ $label }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($planItems->isNotEmpty())
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary/5 border border-primary/15 p-3.5">
+                                <div>
+                                    <p class="text-[11px] font-medium text-muted">Estimasi durasi</p>
+                                    <p class="font-headline text-xl font-extrabold text-navy leading-tight">± {{ $estimatedMinutes }} menit</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-100">
+                                        <x-icon name="activity" class="w-3.5 h-3.5 text-primary-dark" />
+                                        {{ $totalSets }} set total
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-100">
+                                        <x-icon name="timer" class="w-3.5 h-3.5 text-primary-dark" />
+                                        Timer istirahat
+                                    </span>
+                                </div>
+                            </div>
+
+                            <ul class="mt-3.5 space-y-2.5" aria-label="Daftar gerakan hari ini">
+                                @foreach ($planItems as $item)
+                                    @php $exercise = $item->exercise ?? null; @endphp
+                                    <li class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                                        <div class="flex items-start gap-3">
+                                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-primary-dark flex items-center justify-center font-headline font-bold text-xs shrink-0">
+                                                {{ $loop->iteration }}
+                                            </span>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                                    <p class="font-semibold text-sm text-navy leading-snug">
+                                                        {{ $exercise?->name ?? 'Latihan Kustom' }}
+                                                    </p>
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-primary/20 text-[11px] font-bold text-primary-dark whitespace-nowrap">
+                                                        {{ (int) ($item->sets ?? 1) }} set × {{ (int) ($item->reps ?? 0) }} {{ $item->unit ?? 'repetisi' }}
+                                                    </span>
+                                                </div>
+                                                <p class="mt-1 text-[11px] text-muted">
+                                                    {{ $exercise?->primary_muscle ?? 'Latihan umum' }}
+                                                    @if (! empty($item->rest_seconds))
+                                                        · Istirahat {{ (int) $item->rest_seconds }} detik
+                                                    @endif
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="mt-4">
+                                <x-button href="{{ route('programs.session', $todayPlan) }}" variant="primary" size="lg" class="w-full">
+                                    <x-icon name="play" class="w-5 h-5" />
+                                    Mulai Latihan
+                                </x-button>
+                                <p class="mt-2 text-center text-[11px] text-muted leading-relaxed">
+                                    Timer istirahat, penanda set selesai, dan pencatatan sesi tersedia di halaman latihan.
+                                </p>
+                            </div>
+                        @else
+                            <x-empty-state icon="dumbbell" title="Program ini belum punya gerakan"
+                                text="Tambahkan minimal satu gerakan ke program agar bisa mulai latihan hari ini."
+                                class="mt-4 border-0 shadow-none p-4 sm:p-6">
+                                <x-slot:actions>
+                                    <x-button href="{{ route('programs.edit', $todayPlan) }}" variant="primary" size="md">
+                                        <x-icon name="pencil" class="w-4 h-4" />
+                                        Edit Program
+                                    </x-button>
+                                </x-slot:actions>
+                            </x-empty-state>
+                        @endif
+                    @elseif ($activePlan)
+                        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-5 sm:p-7 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <x-icon name="calendar" class="w-6 h-6" />
+                            </div>
+                            <h3 class="mt-3 font-headline font-bold text-navy">Hari istirahat untuk latihan terstruktur</h3>
+                            <p class="mt-1 text-sm text-muted leading-relaxed max-w-md mx-auto">
+                                Hari ini bukan jadwal program aktifmu, <span class="font-semibold text-navy">{{ $activePlan->name }}</span>.
+                                Kamu tetap bisa jalan santai atau peregangan ringan agar tubuh tetap segar.
+                            </p>
+                            <div class="mt-4 flex flex-wrap justify-center gap-2">
+                                <x-button href="{{ route('programs.show', $activePlan) }}" variant="primary" size="md">
+                                    <x-icon name="dumbbell" class="w-4 h-4" />
+                                    Lihat Program
+                                </x-button>
+                                <x-button href="{{ route('programs.index') }}" variant="outline" size="md">
+                                    Semua Program
+                                </x-button>
+                            </div>
+                        </div>
+                    @else
+                        <x-empty-state icon="dumbbell" title="Belum ada program latihan"
+                            text="Buat program pertamamu agar jadwal latihan harian dan tombol mulai latihan muncul di sini."
+                            class="border-0 shadow-none p-4 sm:p-6">
+                            <x-slot:actions>
+                                <x-button href="{{ route('programs.create') }}" variant="primary" size="md">
+                                    <x-icon name="plus" class="w-4 h-4" />
+                                    Buat Program
+                                </x-button>
+                                <x-button href="{{ route('programs.index') }}" variant="outline" size="md">
+                                    Lihat Program
+                                </x-button>
+                            </x-slot:actions>
+                        </x-empty-state>
+                    @endif
+                </x-card>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div x-data="{ applied: false, dismissed: false }">
+                    <x-card title="Saran Penyesuaian"
+                        :subtitle="$goalLabel ? 'Untuk tujuan: ' . $goalLabel : 'Berdasarkan catatan progresmu'"
+                        padding="p-4 sm:p-6">
+                        <div x-show="!dismissed">
+                            <div class="rounded-xl border p-4 {{ $evalPanelClass }}">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 {{ $evalIconClass }}">
+                                        <x-icon :name="$evalIconName" class="w-4 h-4" />
+                                    </span>
+                                    <x-badge :tone="$evalBadgeTone">{{ $evalStatus }}</x-badge>
+                                </div>
+                                <p class="mt-3 text-sm text-slate-700 leading-relaxed">{{ $evalMessage }}</p>
+                            </div>
+
+                            <div x-show="!applied" class="mt-4 flex flex-col sm:flex-row gap-2">
+                                <x-button variant="primary" size="md" class="flex-1" x-on:click="applied = true">
+                                    <x-icon name="check" class="w-4 h-4" />
+                                    Terapkan
+                                </x-button>
+                                <x-button variant="outline" size="md" class="flex-1" x-on:click="dismissed = true">
+                                    <x-icon name="x" class="w-4 h-4" />
+                                    Abaikan
+                                </x-button>
+                            </div>
+
+                            <div x-show="applied" x-cloak
+                                class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 leading-relaxed"
+                                role="status">
+                                <div class="flex items-start gap-2">
+                                    <x-icon name="check-circle" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
+                                    <div>
+                                        <p class="font-bold">Saran diterapkan untuk sesi ini.</p>
+                                        <p class="mt-0.5">Jalankan langkah kecilnya secara konsisten, lalu pantau hasilnya di halaman Progres.</p>
+                                        <a href="{{ url('/progress?tab=evaluasi') }}"
+                                            class="mt-1.5 inline-flex items-center gap-1 min-h-11 font-bold text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded">
+                                            Lihat evaluasi lengkap
+                                            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if ($isEvaluationInsufficient)
+                                <p class="mt-3 text-xs text-muted leading-relaxed">
+                                    Butuh catatan berat badan minimal 2 kali agar evaluasi lebih akurat.
+                                    <a href="{{ url('/progress?tab=berat') }}"
+                                        class="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline">
+                                        Catat sekarang
+                                        <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                                    </a>
+                                </p>
+                            @endif
+                        </div>
+
+                        <div x-show="dismissed" x-cloak
+                            class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5 text-center">
+                            <p class="text-sm text-muted leading-relaxed">Saran ini diabaikan untuk sesi saat ini.</p>
+                            <x-button variant="outline" size="md" class="mt-3" x-on:click="dismissed = false; applied = false">
+                                <x-icon name="rotate-ccw" class="w-4 h-4" />
+                                Tampilkan Lagi
+                            </x-button>
+                        </div>
+                    </x-card>
+                </div>
+            </div>
+        </section>
+
+        {{-- GRAFIK BERAT BADAN + PROGRESS RING TUJUAN --}}
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            <div class="lg:col-span-8">
+                <x-card title="Tren Berat Badan" subtitle="8 catatan terakhir" padding="p-4 sm:p-6" class="h-full">
+                    <x-slot:actions>
+                        <a href="{{ url('/progress?tab=berat') }}"
+                            class="inline-flex items-center gap-1 min-h-11 px-2 -mr-2 rounded-lg text-xs font-semibold text-primary-dark hover:bg-primary/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                            Kelola
+                            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                        </a>
+                    </x-slot:actions>
+
+                    @if ($hasWeightChart)
+                        <div class="relative h-60 sm:h-64 lg:h-72">
+                            <canvas id="progress-weight-chart" role="img"
+                                aria-label="Grafik garis tren berat badan dari 8 catatan terakhir"></canvas>
+                        </div>
+                        <p class="mt-3 text-[11px] text-muted leading-relaxed">
+                            Garis putus-putus oranye menunjukkan target berat badan{{ $targetWeight !== null ? ' (' . $formatKg($targetWeight) . ')' : '' }}.
+                            Hanya 8 catatan terakhir yang ditampilkan di grafik.
+                        </p>
+                    @else
+                        <x-empty-state icon="scale" title="Belum ada data berat badan"
+                            text="Catat berat badan pertamamu untuk mulai melihat tren perjalananmu menuju target."
+                            class="border-0 shadow-none p-4 sm:p-6">
+                            <x-slot:actions>
+                                <x-button href="{{ url('/progress?tab=berat') }}" variant="primary" size="md">
+                                    <x-icon name="plus" class="w-4 h-4" />
+                                    Catat Berat Badan
+                                </x-button>
+                            </x-slot:actions>
+                        </x-empty-state>
+                    @endif
+                </x-card>
+            </div>
+
+            <div class="lg:col-span-4">
+                <x-card title="Progres Tujuan" :subtitle="$goalLabel ?? 'Target berat badan'" padding="p-4 sm:p-6" class="h-full">
+                    @if ($hasGoalData)
+                        <div class="flex flex-col items-center gap-4">
+                            <x-progress-ring :value="$progressPercent" label="Menuju target" :size="132" tone="primary" />
+
+                            <div class="w-full grid grid-cols-2 gap-2.5">
+                                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                                    <p class="text-[11px] text-muted">Berat Saat Ini</p>
+                                    <p class="mt-0.5 font-headline font-bold text-navy text-sm">{{ $formatKg($currentWeight) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                                    <p class="text-[11px] text-muted">Target Berat</p>
+                                    <p class="mt-0.5 font-headline font-bold text-navy text-sm">{{ $formatKg($targetWeight) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                                    <p class="text-[11px] text-muted">Berat Awal</p>
+                                    <p class="mt-0.5 font-headline font-bold text-navy text-sm">{{ $formatKg($initialWeight) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                                    <p class="text-[11px] text-muted">Perubahan</p>
+                                    <p class="mt-0.5 font-headline font-bold text-sm {{ $weightChangeTone }}">{{ $weightChangeText }}</p>
+                                </div>
+                            </div>
+
+                            <a href="{{ url('/progress?tab=evaluasi') }}"
+                                class="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 -mb-1 rounded-lg text-xs font-semibold text-primary-dark hover:bg-primary/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                                Lihat evaluasi lengkap
+                                <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                            </a>
+                        </div>
+                    @else
+                        <x-empty-state icon="target" title="Target belum diatur"
+                            text="Lengkapi profil dan target berat badanmu agar persentase progres bisa dipantau di sini."
+                            class="border-0 shadow-none p-4 sm:p-6">
+                            <x-slot:actions>
+                                <x-button href="{{ url('/profile?tab=tujuan') }}" variant="primary" size="md">
+                                    <x-icon name="target" class="w-4 h-4" />
+                                    Atur Target
+                                </x-button>
+                            </x-slot:actions>
+                        </x-empty-state>
+                    @endif
+                </x-card>
+            </div>
+        </section>
+
+        {{-- GRAFIK LATIHAN MINGGUAN + KUTIPAN HARIAN --}}
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            <div class="lg:col-span-8">
+                <x-card title="Konsistensi Latihan" subtitle="Jumlah sesi selesai per minggu selama 8 minggu terakhir"
+                    padding="p-4 sm:p-6" class="h-full">
+                    <x-slot:actions>
+                        <a href="{{ url('/workout-logs') }}"
+                            class="inline-flex items-center gap-1 min-h-11 px-2 -mr-2 rounded-lg text-xs font-semibold text-primary-dark hover:bg-primary/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                            Riwayat
+                            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                        </a>
+                    </x-slot:actions>
+
+                    @if ($hasWorkoutChart)
+                        <div class="relative h-60 sm:h-64">
+                            <canvas id="progress-workout-chart" role="img"
+                                aria-label="Grafik batang jumlah sesi latihan selesai per minggu selama 8 minggu terakhir"></canvas>
+                        </div>
+                        <p class="mt-3 text-[11px] text-muted leading-relaxed">
+                            Minggu ini: <span class="font-semibold text-navy">{{ $workoutsThisWeek }} sesi selesai</span>.
+                            Jaga ritme 2–3 sesi ringan per minggu agar tubuh tetap nyaman.
+                        </p>
+                    @else
+                        <x-empty-state icon="bar-chart" title="Belum ada riwayat latihan"
+                            text="Selesaikan sesi pertamamu agar grafik konsistensi mingguan mulai terisi."
+                            class="border-0 shadow-none p-4 sm:p-6">
+                            <x-slot:actions>
+                                @if ($todayPlan)
+                                    <x-button href="{{ route('programs.session', $todayPlan) }}" variant="primary" size="md">
+                                        <x-icon name="play" class="w-4 h-4" />
+                                        Mulai Latihan
+                                    </x-button>
+                                @else
+                                    <x-button href="{{ route('programs.index') }}" variant="primary" size="md">
+                                        <x-icon name="dumbbell" class="w-4 h-4" />
+                                        Lihat Program
+                                    </x-button>
+                                @endif
+                                <x-button href="{{ url('/workout-logs') }}" variant="outline" size="md">
+                                    Riwayat Latihan
+                                </x-button>
+                            </x-slot:actions>
+                        </x-empty-state>
+                    @endif
+                </x-card>
+            </div>
+
+            <div class="lg:col-span-4">
+                <article class="relative overflow-hidden rounded-card border border-navy bg-navy text-white shadow-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div class="absolute -right-8 -bottom-10 w-36 h-36 rounded-full bg-primary/20 blur-2xl pointer-events-none"
+                        aria-hidden="true"></div>
+                    <div class="relative">
+                        <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-primary">
+                            <x-icon name="quote" class="w-4 h-4" />
+                            Kutipan Hari Ini
+                        </span>
+                        <blockquote class="mt-3 font-headline text-base sm:text-lg font-semibold leading-relaxed text-white">
+                            “{{ $quoteText }}”
+                        </blockquote>
+                    </div>
+                    <footer class="relative flex items-center justify-between gap-2 text-xs text-slate-300">
+                        <span class="truncate">— {{ $quoteAuthor }}</span>
+                        <a href="{{ url('/progress') }}"
+                            class="inline-flex items-center gap-1 min-h-11 px-2 -mr-2 rounded-lg text-primary hover:text-white transition shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                            Lihat Progres
+                            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                        </a>
+                    </footer>
+                </article>
+            </div>
+        </section>
     </div>
+
+    <script type="application/json" id="progress-charts-config">{!! json_encode($chartConfig, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
 </x-app-layout>

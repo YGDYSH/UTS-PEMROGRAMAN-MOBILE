@@ -170,6 +170,24 @@ Catatan Phase 9:
 
 ---
 
+## Fase 10 — User dashboard
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /dashboard` (`dashboard`) | `dashboard` | `$user` (model `User`), `$profile` (model/null `UserProfile`), `$todayIndonesian` (string tanggal bahasa Indonesia dari `DashboardController`), `$bmiData` (array/null hasil `BmiService::calculate`), `$progress` (array dari `ProgressService::getUserProgress`), `$activePlan` (model/null `WorkoutPlan` aktif dengan `items.exercise`), `$todayPlan` (model/null — `$activePlan` bila hari ini ada di `days`), `$quote` (object `{ quote_text, author }`; controller sudah memberi fallback). | Sapaan + tanggal Indonesia, 4 kartu statistik (BMI + badge kategori, berat saat ini, streak dengan ikon api, latihan minggu ini / hari terencana), kartu **Program Hari Ini**, grafik garis berat badan + progress ring tujuan, grafik batang latihan mingguan, kartu **Saran Penyesuaian** (Terapkan/Abaikan), dan kutipan harian. Preview: `/_preview/dashboard`, `?empty=1` (pengguna baru tanpa data), `?rest=1` (program aktif tapi hari ini bukan jadwal latihan). |
+
+Catatan Phase 10:
+- Tidak ada file `/design/dashboard.*` di repo, jadi tampilan mengikuti design system yang berlaku (card, badge, stat-card, progress-ring, tombol 44px).
+- Kartu statistik memakai grid `grid-cols-2` di mobile (2x2) dan `lg:grid-cols-4` di desktop. Grafik dan kartu lain menumpuk satu kolom sampai breakpoint `lg`.
+- Program Hari Ini menangani semua kondisi: `$todayPlan` berisi gerakan → daftar gerakan (set × reps, estimasi durasi, total set) + tombol **Mulai Latihan** ke `route('programs.session', $todayPlan)`; `$todayPlan` ada tapi belum punya gerakan → empty state + Edit Program; `$todayPlan` null tetapi `$activePlan` ada → state hari istirahat dengan tautan ke program; keduanya null → empty state + tombol **Buat Program** ke `route('programs.create')`. Estimasi durasi dihitung di view dari `sets`, `reps`, `rest_seconds`, dan `unit` (sama seperti halaman detail program).
+- Grafik memakai ulang modul `resources/js/charts.js` (tanpa modul JS baru): data dikirim lewat `<script type="application/json" id="progress-charts-config">`, canvas `#progress-weight-chart` (garis berat + garis target putus-putus) dan `#progress-workout-chart` (batang sesi per minggu). Bila data kosong, canvas tidak dirender dan diganti `x-empty-state`.
+- Progress ring tujuan memakai `x-progress-ring` dengan `progress_percent` (dipaksa 0 saat status `Data Belum Cukup`). Bila berat saat ini atau target belum ada, kartu menampilkan empty state dengan tautan ke `/profile?tab=tujuan`.
+- Tombol **Terapkan** / **Abaikan** pada kartu Saran Penyesuaian hanya mengubah state Alpine lokal (`applied`/`dismissed`) dengan umpan balik dan tombol "Tampilkan Lagi"; belum ada endpoint penyimpanan keputusan (lihat `docs/backend-requests.md`).
+- Nilai kosong ditampilkan sebagai `—` atau empty state; `$profile`, `$bmiData`, `$progress`, `$activePlan`, `$todayPlan`, dan `$quote` semuanya tahan null. Tanggal Indonesia dihitung manual dengan array bulan/hari sebagai fallback bila `$todayIndonesian` tidak dikirim.
+- Komponen `icon` diperbaiki: tanda `;` setelah `@props(['name'])` dihapus karena sebelumnya ikut dirender sebagai teks semicolon di depan setiap ikon SVG.
+
+---
+
 ## Aturan global halaman
 
 - Semua halaman list wajib sediakan empty state.

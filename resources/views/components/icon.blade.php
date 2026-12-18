@@ -1,4 +1,4 @@
-@props(['name']);
+@props(['name'])
 
 @php
 // Lucide-style inline SVG. Tambahkan path baru di bawah bila perlu ikon lain.

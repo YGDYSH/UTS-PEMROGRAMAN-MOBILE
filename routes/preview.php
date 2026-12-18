@@ -779,4 +779,77 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
 
         return view('progress', compact('user', 'profile', 'progress', 'bodyLogs', 'workoutLogs'));
     })->name('preview.progress');
+
+    // FRONTEND-PREVIEW — Phase 10: dashboard pengguna dengan data dummy.
+    // Coba ?empty=1 untuk pengguna baru tanpa data, atau ?rest=1 untuk hari tanpa jadwal latihan.
+    Route::get('/dashboard', function () use ($previewLogin, $previewProgressData, $previewPlans) {
+        $previewLogin();
+        $user = auth()->user();
+        $empty = request()->boolean('empty');
+
+        $data = $previewProgressData($empty);
+        $profile = $empty ? null : $data['profile'];
+        $progress = $data['progress'];
+        if ($empty) {
+            $progress['planned_days_count'] = 0;
+        }
+
+        $user->setRelation('profile', $profile);
+
+        $bmiData = $empty ? null : [
+            'bmi' => 22.9,
+            'category' => 'Normal',
+            'badge_color' => 'emerald',
+            'badge_tone' => 'bmi-normal',
+            'min_ideal_weight' => 47.4,
+            'max_ideal_weight' => 64.0,
+            'gauge_percentage' => 44.5,
+            'advice' => 'Selamat! Berat badan Anda berada pada rentang ideal dan sehat. Pertahankan konsistensi latihan rutin dan pola makan seimbang untuk menjaga kebugaran tubuh serta kekuatan sendi.',
+        ];
+
+        $plans = $previewPlans();
+        $activePlan = $empty ? null : $plans->firstWhere('id', 1);
+        $todayPlan = (! $empty && ! request()->boolean('rest')) ? $activePlan : null;
+
+        $bulanIndo = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $hariIndo = [
+            'Sunday' => 'Minggu',
+            'Monday' => 'Senin',
+            'Tuesday' => 'Selasa',
+            'Wednesday' => 'Rabu',
+            'Thursday' => 'Kamis',
+            'Friday' => 'Jumat',
+            'Saturday' => 'Sabtu',
+        ];
+        $now = \Carbon\Carbon::now();
+        $todayIndonesian = ($hariIndo[$now->dayName] ?? $now->dayName) . ', '
+            . $now->format('d') . ' '
+            . $bulanIndo[(int) $now->format('n')] . ' '
+            . $now->format('Y');
+
+        $quote = $empty
+            ? (object) [
+                'quote_text' => 'Setiap langkah kecil hari ini adalah awal dari kebiasaan sehat yang bertahan lama.',
+                'author' => 'Coach BugarKu',
+            ]
+            : (object) [
+                'quote_text' => 'Konsistensi mengalahkan intensitas. Latihan 15 menit hari ini lebih berharga daripada rencana dua jam yang tertunda.',
+                'author' => 'Coach BugarKu',
+            ];
+
+        return view('dashboard', compact(
+            'user',
+            'profile',
+            'todayIndonesian',
+            'bmiData',
+            'progress',
+            'activePlan',
+            'todayPlan',
+            'quote'
+        ));
+    })->name('preview.dashboard');
 });
