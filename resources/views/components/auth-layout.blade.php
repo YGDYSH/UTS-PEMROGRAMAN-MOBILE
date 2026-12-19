@@ -13,14 +13,14 @@
     <div class="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16 min-h-screen overflow-y-auto">
         <header class="flex items-center justify-between w-full mb-8">
             <a href="{{ url('/') }}" aria-label="Kembali ke beranda BugarKu"
-                class="flex items-center gap-2 font-headline font-black text-xl tracking-tight focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+                class="inline-flex items-center gap-2 min-h-11 font-headline font-black text-xl tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
                 <span class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
                     <x-icon name="zap" class="w-5 h-5" />
                 </span>
                 <span>Bugar<span class="text-primary">Ku</span></span>
             </a>
             <a href="{{ url('/') }}"
-                class="inline-flex items-center gap-1.5 min-h-10 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-navy bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                class="inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-navy bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <x-icon name="arrow-left" class="w-4 h-4" />
                 Kembali ke Beranda
             </a>
@@ -33,9 +33,9 @@
 
         <footer class="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between text-muted text-xs gap-2">
             <span>&copy; {{ date('Y') }} BugarKu Nusantara. Hak cipta dilindungi.</span>
-            <div class="flex items-center gap-4">
-                <a href="{{ url('/') }}#cara-kerja" class="hover:text-primary transition">Panduan</a>
-                <a href="{{ url('/kalkulator-bmi') }}" class="hover:text-primary transition">Kalkulator BMI</a>
+            <div class="flex items-center gap-1">
+                <a href="{{ url('/') }}#cara-kerja" class="inline-flex items-center min-h-11 px-2 hover:text-primary transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded">Panduan</a>
+                <a href="{{ url('/kalkulator-bmi') }}" class="inline-flex items-center min-h-11 px-2 hover:text-primary transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded">Kalkulator BMI</a>
             </div>
         </footer>
     </div>

@@ -464,7 +464,7 @@
                                 <p class="mt-3 text-xs text-muted leading-relaxed">
                                     Butuh catatan berat badan minimal 2 kali agar evaluasi lebih akurat.
                                     <a href="{{ url('/progress?tab=berat') }}"
-                                        class="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline">
+                                        class="inline-flex items-center gap-1 min-h-11 font-semibold text-primary-dark hover:underline">
                                         Catat sekarang
                                         <x-icon name="arrow-right" class="w-3.5 h-3.5" />
                                     </a>

@@ -30,7 +30,7 @@ $modalName = 'confirm-delete-' . md5($action);
     </p>
 
     <form action="{{ $action }}" method="POST" class="mt-6 space-y-4"
-        x-on:submit="$dispatch('close-modal', {{ json_encode($modalName) }})">
+        x-data="{ loading: false }" x-on:submit="loading = true">
         @csrf
         @method(strtoupper($method))
 
@@ -43,10 +43,10 @@ $modalName = 'confirm-delete-' . md5($action);
                 x-on:click="$dispatch('close-modal', {{ json_encode($modalName) }})">
                 {{ $cancelText }}
             </x-button>
-            <x-button type="submit" variant="danger" size="md">
+            <x-submit-button variant="danger" size="md" loading-text="Menghapus...">
                 <x-icon name="trash" class="w-4 h-4" />
                 {{ $confirmText }}
-            </x-button>
+            </x-submit-button>
         </div>
     </form>
 </x-modal>

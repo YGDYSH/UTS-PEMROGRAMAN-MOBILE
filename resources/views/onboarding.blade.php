@@ -89,7 +89,7 @@
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <a href="{{ url('/') }}" class="flex items-center gap-2 font-headline font-black text-lg tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-2 min-h-11 font-headline font-black text-lg tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
                     <span class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
                         <x-icon name="zap" class="w-5 h-5" />
                     </span>
@@ -105,12 +105,12 @@
                     <x-icon name="lock" class="w-3.5 h-3.5 text-primary-dark" />
                     Data tersimpan di akunmu
                 </span>
-                <form action="{{ url('/logout') }}" method="POST">
+                <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
                     @csrf
-                    <x-button variant="ghost" size="sm" type="submit" class="min-h-10">
+                    <x-submit-button variant="ghost" size="sm" loading-text="Keluar...">
                         <x-icon name="log-out" class="w-4 h-4" />
                         Keluar
-                    </x-button>
+                    </x-submit-button>
                 </form>
             </div>
         </div>

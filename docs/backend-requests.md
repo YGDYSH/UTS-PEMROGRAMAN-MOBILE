@@ -263,3 +263,10 @@ Frontend sudah memakai kontrak yang ada:
   10 error dari total 42 test - sama seperti Phase 8-11. Kegagalan tetap
   berasal dari skema test backend (`user_profiles`, `users.is_active`,
   `users.role`), bukan dari view frontend.
+
+### Catatan Phase 13 - Polish, responsive, aksesibilitas (tidak ada endpoint wajib baru)
+
+- Phase 13 hanya menyentuh `resources/views/**`, `resources/css/**`, `resources/js/**`, dan dokumentasi; tidak ada route/controller/request backend baru. Preview `/_preview/*` tetap dipakai untuk QA.
+- Perbaikan frontend: ukuran target sentuh 44px, penyesuaian label/ID field (prop `id` opsional pada komponen input), fokus keyboard default, kontras warna tombol/toast, loading state pada form logout dan konfirmasi hapus, judul topbar shell bukan `<h1>`, peringatan `beforeunload` sesi latihan hanya aktif setelah sesi berjalan, serta penghapusan view/komponen Breeze yang tidak terpakai.
+- Checklist QA manual guest/user/admin: `docs/frontend-checklist.md`.
+- Status `php artisan test` per Phase 13 (19 Des 2026): 31 lulus, 1 gagal, 10 error dari total 42 test - sama seperti Phase 8-12. Kegagalan tetap berasal dari skema test backend (`user_profiles`, `users.is_active`, `users.role`), bukan dari view frontend. Mohon dilengkapi agar feature test hijau.

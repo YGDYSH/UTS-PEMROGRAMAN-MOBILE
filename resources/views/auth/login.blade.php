@@ -33,7 +33,7 @@
             </label>
 
             @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="text-sm font-medium text-primary-dark hover:text-primary transition">
+                <a href="{{ route('password.request') }}" class="inline-flex items-center min-h-11 text-sm font-medium text-primary-dark hover:text-primary transition">
                     Lupa password?
                 </a>
             @endif
@@ -49,6 +49,6 @@
 
     <p class="mt-6 text-center text-sm text-muted">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4 decoration-primary/40 ml-1">Daftar Gratis</a>
+        <a href="{{ route('register') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4 decoration-primary/40 ml-1">Daftar Gratis</a>
     </p>
 </x-auth-layout>

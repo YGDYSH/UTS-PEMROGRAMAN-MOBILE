@@ -12,17 +12,17 @@ $base = 'inline-flex items-center justify-center gap-2 font-headline font-semibo
          focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed select-none';
 
 $variants = [
-    'primary' => 'bg-primary text-white hover:bg-primary-dark shadow-sm',
-    'accent' => 'bg-accent text-white hover:bg-orange-600 shadow-sm',
+    'primary' => 'bg-primary-dark text-white hover:bg-emerald-800 shadow-sm',
+    'accent' => 'bg-orange-700 text-white hover:bg-orange-800 shadow-sm',
     'outline' => 'border border-slate-300 bg-white text-navy hover:border-primary hover:text-primary-dark',
     'ghost' => 'text-navy hover:bg-slate-100',
-    'danger' => 'bg-danger text-white hover:bg-red-600 shadow-sm',
+    'danger' => 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
     'white' => 'bg-white text-navy hover:bg-slate-100 shadow-sm',
 ];
 
 $sizes = [
-    'xs' => 'min-h-9 px-3 py-1.5 text-xs',
-    'sm' => 'min-h-10 px-4 py-2 text-xs sm:text-[13px]',
+    'xs' => 'min-h-11 px-3 py-1.5 text-xs',
+    'sm' => 'min-h-11 px-4 py-2 text-xs sm:text-[13px]',
     'md' => 'min-h-11 px-5 py-2.5 text-sm',
     'lg' => 'min-h-12 px-7 py-3 text-base',
 ];

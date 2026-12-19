@@ -59,7 +59,7 @@
                     </x-button>
                     <button type="button"
                         x-on:click="$dispatch('open-modal', {{ json_encode($deleteModal) }})"
-                        class="inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2 rounded-button border border-danger/30 bg-white text-danger text-xs sm:text-[13px] font-headline font-semibold hover:bg-danger/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
+                        class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-button border border-danger/30 bg-white text-danger text-xs sm:text-[13px] font-headline font-semibold hover:bg-danger/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
                         <x-icon name="trash" class="w-4 h-4" />
                         Hapus
                     </button>

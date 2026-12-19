@@ -296,7 +296,7 @@ Do not add new features.
 - [x] Phase 10 — User dashboard
 - [x] Phase 11 — Recommendations and Nutrition
 - [x] Phase 12 — Admin panel
-- [ ] Phase 13 — Polish, responsive, accessibility
+- [x] Phase 13 — Polish, responsive, accessibility
 
 ## 12. Useful repair prompts (for the developer to paste)
 

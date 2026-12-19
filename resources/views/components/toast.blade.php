@@ -26,9 +26,14 @@ if ($message === null) {
 $tone = $tone ?? 'info';
 
 $styles = [
-    'success' => 'bg-white text-success border-slate-100',
-    'error' => 'bg-white text-danger border-slate-100',
+    'success' => 'bg-white text-emerald-900 border-slate-100',
+    'error' => 'bg-white text-rose-800 border-slate-100',
     'info' => 'bg-white text-navy border-slate-100',
+];
+$textStyles = [
+    'success' => 'text-emerald-900',
+    'error' => 'text-rose-800',
+    'info' => 'text-navy',
 ];
 $icons = [
     'success' => 'check-circle',
@@ -53,7 +58,7 @@ $iconTones = [
         <span class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 {{ $iconTones[$tone] ?? $iconTones['info'] }}">
             <x-icon :name="$icons[$tone] ?? $icons['info']" class="w-4 h-4" />
         </span>
-        <p class="text-sm leading-relaxed flex-1 {{ $tone === 'info' ? 'text-navy' : '' }}">
+        <p class="text-sm leading-relaxed flex-1 {{ $textStyles[$tone] ?? $textStyles['info'] }}">
             {{ $message }}
         </p>
         <button type="button" x-on:click="show = false" aria-label="Tutup notifikasi"

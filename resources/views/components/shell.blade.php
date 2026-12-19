@@ -54,7 +54,7 @@
     <aside class="hidden lg:flex flex-col fixed inset-y-0 left-0 w-64 bg-navy text-white z-40" aria-label="Menu utama">
         <div class="px-5 py-5 flex items-center justify-between">
             <a href="{{ $mode === 'admin' ? url('/admin') : url('/dashboard') }}"
-                class="flex items-center gap-2 font-headline font-black text-lg tracking-tight">
+                class="inline-flex items-center gap-2 min-h-11 font-headline font-black text-lg tracking-tight rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <span class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow">
                     <x-icon name="zap" class="w-4.5 h-4.5" />
                 </span>
@@ -82,12 +82,15 @@
         </nav>
 
         <div class="p-4 border-t border-white/10">
-            <form action="{{ url('/logout') }}" method="POST">
+            <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
                 @csrf
-                <button type="submit"
-                    class="w-full min-h-11 px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                    <x-icon name="log-out" class="w-5 h-5" />
-                    Keluar
+                <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
+                    class="w-full min-h-11 px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 disabled:cursor-not-allowed">
+                    <svg x-show="loading" x-cloak class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9" />
+                    </svg>
+                    <x-icon name="log-out" class="w-5 h-5" x-show="!loading" />
+                    <span x-text="loading ? 'Keluar...' : 'Keluar'">Keluar</span>
                 </button>
             </form>
         </div>
@@ -108,7 +111,7 @@
                         Bugar<span class="text-primary -ml-1">Ku</span>
                     </a>
                     <div class="hidden lg:block truncate">
-                        <h1 class="font-headline font-bold text-navy text-base sm:text-lg truncate">{{ $title ?? 'BugarKu' }}</h1>
+                        <p class="font-headline font-bold text-navy text-base sm:text-lg truncate">{{ $title ?? 'BugarKu' }}</p>
                     </div>
                     @if ($adminBadge)
                         <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-accent text-[10px] font-headline font-bold text-white uppercase tracking-wider">{{ $adminBadge }}</span>
@@ -131,19 +134,22 @@
                             {{ strtoupper(substr(auth()->user()->name ?? 'B', 0, 1)) }}
                         </span>
                         <span class="text-sm text-navy font-medium max-w-40 truncate">{{ auth()->user()->name ?? 'Pengguna' }}</span>
-                        <form action="{{ url('/logout') }}" method="POST">
+                        <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
                             @csrf
-                            <button type="submit" title="Keluar"
-                                class="w-11 h-11 rounded-xl flex items-center justify-center text-muted hover:text-danger hover:bg-danger/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50"
+                            <button type="submit" title="Keluar" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
+                                class="w-11 h-11 rounded-xl flex items-center justify-center text-muted hover:text-danger hover:bg-danger/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50 disabled:opacity-60 disabled:cursor-not-allowed"
                                 aria-label="Keluar">
-                                <x-icon name="log-out" class="w-5 h-5" />
+                                <svg x-show="loading" x-cloak class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-9-9" />
+                                </svg>
+                                <x-icon name="log-out" class="w-5 h-5" x-show="!loading" />
                             </button>
                         </form>
                     </div>
                 </div>
             </div>
             <div class="lg:hidden px-4 pb-3">
-                <h1 class="font-headline font-bold text-navy text-base truncate">{{ $title ?? 'BugarKu' }}</h1>
+                <p class="font-headline font-bold text-navy text-base truncate">{{ $title ?? 'BugarKu' }}</p>
             </div>
         </header>
 
@@ -156,11 +162,14 @@
                     <p class="text-sm font-semibold text-navy truncate">{{ auth()->user()->name ?? 'Pengguna' }}</p>
                     <p class="text-xs text-muted truncate">{{ auth()->user()->email ?? 'serigala@bugarku.id' }}</p>
                 </div>
-                <form action="{{ url('/logout') }}" method="POST">
+                <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
                     @csrf
-                    <button type="submit"
-                        class="min-h-11 px-4 rounded-button border border-slate-300 text-sm font-medium text-navy hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
-                        Keluar
+                    <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
+                        class="min-h-11 px-4 rounded-button border border-slate-300 text-sm font-medium text-navy hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+                        <svg x-show="loading" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                            <path d="M12 3a9 9 0 1 0 9 9" />
+                        </svg>
+                        <span x-text="loading ? 'Keluar...' : 'Keluar'">Keluar</span>
                     </button>
                 </form>
             </div>

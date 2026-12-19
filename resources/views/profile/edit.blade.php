@@ -701,7 +701,7 @@
                                 </x-slot:trigger>
 
                                 <x-slot:fields>
-                                    <x-password-input name="password" label="Konfirmasi Kata Sandi"
+                                    <x-password-input name="password" id="delete-password" label="Konfirmasi Kata Sandi"
                                         placeholder="Masukkan kata sandi akunmu"
                                         :error="$errors->userDeletion->first('password')"
                                         hint="Masukkan kata sandi saat ini untuk mengonfirmasi penghapusan akun."

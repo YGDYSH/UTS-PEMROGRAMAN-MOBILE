@@ -26,6 +26,6 @@
 
     <p class="mt-6 text-center text-sm text-muted">
         Ingat passwordmu?
-        <a href="{{ route('login') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4 decoration-primary/40 ml-1">Kembali ke halaman masuk</a>
+        <a href="{{ route('login') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4 decoration-primary/40 ml-1">Kembali ke halaman masuk</a>
     </p>
 </x-auth-layout>

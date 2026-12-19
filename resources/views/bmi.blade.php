@@ -18,7 +18,7 @@
         {{-- BREADCRUMB & HERO --}}
         <section class="space-y-4">
             <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
-                <a href="{{ url('/') }}" class="inline-flex items-center gap-1 hover:text-primary-dark transition">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-1 min-h-11 hover:text-primary-dark transition rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
                     <x-icon name="home" class="w-3.5 h-3.5" />
                     Beranda
                 </a>
@@ -239,7 +239,7 @@
                         <div class="pt-1 space-y-1">
                             <input type="range" min="100" max="250" step="1" x-model.number="height"
                                 aria-label="Geser tinggi badan dalam sentimeter"
-                                class="w-full h-2 accent-primary cursor-pointer">
+                                class="w-full h-11 accent-primary cursor-pointer">
                             <div class="flex justify-between text-[11px] text-muted">
                                 <span>100 cm</span>
                                 <span>175 cm</span>
@@ -265,7 +265,7 @@
                         <div class="pt-1 space-y-1">
                             <input type="range" min="20" max="300" step="0.5" x-model.number="weight"
                                 aria-label="Geser berat badan dalam kilogram"
-                                class="w-full h-2 accent-primary cursor-pointer">
+                                class="w-full h-11 accent-primary cursor-pointer">
                             <div class="flex justify-between text-[11px] text-muted">
                                 <span>20 kg</span>
                                 <span>160 kg</span>
@@ -405,7 +405,7 @@
                         </x-button>
                         <p class="text-center text-xs text-muted">
                             Sudah punya akun?
-                            <a href="{{ url('/login') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4">Masuk untuk menyimpan hasil</a>
+                            <a href="{{ url('/login') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4">Masuk untuk menyimpan hasil</a>
                         </p>
                     @endguest
                     @auth
@@ -442,7 +442,7 @@
                         </p>
                         <p class="text-center text-xs text-muted">
                             Kamu juga bisa melihat perkembanganmu di
-                            <a href="{{ url('/progress') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4">halaman Progres</a>.
+                            <a href="{{ url('/progress') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4">halaman Progres</a>.
                         </p>
                     @endauth
                 </div>

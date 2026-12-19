@@ -392,7 +392,7 @@
                             {{-- SET --}}
                             <div>
                                 <label class="block mb-1.5 text-xs font-medium text-navy">Jumlah Set</label>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'sets', -1, 1, 10)" aria-label="Kurangi set"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />
@@ -413,12 +413,12 @@
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label class="block text-xs font-medium text-navy" x-text="item.unit === 'detik' ? 'Target (detik)' : 'Target (repetisi)'"></label>
                                     <select :name="'items[' + index + '][unit]'" x-model="item.unit" aria-label="Satuan target"
-                                        class="min-h-9 h-9 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-navy cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                        class="min-h-11 h-11 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-navy cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                                         <option value="repetisi">repetisi</option>
                                         <option value="detik">detik</option>
                                     </select>
                                 </div>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'reps', -1, 1, 100)" aria-label="Kurangi target"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />
@@ -437,7 +437,7 @@
                             {{-- ISTIRAHAT --}}
                             <div>
                                 <label class="block mb-1.5 text-xs font-medium text-navy">Istirahat (detik)</label>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'rest_seconds', -5, 0, 300)" aria-label="Kurangi waktu istirahat"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />

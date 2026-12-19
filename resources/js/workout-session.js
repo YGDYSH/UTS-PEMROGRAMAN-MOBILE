@@ -62,7 +62,7 @@ export default function workoutSession(config = null) {
             this.setupCountdown();
 
             this.beforeUnloadHandler = (event) => {
-                if (this.isFinishing) return;
+                if (this.isFinishing || this.elapsedSeconds === 0) return;
                 event.preventDefault();
                 event.returnValue = '';
                 return '';

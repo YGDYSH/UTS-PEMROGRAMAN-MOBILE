@@ -126,7 +126,7 @@
                             <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp"
                                 x-on:change="onFileChange($event)"
                                 @error('image') aria-invalid="true" aria-describedby="image-error" @enderror
-                                class="block w-full text-xs sm:text-sm text-slate-600 rounded-button border border-slate-300 bg-white cursor-pointer file:mr-3 file:py-2.5 file:px-4 file:border-0 file:border-r file:border-slate-200 file:bg-primary/10 file:text-primary-dark file:font-headline file:font-semibold hover:file:bg-primary/15 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                class="block w-full min-h-11 py-1.5 text-xs sm:text-sm text-slate-600 rounded-button border border-slate-300 bg-white cursor-pointer file:mr-3 file:py-2.5 file:px-4 file:border-0 file:border-r file:border-slate-200 file:bg-primary/10 file:text-primary-dark file:font-headline file:font-semibold hover:file:bg-primary/15 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                             <p class="mt-1.5 text-xs text-muted">Format JPG, PNG, atau WEBP. Maksimal 2 MB. Biarkan kosong bila tidak ingin mengganti gambar.</p>
                             @error('image')
                                 <p id="image-error" class="mt-1.5 flex items-center gap-1 text-xs text-danger">
