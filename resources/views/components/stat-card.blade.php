@@ -26,7 +26,7 @@ $iconBg = [
 
 <div {{ $attributes->merge(['class' => 'bg-white rounded-card shadow-card border border-slate-100 p-4 sm:p-5 flex items-start justify-between gap-3']) }}>
     <div class="min-w-0">
-        <p class="text-xs font-medium text-muted truncate">{{ $label }}</p>
+        <p class="text-xs font-medium text-muted leading-snug">{{ $label }}</p>
         <p class="font-headline text-xl sm:text-2xl font-extrabold text-navy mt-1 tracking-tight">{{ $value }}</p>
         @if ($trend)
             <p class="mt-1 text-xs {{ ($tone === 'success' || $tone === 'primary') ? 'text-success' : ($tone === 'danger' ? 'text-danger' : 'text-muted') }}">{{ $trend }}</p>

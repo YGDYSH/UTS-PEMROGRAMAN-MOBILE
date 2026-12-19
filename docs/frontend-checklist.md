@@ -1,0 +1,89 @@
+# Checklist QA Manual Frontend BugarKu
+
+Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, aksesibilitas) sebelum presentasi atau rilis. Semua halaman diuji tanpa fitur baru.
+
+## Cara menjalankan
+
+1. Siapkan `.env` dan database seperti biasa, lalu jalankan `php artisan serve` dan `npm run dev` (atau `npm run build` untuk aset produksi).
+2. Buka setiap halaman pada lebar **375px**, **768px**, dan **1280px** (Chrome DevTools → Toggle device toolbar).
+3. Halaman `/_preview/...` hanya aktif di environment `local` dan memakai data dummy. Halaman asli (`/`, `/kalkulator-bmi`, `/login`, `/register`, dll.) memerlukan database/route backend yang sesuai.
+4. Setelah perubahan view, jalankan `npm run build` dan `php artisan view:cache`.
+
+## Checklist global (berlaku semua halaman)
+
+- [ ] Tidak ada horizontal page scroll di 375px, 768px, dan 1280px (`document.documentElement.scrollWidth <= window.innerWidth`).
+- [ ] Tabel berada di dalam kontainer `overflow-x-auto` dan bisa digeser horizontal tanpa mendorong layout halaman.
+- [ ] Semua tombol, tautan, input, select, checkbox/radio (area label), dan ikon aksi memiliki target sentuh minimal 44×44px.
+- [ ] Navigasi mobile pengguna memakai bottom tab bar; navigasi admin mobile memakai 6 tab; landing memakai tombol hamburger dengan menu yang bisa dibuka/tutup.
+- [ ] Hanya ada satu `<h1>` visible per halaman.
+- [ ] Semua input/select/textarea memiliki label atau `aria-label`; gambar memiliki `alt`.
+- [ ] Fokus keyboard terlihat (`focus-visible` ring/outline) pada tombol, tautan, input, tab, dan modal.
+- [ ] Kontras teks tombol utama/sekunder/danger cukup terhadap latar belakang.
+- [ ] Setiap form non-GET memiliki `@csrf`, `@method` untuk PUT/PATCH/DELETE, nilai `old()`, error inline `@error`, dan tombol submit disabled + spinner saat diproses.
+- [ ] Notifikasi sukses/gagal/info tampil sebagai toast yang konsisten (warna dan ikon sesuai tone).
+- [ ] Semua aksi hapus memakai modal konfirmasi (`x-confirm-delete`) dengan tombol batal dan konfirmasi.
+- [ ] Empty state tampil saat data kosong dan menyertakan ajakan aksi yang relevan.
+- [ ] Pagination tampil konsisten (tombol minimal 44px, teks Indonesia) saat data lebih dari satu halaman.
+- [ ] Tidak ada error JavaScript di console (404 halaman yang memang tidak ada dan peringatan `beforeunload` setelah sesi latihan berjalan adalah perilaku yang diharapkan).
+- [ ] Ikon hanya berasal dari `<x-icon name="..." />`.
+
+## Alur Guest / Publik
+
+| Halaman / URL | Yang diperiksa | State / Catatan |
+| --- | --- | --- |
+| Landing `/` dan `/_preview/landing` | Navbar desktop & hamburger mobile, tautan `#fitur`, `#program`, `#cara-kerja`, tombol `Masuk`/`Daftar Gratis`, footer, disclaimer kesehatan di footer | 375px tidak overflow; menu mobile bisa dibuka/tutup; semua tautan navbar/footer target ≥44px |
+| Kalkulator BMI `/kalkulator-bmi` dan `/_preview/bmi` | Input jenis kelamin, umur, slider tinggi/berat, hasil BMI, kategori, `x-bmi-note`, `x-health-disclaimer`, CTA guest (`Daftar untuk Dapat Program Latihan`), tautan `Masuk untuk menyimpan hasil` | `/_preview/bmi?auth=1` menampilkan CTA user (`Simpan ke Riwayat`, `Buat Program dari Hasil Ini`); pesan validasi tampil inline; slider mudah disentuh |
+| Login `/login` | Input email/password, `Ingat saya`, `Lupa password?`, tombol submit spinner, tautan `Daftar Gratis` | Error validasi tampil; tombol disabled saat submit; target tautan ≥44px |
+| Register `/register` | Input nama/email/password/konfirmasi, checkbox syarat, tombol submit spinner, tautan `Masuk` | Error validasi tampil; checkbox bisa diklik lewat label |
+| Forgot password `/forgot-password` | Input email, tombol kirim link reset, tautan `Kembali ke halaman masuk` | Pesan sukses/error tampil |
+| Reset password `/reset-password/{token}` | Input email, password baru, konfirmasi, tombol submit | Error validasi tampil; token tidak valid ditangani backend |
+| Halaman error 403/404/419/500 | Heading, pesan, tombol kembali | Coba `/halaman-tidak-ada` untuk 404; tampilan tetap rapi di 375px |
+| UI Preview `/_preview/ui` | Seluruh komponen design system (tombol, badge, input, select, textarea, card, modal, toast, disclaimer, bmi-note) | Pastikan semua varian tombol ≥44px dan kontras terbaca |
+
+## Alur User (setelah login)
+
+| Halaman / URL | Yang diperiksa | State / Catatan |
+| --- | --- | --- |
+| Onboarding `/_preview/onboarding` | 4 langkah: data diri, kondisi, target, ringkasan; tombol `Keluar` dengan loading; `x-bmi-note` pada hasil BMI; `x-health-disclaimer` pada langkah kondisi; navigasi langkah | Validasi per langkah; tombol lanjut/kembali ≥44px; tidak overflow di 375px |
+| Dashboard `/_preview/dashboard` | Ringkasan, program aktif, jadwal, saran/evaluasi, CTA `Catat sekarang`/`Lihat evaluasi lengkap` | `?empty=1` empty state; `?rest=1` tampilan saran/istirahat |
+| Profil `/_preview/profile` | Tab Data Diri, Tujuan, Alat, Kondisi, Akun; form update data diri, tujuan, alat, kondisi, password; tombol `Hitung Ulang di Kalkulator BMI`; `x-bmi-note` di kartu BMI; `x-health-disclaimer` di form kondisi; hapus akun via modal | ID input unik (tidak ada duplikat `id="password"`); error validasi inline; modal hapus meminta password dan memakai loading |
+| Program latihan `/_preview/programs`, `/create`, `/edit`, `/show` | Daftar/kartu program, pencarian/filter, menu aksi, form nama/hari/gerakan/stepper set-repetisi-istirahat, tombol `Buat Program Otomatis`, konfirmasi hapus | Empty state; stepper dan select unit ≥44px; submit program memakai spinner; validasi nama/hari/gerakan tampil |
+| Sesi latihan `/_preview/programs/session` | Timer, daftar gerakan, tombol set selesai, timer istirahat, modal `Selesaikan Latihan?`, tombol `Selesai & Simpan Latihan` | Form finish memakai spinner/disabled; peringatan sebelum meninggalkan halaman hanya muncul setelah sesi berjalan; tidak overflow di 375px |
+| Riwayat latihan `/_preview/workout-logs` | Daftar sesi, ringkasan durasi/gerakan, aksi edit/hapus, pagination | Empty state; modal edit/hapus berfungsi dan memakai loading |
+| Progres `/_preview/progress` | Tab berat badan & olahraga, grafik, form catat berat, edit/hapus catatan berat, `x-health-disclaimer` | Empty state; grafik tampil tanpa error console; modal edit/hapus memakai loading |
+| Rekomendasi `/_preview/recommendations` | Filter, daftar gerakan, filter aktif, tombol reset, pagination | `?empty=1` empty state; chip filter target ≥44px |
+| Nutrisi `/_preview/nutrition` | Panduan nutrisi, target kalori/makro, daftar makanan, `x-health-disclaimer` | `?empty=1` empty state; tabel/daftar tidak overflow di 375px |
+
+## Alur Admin
+
+| Halaman / URL | Yang diperiksa | State / Catatan |
+| --- | --- | --- |
+| Dashboard admin `/_preview/admin` | Statistik, grafik pendaftaran, ringkasan konten, navigasi admin | `?empty=1` empty state; grafik tanpa error console |
+| Gerakan `/_preview/admin/exercises` (+ `create`, `edit`, `show`) | Tabel gerakan, pencarian, filter, tombol tambah/edit/hapus/toggle status, form gambar/file | `?error=1` dan `?empty=1`; file input ≥44px; modal hapus loading |
+| Peralatan `/_preview/admin/equipment` (+ `create`, `edit`) | Tabel, form, toggle status, hapus | `?empty=1`; validasi inline |
+| Kondisi `/_preview/admin/conditions` (+ `create`, `edit`) | Tabel, form, toggle status, hapus | `?empty=1`; validasi inline |
+| Kutipan `/_preview/admin/quotes` (+ `create`, `edit`) | Tabel, form kutipan/penulis, toggle status, hapus | `?empty=1`; validasi inline |
+| Pengguna `/_preview/admin/users` | Tabel pengguna, pencarian, toggle aktif/nonaktif; baris akun sendiri menampilkan badge `Akun Anda` tanpa form | `?empty=1`; tombol toggle ≥44px; pagination tampil |
+
+## Pemeriksaan khusus disclaimer & catatan BMI
+
+- [ ] `x-health-disclaimer` tampil di hasil BMI (`/kalkulator-bmi`).
+- [ ] `x-health-disclaimer` tampil di langkah kondisi onboarding.
+- [ ] `x-health-disclaimer` tampil di form kondisi pada halaman profil (tab Kondisi).
+- [ ] `x-health-disclaimer` tampil di halaman nutrisi.
+- [ ] `x-health-disclaimer` tampil di footer halaman publik/guest.
+- [ ] `x-bmi-note` tampil di setiap hasil BMI: kalkulator BMI, hasil BMI onboarding, kartu BMI profil.
+
+## Pemeriksaan teknis sebelum selesai
+
+- [ ] `npm run build` berhasil tanpa error.
+- [ ] `php artisan view:cache` berhasil (tidak ada Blade error).
+- [ ] `php -l routes/preview.php` tidak ada syntax error.
+- [ ] `php artisan test` dijalankan sebagai laporan; kegagalan yang sudah ada sebelumnya terkait skema database test (`user_profiles`, `users.is_active`, `users.role`) bukan berasal dari view frontend.
+- [ ] `git status` hanya berisi perubahan frontend/docs yang diizinkan (tidak ada perubahan `app/**`, `database/**`, `tests/**`, `routes/web.php`, `routes/auth.php`, `config/**`, `.env`).
+
+## Catatan baseline
+
+- Halaman `/_preview/...` membutuhkan `APP_ENV=local` dan sengaja tidak tersedia di production.
+- Peringatan Chrome `beforeunload` pada halaman sesi latihan setelah timer berjalan adalah perilaku yang diinginkan agar pengguna tidak kehilangan progres.
+- Kegagalan test backend Phase 8–12 masih sama dan dicatat di `docs/backend-requests.md`; Phase 13 tidak mengubah backend.

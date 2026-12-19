@@ -175,7 +175,7 @@ Each phase has: prerequisite, tasks, done-when check, commit message. Phases 0, 
    - Form: gender, age, height (slider + number input), weight (slider + number input).
    - **Live preview with Alpine.js**: calculate BMI in the browser. Thresholds: below 18.5 Kurus; 18.5 to 25.0 Normal; above 25.0 to 27.0 Gemuk; above 27.0 Obesitas. Ideal weight range = BMI 18.5 to 25.0 times height(m)^2.
    - Server-side result section (when `$result` exists): BMI number, category pill with color, 4-zone gauge bar with marker, ideal weight range, advice text, `x-bmi-note`, `x-health-disclaimer`.
-   - Guests see a "Daftar untuk Dapat Program Latihan" button. Logged-in users also see "Buat Program dari Hasil Ini". The "Simpan ke Riwayat" button is **hidden** until Phase 9.
+   - Guests see a "Daftar untuk Dapat Program Latihan" button. Logged-in users also see "Buat Program dari Hasil Ini". Since Phase 9, logged-in users also see "Simpan ke Riwayat" (posts `weight_kg` and today's `log_date` to `/body-logs`).
    - Validation ranges shown in the UI: height 100 to 250, weight 20 to 300, age 18 to 100; show error messages with `@error`.
 3. Fully responsive; check 375px.
 
@@ -291,12 +291,12 @@ Do not add new features.
 - [x] Phase 4 — Landing page and BMI calculator
 - [x] Phase 5 — Onboarding and Profile
 - [x] Phase 7 — Workout Program CRUD
-- [ ] Phase 8 — Workout session and history
-- [ ] Phase 9 — Body logs, progress, charts
-- [ ] Phase 10 — User dashboard
-- [ ] Phase 11 — Recommendations and Nutrition
-- [ ] Phase 12 — Admin panel
-- [ ] Phase 13 — Polish, responsive, accessibility
+- [x] Phase 8 - Workout session and history
+- [x] Phase 9 - Body logs, progress, charts
+- [x] Phase 10 — User dashboard
+- [x] Phase 11 — Recommendations and Nutrition
+- [x] Phase 12 — Admin panel
+- [x] Phase 13 — Polish, responsive, accessibility
 
 ## 12. Useful repair prompts (for the developer to paste)
 

@@ -6,7 +6,7 @@
     $initialGender = in_array($initialGender, ['wanita', 'female'], true) ? 'wanita' : 'pria';
     $initialAge = old('age', $inputs['age'] ?? 25);
     $initialHeight = old('height', $inputs['height'] ?? 165);
-    $initialWeight = old('weight', $inputs['weight'] ?? 60);
+    $initialWeight = old('weight', old('weight_kg', $inputs['weight'] ?? 60));
 
     $initialBmi = $result ? number_format((float) $result['bmi'], 1, ',', '.') : '0,0';
 @endphp
@@ -18,7 +18,7 @@
         {{-- BREADCRUMB & HERO --}}
         <section class="space-y-4">
             <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
-                <a href="{{ url('/') }}" class="inline-flex items-center gap-1 hover:text-primary-dark transition">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-1 min-h-11 hover:text-primary-dark transition rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
                     <x-icon name="home" class="w-3.5 h-3.5" />
                     Beranda
                 </a>
@@ -239,7 +239,7 @@
                         <div class="pt-1 space-y-1">
                             <input type="range" min="100" max="250" step="1" x-model.number="height"
                                 aria-label="Geser tinggi badan dalam sentimeter"
-                                class="w-full h-2 accent-primary cursor-pointer">
+                                class="w-full h-11 accent-primary cursor-pointer">
                             <div class="flex justify-between text-[11px] text-muted">
                                 <span>100 cm</span>
                                 <span>175 cm</span>
@@ -265,7 +265,7 @@
                         <div class="pt-1 space-y-1">
                             <input type="range" min="20" max="300" step="0.5" x-model.number="weight"
                                 aria-label="Geser berat badan dalam kilogram"
-                                class="w-full h-2 accent-primary cursor-pointer">
+                                class="w-full h-11 accent-primary cursor-pointer">
                             <div class="flex justify-between text-[11px] text-muted">
                                 <span>20 kg</span>
                                 <span>160 kg</span>
@@ -405,17 +405,44 @@
                         </x-button>
                         <p class="text-center text-xs text-muted">
                             Sudah punya akun?
-                            <a href="{{ url('/login') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4">Masuk untuk menyimpan hasil</a>
+                            <a href="{{ url('/login') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4">Masuk untuk menyimpan hasil</a>
                         </p>
                     @endguest
                     @auth
-                        <x-button href="{{ url('/programs/create') }}" variant="accent" size="lg" class="w-full">
-                            Buat Program dari Hasil Ini
-                            <x-icon name="arrow-right" class="w-4 h-4" />
-                        </x-button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <form method="POST" action="{{ route('body-logs.store') }}"
+                                x-data="{ loading: false }" x-on:submit="loading = true">
+                                @csrf
+                                <input type="hidden" name="weight_kg" value="{{ $initialWeight }}" x-bind:value="weight">
+                                <input type="hidden" name="log_date" value="{{ now()->toDateString() }}">
+                                <x-submit-button variant="primary" size="md" loading-text="Menyimpan..." class="w-full">
+                                    <x-icon name="save" class="w-4 h-4" />
+                                    Simpan ke Riwayat
+                                </x-submit-button>
+                            </form>
+                            <x-button href="{{ url('/programs/create') }}" variant="accent" size="md" class="w-full">
+                                Buat Program dari Hasil Ini
+                                <x-icon name="arrow-right" class="w-4 h-4" />
+                            </x-button>
+                        </div>
+                        @error('weight_kg')
+                            <p class="flex items-center justify-center gap-1 text-xs text-danger" role="alert">
+                                <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+                        @error('log_date')
+                            <p class="flex items-center justify-center gap-1 text-xs text-danger" role="alert">
+                                <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+                        <p class="text-center text-[11px] text-muted">
+                            Tersimpan dengan tanggal hari ini dan bisa dikelola di halaman Progres.
+                        </p>
                         <p class="text-center text-xs text-muted">
                             Kamu juga bisa melihat perkembanganmu di
-                            <a href="{{ url('/progress') }}" class="font-semibold text-primary-dark hover:text-primary underline underline-offset-4">halaman Progres</a>.
+                            <a href="{{ url('/progress') }}" class="inline-flex items-center min-h-11 font-semibold text-primary-dark hover:text-primary underline underline-offset-4">halaman Progres</a>.
                         </p>
                     @endauth
                 </div>

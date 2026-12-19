@@ -46,6 +46,12 @@
         accent-color: var(--color-primary);
     }
 
+    /* Fokus keyboard default untuk elemen yang belum punya ring khusus */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-primary-dark);
+        outline-offset: 2px;
+    }
+
     ::selection {
         background-color: var(--color-accent);
         color: #ffffff;

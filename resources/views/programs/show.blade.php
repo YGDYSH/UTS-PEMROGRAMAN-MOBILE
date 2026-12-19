@@ -59,7 +59,7 @@
                     </x-button>
                     <button type="button"
                         x-on:click="$dispatch('open-modal', {{ json_encode($deleteModal) }})"
-                        class="inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2 rounded-button border border-danger/30 bg-white text-danger text-xs sm:text-[13px] font-headline font-semibold hover:bg-danger/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
+                        class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-button border border-danger/30 bg-white text-danger text-xs sm:text-[13px] font-headline font-semibold hover:bg-danger/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
                         <x-icon name="trash" class="w-4 h-4" />
                         Hapus
                     </button>
@@ -137,15 +137,25 @@
                     </div>
 
                     <div class="lg:col-span-4 flex flex-col items-stretch gap-2">
-                        <button type="button" disabled aria-disabled="true"
-                            title="Sesi latihan interaktif segera hadir"
-                            class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-button bg-primary text-white font-headline font-bold text-base shadow-sm opacity-60 cursor-not-allowed">
-                            <x-icon name="play" class="w-5 h-5" />
-                            Mulai Latihan
-                        </button>
-                        <p class="text-[11px] text-muted leading-relaxed text-center">
-                            Sesi latihan interaktif dengan timer akan segera hadir. Sementara ini kamu bisa mengikuti daftar gerakan di bawah.
-                        </p>
+                        @if ($items->isNotEmpty())
+                            <x-button href="{{ route('programs.session', $plan) }}" variant="primary" size="lg" class="w-full">
+                                <x-icon name="play" class="w-5 h-5" />
+                                Mulai Latihan
+                            </x-button>
+                            <p class="text-[11px] text-muted leading-relaxed text-center">
+                                Timer istirahat, tandai set selesai, dan catat sesi latihanmu langsung dari halaman sesi.
+                            </p>
+                        @else
+                            <button type="button" disabled aria-disabled="true"
+                                title="Tambahkan gerakan terlebih dahulu"
+                                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-button bg-primary text-white font-headline font-bold text-base shadow-sm opacity-60 cursor-not-allowed">
+                                <x-icon name="play" class="w-5 h-5" />
+                                Mulai Latihan
+                            </button>
+                            <p class="text-[11px] text-muted leading-relaxed text-center">
+                                Tambahkan minimal satu gerakan ke program ini agar sesi latihan bisa dimulai.
+                            </p>
+                        @endif
                     </div>
                 </div>
             </section>

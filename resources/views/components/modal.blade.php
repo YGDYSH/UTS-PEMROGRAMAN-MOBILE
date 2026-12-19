@@ -29,7 +29,6 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
-                x-show.duration.150ms
                 x-on:click.outside="open = false"
                 role="dialog" aria-modal="true" aria-labelledby="modal-{{ $name }}-title"
                 class="relative w-full {{ $maxWidth }} bg-white rounded-2xl shadow-xl">
@@ -39,7 +38,7 @@
                         {{ $title ?? 'Judul Modal' }}
                     </h2>
                     <button type="button" x-on:click="open = false" aria-label="Tutup modal"
-                        class="w-9 h-9 -mr-1.5 -mt-1 rounded-lg flex items-center justify-center text-muted hover:text-navy hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                        class="w-11 h-11 -mr-1.5 -mt-1.5 rounded-lg flex items-center justify-center text-muted hover:text-navy hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 shrink-0">
                         <x-icon name="x" class="w-5 h-5" />
                     </button>
                 </div>

@@ -1,5 +1,6 @@
 @props([
     'name',
+    'id' => null,
     'label' => null,
     'value' => 0,
     'min' => 0,
@@ -9,6 +10,8 @@
 ])
 
 @php
+$fieldId = $id ?? $name;
+$errorId = $fieldId . '-error';
 $invalid = $errors->first($name);
 @endphp
 
@@ -21,12 +24,12 @@ $invalid = $errors->first($name);
     clamp() { this.v = Math.min(this.max, Math.max(this.min, this.v)); }
 }">
     @if ($label)
-        <label for="{{ $id ?? $name }}" class="block mb-1.5 text-sm font-medium text-navy">
+        <label for="{{ $fieldId }}" class="block mb-1.5 text-sm font-medium text-navy">
             {{ $label }}
         </label>
     @endif
 
-    <div class="inline-flex items-stretch h-11 border rounded-button overflow-hidden
+    <div class="inline-flex items-stretch h-12 border rounded-button overflow-hidden
         {{ $invalid ? 'border-danger' : 'border-slate-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20' }}"
         @keydown.arrow-up.prevent="clamp(); v = Math.min(max, v + step)"
         @keydown.arrow-down.prevent="clamp(); v = Math.max(min, v - step)">
@@ -44,7 +47,7 @@ $invalid = $errors->first($name);
     </div>
 
     @if ($invalid)
-        <p id="{{ $name }}-error" class="mt-1.5 flex items-center gap-1 text-xs text-danger">
+        <p id="{{ $errorId }}" class="mt-1.5 flex items-center gap-1 text-xs text-danger">
             <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
             {{ $invalid }}
         </p>

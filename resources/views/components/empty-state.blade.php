@@ -20,6 +20,6 @@ $iconBg = [
     <h3 class="font-headline font-bold text-navy mt-4">{{ $title }}</h3>
     <p class="text-sm text-muted mt-1 max-w-sm mx-auto">{{ $text ?? 'Belum ada data yang bisa ditampilkan. Mulai dengan menambahkan data baru.' }}</p>
     @isset($actions)
-        <div class="mt-5 flex justify-center gap-2">{{ $actions }}</div>
+        <div class="mt-5 flex flex-wrap justify-center gap-2">{{ $actions }}</div>
     @endisset
 </div>

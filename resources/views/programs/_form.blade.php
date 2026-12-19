@@ -89,6 +89,29 @@
         $initialItems = [];
     }
 
+    // FRONTEND-PREVIEW: prefill gerakan dari halaman Rekomendasi (?exercise= / ?add_exercise=).
+    $prefillExerciseId = request('add_exercise', request('exercise'));
+    $prefillExercise = null;
+    $prefillAdded = false;
+    if (! $hasOldInput && $prefillExerciseId !== null && $prefillExerciseId !== '') {
+        $prefillExercise = $allNormalized->first(fn ($exercise) => (string) $exercise['id'] === (string) $prefillExerciseId);
+        if ($prefillExercise) {
+            $alreadyListed = collect($initialItems)->contains(
+                fn ($item) => (string) ($item['exercise_id'] ?? '') === (string) $prefillExercise['id']
+            );
+            if (! $alreadyListed) {
+                $initialItems[] = [
+                    'exercise_id' => $prefillExercise['id'],
+                    'sets' => $prefillExercise['sets_default'] ?? 3,
+                    'reps' => $prefillExercise['reps_default'] ?? 12,
+                    'rest_seconds' => 45,
+                    'unit' => 'repetisi',
+                ];
+                $prefillAdded = true;
+            }
+        }
+    }
+
     $initial = [
         'name' => old('name', $plan?->name ?? ''),
         'goal_type' => old('goal_type', $plan?->goal_type ?? 'lose_weight'),
@@ -153,6 +176,24 @@
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+            </div>
+        @endif
+
+        @if ($prefillExercise)
+            <div class="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-primary-dark"
+                role="status" data-prefill-notice>
+                <div class="flex items-start gap-2.5">
+                    <x-icon name="check-circle" class="w-4 h-4 shrink-0 mt-0.5" />
+                    <p class="leading-relaxed">
+                        @if ($prefillAdded)
+                            <span class="font-semibold">{{ $prefillExercise['name'] }}</span> dari rekomendasi sudah ditambahkan ke daftar gerakan.
+                            Periksa set dan repetisinya, lengkapi data program, lalu simpan.
+                        @else
+                            <span class="font-semibold">{{ $prefillExercise['name'] }}</span> sudah ada di daftar gerakan program ini.
+                            Kamu tetap bisa mengubah set dan repetisinya sebelum menyimpan.
+                        @endif
+                    </p>
+                </div>
             </div>
         @endif
 
@@ -351,7 +392,7 @@
                             {{-- SET --}}
                             <div>
                                 <label class="block mb-1.5 text-xs font-medium text-navy">Jumlah Set</label>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'sets', -1, 1, 10)" aria-label="Kurangi set"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />
@@ -372,12 +413,12 @@
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label class="block text-xs font-medium text-navy" x-text="item.unit === 'detik' ? 'Target (detik)' : 'Target (repetisi)'"></label>
                                     <select :name="'items[' + index + '][unit]'" x-model="item.unit" aria-label="Satuan target"
-                                        class="min-h-9 h-9 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-navy cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                        class="min-h-11 h-11 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-navy cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                                         <option value="repetisi">repetisi</option>
                                         <option value="detik">detik</option>
                                     </select>
                                 </div>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'reps', -1, 1, 100)" aria-label="Kurangi target"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />
@@ -396,7 +437,7 @@
                             {{-- ISTIRAHAT --}}
                             <div>
                                 <label class="block mb-1.5 text-xs font-medium text-navy">Istirahat (detik)</label>
-                                <div class="inline-flex items-stretch h-11 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <div class="inline-flex items-stretch h-12 border border-slate-300 rounded-button overflow-hidden bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                                     <button type="button" x-on:click="adjust(item, 'rest_seconds', -5, 0, 300)" aria-label="Kurangi waktu istirahat"
                                         class="w-11 flex items-center justify-center text-navy hover:bg-slate-100 active:bg-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
                                         <x-icon name="minus" class="w-4 h-4" />
