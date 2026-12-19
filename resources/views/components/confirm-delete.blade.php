@@ -39,11 +39,11 @@ $modalName = 'confirm-delete-' . md5($action);
         @endisset
 
         <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-            <x-button type="button" variant="ghost" size="sm"
+            <x-button type="button" variant="ghost" size="md"
                 x-on:click="$dispatch('close-modal', {{ json_encode($modalName) }})">
                 {{ $cancelText }}
             </x-button>
-            <x-button type="submit" variant="danger" size="sm">
+            <x-button type="submit" variant="danger" size="md">
                 <x-icon name="trash" class="w-4 h-4" />
                 {{ $confirmText }}
             </x-button>

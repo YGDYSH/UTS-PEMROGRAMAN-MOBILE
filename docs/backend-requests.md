@@ -3,7 +3,7 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
-## Status Phase 1–11
+## Status Phase 1-12
 
 Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan endpoint
 `workout-logs.update`, Phase 9 membutuhkan `body-logs.update` serta (opsional)
@@ -212,3 +212,54 @@ Frontend sudah memakai kontrak yang ada:
   migrasi test; test lain: kolom `users.is_active` dan `users.role` belum ada
   di migrasi/SQLite test), bukan dari view frontend. Mohon dilengkapi agar
   feature test hijau.
+
+
+### Catatan Phase 12 - Admin panel (tidak ada endpoint wajib baru)
+
+- Semua route admin di `routes/web.php` sudah tersedia (dashboard admin,
+  resource `exercises`, `equipment`, `conditions`, `quotes`, toggle
+  `admin.exercises.toggle`, `admin.users.index`, `admin.users.toggle`)
+  sehingga Phase 12 tidak meminta endpoint baru. Form create/edit memakai
+  `POST`/`PUT` resource tersebut dan toggle memakai `PATCH`.
+- Preview admin ditambahkan di `routes/preview.php`: `/_preview/admin`,
+  `/_preview/admin/exercises` (plus `create`, `edit`, `show`, `?error=1`,
+  `?empty=1`), `/_preview/admin/equipment` (`create`, `edit`, `?empty=1`),
+  `/_preview/admin/conditions` (`create`, `edit`, `?empty=1`),
+  `/_preview/admin/quotes` (`create`, `edit`, `?empty=1`), dan
+  `/_preview/admin/users` (`?empty=1`), memakai login dummy role admin
+  (user id 1).
+- **Catatan shell/layout (bukan permintaan endpoint):**
+  `App\View\Components\AppLayout` merender `layouts.app` dan menimpa
+  komponen anonim `x-app-layout`, sehingga seluruh halaman memakai layout
+  Breeze bawaan. Frontend memperbaikinya tanpa mengubah backend: layout kustom
+  dipindah ke komponen anonim `x-shell`
+  (`resources/views/components/shell.blade.php`), lalu
+  `layouts/app.blade.php` dan `components/app-layout.blade.php`
+  mendelegasikan ke `<x-shell>` dengan `title`/`mode`. Bila tim backend
+  ingin merapikan, `AppLayout` bisa dihapus/diarahkan ke shell, tetapi tidak
+  wajib karena tampilan sudah berfungsi.
+- **Gap kecil backend yang ditemukan saat integrasi (opsional, tidak
+  menghambat tampilan):**
+  1. `AdminExerciseController@index` dan `AdminQuoteController@index`
+     memakai `where(...)->orWhere(...)` tanpa closure. Saat ini benar karena
+     hanya ada filter `search`, tetapi akan salah bila ditambah filter lain
+     (mis. status/kategori). Disarankan membungkus kondisi pencarian dengan
+     `where(function ($q) { ... })`.
+  2. `AdminExerciseController@update` dan `AdminQuoteController@update`
+     memakai `$validated['is_active'] ?? false`. Form sudah mengirim hidden
+     `is_active=0` + checkbox `1` sehingga aman, tetapi request API tanpa
+     field `is_active` akan menonaktifkan data. Untuk `store` default-nya
+     `true`.
+  3. `AdminExerciseController@destroy` mengembalikan
+     `back()->with('error', "Gerakan \"...\" masih digunakan ...")`.
+     View membaca nama gerakan dari pola `Gerakan "..."` untuk menampilkan
+     tombol **Nonaktifkan** (`PATCH admin.exercises.toggle`). Mohon
+     pertahankan format pesan tersebut atau sediakan flash terpisah berisi
+     nama/ID gerakan.
+  4. `AdminUserController@toggleStatus` sudah menolak nonaktifkan akun
+     sendiri dengan flash error; view menampilkan badge "Akun Anda" tanpa
+     form untuk baris akun sendiri.
+- Status `php artisan test` per Phase 12 (19 Des 2026): 31 lulus, 1 gagal,
+  10 error dari total 42 test - sama seperti Phase 8-11. Kegagalan tetap
+  berasal dari skema test backend (`user_profiles`, `users.is_active`,
+  `users.role`), bukan dari view frontend.

@@ -766,7 +766,183 @@ $previewNutritionData = function (): array {
     ];
 };
 
-Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs, $previewProgressData, $previewRecommendationData, $previewNutritionData) {
+// FRONTEND-PREVIEW — Phase 12: login admin dummy khusus halaman preview admin.
+$previewAdminLogin = function () use ($previewLogin): void {
+    $previewLogin();
+    $admin = \Illuminate\Support\Facades\Auth::user();
+    if ($admin) {
+        $admin->forceFill(['role' => 'admin']);
+        $admin->id = 1;
+    }
+};
+
+// FRONTEND-PREVIEW — Phase 12: helper data dummy panel admin (semua master data CRUD + pengguna).
+$previewAdminData = function () use ($previewExerciseLibrary): array {
+    $empty = request()->boolean('empty');
+    $now = \Carbon\Carbon::now();
+
+    $equipmentNames = [
+        'Tanpa Alat (Bodyweight)',
+        'Dumbbell Ringan (1-3 kg)',
+        'Matras Olahraga',
+        'Resistance Band',
+        'Kursi Kokoh',
+        'Gym Lengkap',
+    ];
+    $conditionNames = [
+        'Bebas Tekanan Lutut (Knee-Friendly)',
+        'Ramah Punggung Bawah (Lower Back Safe)',
+        'Ramah Pergelangan Tangan (Wrist Safe)',
+        'Bebas Hentakan Tinggi (Low Impact)',
+    ];
+
+    // Gerakan latihan: lengkapi kategori dari pustaka dummy preview.
+    $categories = ['Kekuatan', 'Mobilitas', 'Kardio', 'Keseimbangan', 'Kekuatan', 'Kardio'];
+    $allExercises = $previewExerciseLibrary()['all']->values()->map(function ($exercise, $index) use ($categories) {
+        $row = clone $exercise;
+        $tools = array_map(
+            fn ($tool) => $tool === 'Tanpa Alat' ? 'Tanpa Alat (Bodyweight)' : $tool,
+            (array) ($row->required_tools ?? [])
+        );
+        $row->forceFill([
+            'category' => $categories[$index % count($categories)],
+            'required_tools' => array_values($tools),
+            'image_path' => null,
+        ]);
+        $row->id = $index + 1;
+        return $row;
+    });
+
+    // Pengguna dummy (id 1 = akun login preview agar tampil "Akun Anda").
+    $userSeeds = [
+        [1, 'Rina Pratiwi', 'rina.pratiwi@example.com', 'user', true, 2],
+        [2, 'BugarKu Admin', 'admin@bugarku.id', 'admin', true, 5],
+        [3, 'Budi Santoso', 'budi.santoso@example.com', 'user', true, 8],
+        [4, 'Siti Aminah', 'siti.aminah@example.com', 'user', true, 11],
+        [5, 'Andi Wijaya', 'andi.wijaya@example.com', 'user', false, 14],
+        [6, 'Dewi Lestari', 'dewi.lestari@example.com', 'user', true, 18],
+        [7, 'Rizky Pratama', 'rizky.pratama@example.com', 'user', true, 21],
+        [8, 'Nurul Hidayah', 'nurul.hidayah@example.com', 'user', false, 26],
+        [9, 'Fajar Nugroho', 'fajar.nugroho@example.com', 'user', true, 32],
+        [10, 'Putri Maharani', 'putri.maharani@example.com', 'superadmin', true, 40],
+    ];
+    $allUsers = collect($userSeeds)->map(function ($seed, $index) use ($now) {
+        [$id, $name, $email, $role, $active, $daysAgo] = $seed;
+        $user = new \App\Models\User();
+        $user->forceFill([
+            'name' => $name,
+            'email' => $email,
+            'role' => $role,
+            'is_active' => $active,
+            'created_at' => $now->copy()->subDays($daysAgo)->setTime(9 + ($index % 8), 15, 0),
+            'updated_at' => $now->copy()->subDays($daysAgo),
+        ]);
+        $user->id = $id;
+        return $user;
+    })->sortByDesc('created_at')->values();
+
+    // Peralatan.
+    $equipmentSeeds = [
+        ['Tanpa Alat (Bodyweight)', 'bodyweight', 'dumbbell', 'Gerakan latihan yang memanfaatkan berat tubuh sendiri tanpa alat khusus.'],
+        ['Dumbbell Ringan (1-3 kg)', 'dumbbell_ringan', 'dumbbell', 'Dumbbell ringan untuk latihan kekuatan pemula di rumah.'],
+        ['Matras Olahraga', 'matras', 'activity', 'Matras anti-slip untuk latihan lantai, peregangan, dan latihan inti.'],
+        ['Resistance Band', 'resistance_band', 'zap', 'Pita elastis untuk melatih kekuatan otot dengan beban ringan.'],
+        ['Kursi Kokoh', 'kursi', 'list', 'Kursi stabil untuk latihan duduk, push-up miring, dan latihan sendi.'],
+        ['Gym Lengkap', 'gym_lengkap', 'settings', 'Akses ke mesin dan beban lengkap di pusat kebugaran.'],
+    ];
+    $allEquipment = collect($equipmentSeeds)->map(function ($seed, $index) {
+        [$name, $code, $icon, $description] = $seed;
+        $item = new \App\Models\Equipment();
+        $item->forceFill(compact('name', 'code', 'icon', 'description'));
+        $item->id = $index + 1;
+        return $item;
+    });
+
+    // Kondisi tubuh.
+    $conditionSeeds = [
+        ['Bebas Tekanan Lutut (Knee-Friendly)', 'knee_friendly', 'Gerakan aman untuk lutut yang sensitif atau dalam pemulihan cedera ringan.'],
+        ['Ramah Punggung Bawah (Lower Back Safe)', 'lower_back_safe', 'Gerakan yang tidak membebani berlebihan pada punggung bawah.'],
+        ['Ramah Pergelangan Tangan (Wrist Safe)', 'wrist_safe', 'Gerakan yang mengurangi tumpuan berat pada pergelangan tangan.'],
+        ['Bebas Hentakan Tinggi (Low Impact)', 'low_impact', 'Gerakan tanpa lompatan agar nyaman bagi sendi.'],
+        ['Nyeri Lutut Parah', 'severe_knee_pain', 'Kondisi nyeri lutut berat yang perlu menghindari gerakan bertumpu pada lutut.'],
+    ];
+    $allConditions = collect($conditionSeeds)->map(function ($seed, $index) {
+        [$name, $code, $description] = $seed;
+        $item = new \App\Models\JointCondition();
+        $item->forceFill(compact('name', 'code', 'description'));
+        $item->id = $index + 1;
+        return $item;
+    });
+    // Samakan nama kondisi dengan daftar pilihan kontraindikasi gerakan.
+    $conditionNames = $allConditions->pluck('name')->all();
+
+    // Kutipan motivasi.
+    $quoteSeeds = [
+        ['Konsistensi mengalahkan intensitas. Latihan 15 menit hari ini lebih berharga daripada rencana dua jam yang tertunda.', 'Coach BugarKu', true],
+        ['Tubuhmu mendengarkan setiap langkah kecil yang kamu ambil hari ini. Mulailah pelan, tetap rutin.', 'Tim BugarKu', true],
+        ['Tidak perlu sempurna untuk mulai. Cukup mulai untuk menjadi lebih kuat.', 'Coach BugarKu', true],
+        ['Istirahat juga bagian dari latihan. Beri tubuhmu waktu pulih agar esok lebih bertenaga.', 'Tim BugarKu', true],
+        ['Gerakan yang paling baik adalah gerakan yang benar-benar kamu lakukan hari ini.', 'Coach BugarKu', false],
+    ];
+    $allQuotes = collect($quoteSeeds)->map(function ($seed, $index) {
+        [$quoteText, $author, $active] = $seed;
+        $item = new \App\Models\Quote();
+        $item->forceFill([
+            'quote_text' => $quoteText,
+            'author' => $author,
+            'is_active' => $active,
+        ]);
+        $item->id = $index + 1;
+        return $item;
+    });
+
+    $paginate = function ($collection) use ($empty) {
+        $items = $empty ? collect() : $collection;
+        $page = max(1, (int) request('page', 1));
+        return new \Illuminate\Pagination\LengthAwarePaginator(
+            $items->forPage($page, 15)->values(),
+            $items->count(),
+            15,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+    };
+
+    $users = $paginate($allUsers);
+    $latestUsers = $empty ? collect() : $allUsers->take(5)->values();
+
+    $registrationChartLabels = $empty
+        ? []
+        : ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5', 'Mgg 6', 'Mgg 7', 'Mgg 8'];
+    $registrationChartData = $empty ? [] : [2, 5, 3, 7, 4, 8, 6, 9];
+
+    $dashboard = [
+        'totalUsers' => $empty ? 0 : 128,
+        'activeUsers' => $empty ? 0 : 112,
+        'totalExercises' => $empty ? 0 : $allExercises->count(),
+        'totalPlans' => $empty ? 0 : 24,
+        'registrationChartLabels' => $registrationChartLabels,
+        'registrationChartData' => $registrationChartData,
+        'latestUsers' => $latestUsers,
+    ];
+
+    return [
+        'dashboard' => $dashboard,
+        'exercises' => $paginate($allExercises),
+        'equipment' => $paginate($allEquipment),
+        'conditions' => $paginate($allConditions),
+        'quotes' => $paginate($allQuotes),
+        'users' => $users,
+        'equipmentList' => $equipmentNames,
+        'conditionsList' => $conditionNames,
+        'allExercises' => $allExercises,
+        'allEquipment' => $allEquipment,
+        'allConditions' => $allConditions,
+        'allQuotes' => $allQuotes,
+    ];
+};
+
+Route::prefix('_preview')->group(function () use ($previewLogin, $previewExerciseLibrary, $previewPlans, $previewLogs, $previewProgressData, $previewRecommendationData, $previewNutritionData, $previewAdminLogin, $previewAdminData) {
     // Papan tinjau: semua komponen & varian design system Phase 1.
     Route::view('/ui', 'ui-preview')->name('preview.ui');
 
@@ -1102,4 +1278,128 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
 
         return view('nutrition', $previewNutritionData());
     })->name('preview.nutrition');
+
+    // FRONTEND-PREVIEW — Phase 12: panel admin (dashboard, CRUD master data, pengguna).
+    // Coba ?empty=1 untuk data kosong; ?error=1 pada daftar gerakan untuk banner error hapus gerakan terpakai.
+    Route::get('/admin', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.dashboard', $data['dashboard']);
+    })->name('preview.admin');
+
+    Route::get('/admin/exercises', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        if (request()->boolean('error')) {
+            session()->flash(
+                'error',
+                'Gerakan "Wall Push-up" masih digunakan di 2 program latihan. Nonaktifkan saja gerakan ini daripada menghapusnya agar program pengguna tetap aman.'
+            );
+        }
+
+        return view('admin.exercises.index', [
+            'exercises' => $data['exercises'],
+            'equipmentList' => $data['equipmentList'],
+            'conditionsList' => $data['conditionsList'],
+        ]);
+    })->name('preview.admin.exercises');
+
+    Route::get('/admin/exercises/create', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.exercises.create', [
+            'equipmentList' => $data['equipmentList'],
+            'conditionsList' => $data['conditionsList'],
+        ]);
+    })->name('preview.admin.exercises.create');
+
+    Route::get('/admin/exercises/edit', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.exercises.edit', [
+            'exercise' => $data['allExercises']->first(),
+            'equipmentList' => $data['equipmentList'],
+            'conditionsList' => $data['conditionsList'],
+        ]);
+    })->name('preview.admin.exercises.edit');
+
+    Route::get('/admin/exercises/show', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.exercises.show', [
+            'exercise' => $data['allExercises']->first(),
+        ]);
+    })->name('preview.admin.exercises.show');
+
+    Route::get('/admin/equipment', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.equipment.index', ['equipment' => $data['equipment']]);
+    })->name('preview.admin.equipment');
+
+    Route::get('/admin/equipment/create', function () use ($previewAdminLogin) {
+        $previewAdminLogin();
+
+        return view('admin.equipment.create');
+    })->name('preview.admin.equipment.create');
+
+    Route::get('/admin/equipment/edit', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.equipment.edit', ['equipment' => $data['allEquipment']->first()]);
+    })->name('preview.admin.equipment.edit');
+
+    Route::get('/admin/conditions', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.conditions.index', ['conditions' => $data['conditions']]);
+    })->name('preview.admin.conditions');
+
+    Route::get('/admin/conditions/create', function () use ($previewAdminLogin) {
+        $previewAdminLogin();
+
+        return view('admin.conditions.create');
+    })->name('preview.admin.conditions.create');
+
+    Route::get('/admin/conditions/edit', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.conditions.edit', ['condition' => $data['allConditions']->first()]);
+    })->name('preview.admin.conditions.edit');
+
+    Route::get('/admin/quotes', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.quotes.index', ['quotes' => $data['quotes']]);
+    })->name('preview.admin.quotes');
+
+    Route::get('/admin/quotes/create', function () use ($previewAdminLogin) {
+        $previewAdminLogin();
+
+        return view('admin.quotes.create');
+    })->name('preview.admin.quotes.create');
+
+    Route::get('/admin/quotes/edit', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.quotes.edit', ['quote' => $data['allQuotes']->first()]);
+    })->name('preview.admin.quotes.edit');
+
+    Route::get('/admin/users', function () use ($previewAdminLogin, $previewAdminData) {
+        $previewAdminLogin();
+        $data = $previewAdminData();
+
+        return view('admin.users.index', ['users' => $data['users']]);
+    })->name('preview.admin.users');
 });

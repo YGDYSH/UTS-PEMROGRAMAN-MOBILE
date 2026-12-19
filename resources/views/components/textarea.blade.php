@@ -5,7 +5,7 @@
     'placeholder' => null,
     'value' => null,
     'hint' => null,
-    'error' => $errors->first($name),
+    'error' => $errors->first($name) ?: null,
 ])
 
 @php

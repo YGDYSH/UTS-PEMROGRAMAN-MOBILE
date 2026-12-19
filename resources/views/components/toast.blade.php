@@ -57,7 +57,7 @@ $iconTones = [
             {{ $message }}
         </p>
         <button type="button" x-on:click="show = false" aria-label="Tutup notifikasi"
-            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-navy hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            class="shrink-0 -mr-2 -my-1 w-11 h-11 rounded-xl flex items-center justify-center text-muted hover:text-navy hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
             <x-icon name="x" class="w-4 h-4" />
         </button>
     </div>

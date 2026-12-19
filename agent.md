@@ -295,7 +295,7 @@ Do not add new features.
 - [x] Phase 9 - Body logs, progress, charts
 - [x] Phase 10 — User dashboard
 - [x] Phase 11 — Recommendations and Nutrition
-- [ ] Phase 12 — Admin panel
+- [x] Phase 12 — Admin panel
 - [ ] Phase 13 — Polish, responsive, accessibility
 
 ## 12. Useful repair prompts (for the developer to paste)

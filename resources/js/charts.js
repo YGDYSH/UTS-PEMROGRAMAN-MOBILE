@@ -2,13 +2,15 @@ import Chart from 'chart.js/auto';
 
 let initialized = false;
 let chartConfig = null;
+let adminChartConfig = null;
 let weightChart = null;
 let workoutChart = null;
+let registrationChart = null;
 
 const FONT_FAMILY = 'Inter, ui-sans-serif, system-ui, sans-serif';
 
-function parseConfig() {
-    const el = document.getElementById('progress-charts-config');
+function parseJsonConfig(elementId) {
+    const el = document.getElementById(elementId);
     if (!el) return null;
 
     try {
@@ -194,20 +196,104 @@ function createWorkoutChart(canvas, data) {
     });
 }
 
-function createMissingCharts() {
-    if (!chartConfig) return;
+function createRegistrationChart(canvas, data) {
+    const labels = Array.isArray(data?.labels) ? data.labels : [];
+    const values = Array.isArray(data?.data) ? data.data.map((value) => Number(value) || 0) : [];
 
-    if (!weightChart) {
-        const weightCanvas = document.getElementById('progress-weight-chart');
-        if (weightCanvas && chartConfig.weight) {
-            weightChart = createWeightChart(weightCanvas, chartConfig.weight);
+    if (!canvas || labels.length === 0) return null;
+
+    const highest = Math.max(0, ...values);
+
+    return new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'Pengguna Baru',
+                    data: values,
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    pointBackgroundColor: '#10B981',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    fill: true,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0F172A',
+                    padding: 10,
+                    titleFont: { family: FONT_FAMILY, size: 12, weight: '600' },
+                    bodyFont: { family: FONT_FAMILY, size: 12 },
+                    callbacks: {
+                        title: (items) => (items?.[0] ? `Minggu ${items[0].label}` : ''),
+                        label: (context) => `${context.parsed.y} pengguna baru`,
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#64748B',
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 6,
+                        font: { family: FONT_FAMILY, size: 10 },
+                        callback(value) {
+                            const label = String(this.getLabelForValue(value));
+                            return label.replace(/^Mgg\s*/i, '');
+                        },
+                    },
+                },
+                y: {
+                    beginAtZero: true,
+                    suggestedMax: Math.max(4, highest + 1),
+                    grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                    ticks: {
+                        precision: 0,
+                        stepSize: 1,
+                        color: '#64748B',
+                        font: { family: FONT_FAMILY, size: 10 },
+                    },
+                },
+            },
+        },
+    });
+}
+
+function createMissingCharts() {
+    if (chartConfig) {
+        if (!weightChart) {
+            const weightCanvas = document.getElementById('progress-weight-chart');
+            if (weightCanvas && chartConfig.weight) {
+                weightChart = createWeightChart(weightCanvas, chartConfig.weight);
+            }
+        }
+
+        if (!workoutChart) {
+            const workoutCanvas = document.getElementById('progress-workout-chart');
+            if (workoutCanvas && chartConfig.workout) {
+                workoutChart = createWorkoutChart(workoutCanvas, chartConfig.workout);
+            }
         }
     }
 
-    if (!workoutChart) {
-        const workoutCanvas = document.getElementById('progress-workout-chart');
-        if (workoutCanvas && chartConfig.workout) {
-            workoutChart = createWorkoutChart(workoutCanvas, chartConfig.workout);
+    if (adminChartConfig && !registrationChart) {
+        const registrationCanvas = document.getElementById('admin-registration-chart');
+        if (registrationCanvas && adminChartConfig.registrations) {
+            registrationChart = createRegistrationChart(registrationCanvas, adminChartConfig.registrations);
         }
     }
 }
@@ -215,7 +301,7 @@ function createMissingCharts() {
 function resizeCharts() {
     window.requestAnimationFrame(() => {
         createMissingCharts();
-        [weightChart, workoutChart].forEach((chart) => {
+        [weightChart, workoutChart, registrationChart].forEach((chart) => {
             if (!chart) return;
             chart.resize();
             chart.update('none');
@@ -227,8 +313,9 @@ export function initCharts() {
     if (initialized) return;
     initialized = true;
 
-    chartConfig = parseConfig();
-    if (!chartConfig) return;
+    chartConfig = parseJsonConfig('progress-charts-config');
+    adminChartConfig = parseJsonConfig('admin-charts-config');
+    if (!chartConfig && !adminChartConfig) return;
 
     createMissingCharts();
     window.addEventListener('progress:tab-change', resizeCharts);
