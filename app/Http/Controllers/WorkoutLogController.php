@@ -69,6 +69,28 @@ class WorkoutLogController extends Controller
     }
 
     /**
+     * Update the specified workout log.
+     */
+    public function update(WorkoutLogStoreRequest $request, WorkoutLog $workoutLog): RedirectResponse
+    {
+        if ($workoutLog->user_id !== $request->user()->id && !$request->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $validated = $request->validated();
+
+        $workoutLog->update([
+            'workout_plan_id' => $validated['workout_plan_id'] ?? null,
+            'duration_minutes' => $validated['duration_minutes'],
+            'notes' => $validated['notes'] ?? null,
+            'completed' => $validated['completed'] ?? $workoutLog->completed,
+        ]);
+
+        return redirect()->route('workout-logs.index')
+            ->with('success', 'Catatan latihan berhasil diperbarui.');
+    }
+
+    /**
      * Remove the specified workout log.
      */
     public function destroy(Request $request, WorkoutLog $workoutLog): RedirectResponse

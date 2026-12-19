@@ -40,6 +40,16 @@ class RecommendationController extends Controller
             $exercises = $recommendationService->getDefaultExerciseCollection();
         }
 
+        if ($request->filled('duration')) {
+            $maxMinutes = (int) $request->duration;
+            $exercises = $exercises->filter(function ($exercise) use ($maxMinutes) {
+                $sets = (int) ($exercise->sets_default ?? 3);
+                $durationSeconds = (int) ($exercise->duration_seconds ?? 45);
+                $estimatedMinutes = (int) ceil(($sets * ($durationSeconds + 45)) / 60);
+                return $estimatedMinutes <= $maxMinutes;
+            })->values();
+        }
+
         $filtered = $recommendationService->filterSafeExercises($exercises, (array) $userTools, (array) $userConditions);
 
         $equipmentList = [];

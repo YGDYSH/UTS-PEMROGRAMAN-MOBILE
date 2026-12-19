@@ -22,8 +22,11 @@ class AdminExerciseController extends Controller
         $query = Exercise::query();
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('primary_muscle', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('primary_muscle', 'like', '%' . $search . '%');
+            });
         }
 
         $exercises = $query->latest()->paginate(15)->withQueryString();

@@ -66,10 +66,10 @@ Route::middleware(['auth', 'active', 'onboarding'])->group(function () {
     Route::get('/programs/{plan}/session', [WorkoutSessionController::class, 'session'])->name('programs.session');
 
     // Riwayat Latihan
-    Route::resource('workout-logs', WorkoutLogController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('workout-logs', WorkoutLogController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // Catatan Berat Badan
-    Route::resource('body-logs', BodyLogController::class)->only(['store', 'destroy']);
+    Route::resource('body-logs', BodyLogController::class)->only(['store', 'update', 'destroy']);
 
     // Progres & Evaluasi
     Route::get('/progress', [ProgressController::class, 'index'])->name('progress');
