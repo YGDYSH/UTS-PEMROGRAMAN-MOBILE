@@ -15,8 +15,11 @@ class AdminQuoteController extends Controller
         $query = Quote::query();
 
         if ($request->filled('search')) {
-            $query->where('quote_text', 'like', '%' . $request->search . '%')
-                  ->orWhere('author', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('quote_text', 'like', '%' . $search . '%')
+                  ->orWhere('author', 'like', '%' . $search . '%');
+            });
         }
 
         $quotes = $query->latest()->paginate(15)->withQueryString();
