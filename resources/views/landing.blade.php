@@ -8,7 +8,8 @@
 <x-guest-public-layout title="Latihan Sesuai Kemampuanmu" :transparent="true">
 
     {{-- HERO --}}
-    <section class="relative mx-3 sm:mx-5 mt-3 rounded-[24px] sm:rounded-[32px] overflow-hidden bg-navy text-white shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+        <section class="relative rounded-[24px] sm:rounded-[32px] overflow-hidden bg-navy text-white shadow-2xl">
         {{-- Banner visual: navbar transparan berada di area navy di atas gambar --}}
         <div class="relative pt-16 lg:pt-[72px]">
             <img src="{{ asset('images/landing/header-landing.jpg') }}"
@@ -76,7 +77,8 @@
                 </div>
             </div>
         </div>
-    </section>
+        </section>
+    </div>
 
     {{-- SEHAT — STATEMENT --}}
     <section id="fitur" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-b border-slate-100">
