@@ -8,30 +8,30 @@
 <x-guest-public-layout title="Latihan Sesuai Kemampuanmu" :transparent="true">
 
     {{-- HERO --}}
-    <section class="relative mx-3 sm:mx-5 mt-3 rounded-[24px] sm:rounded-[32px] overflow-hidden bg-navy text-white shadow-2xl min-h-[620px] flex flex-col">
-        {{-- Latar dekoratif --}}
-        <div class="absolute inset-0 z-0">
-            <div class="absolute inset-0 bg-gradient-to-br from-navy via-[#0b2a21] to-[#06140f]"></div>
-            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/25 blur-3xl"></div>
-            <div class="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-accent/20 blur-3xl"></div>
-            <div class="absolute inset-0 opacity-[0.06]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 26px 26px;"></div>
+    <section class="relative mx-3 sm:mx-5 mt-3 rounded-[24px] sm:rounded-[32px] overflow-hidden bg-navy text-white shadow-2xl">
+        {{-- Banner visual: navbar transparan berada di area navy di atas gambar --}}
+        <div class="relative pt-16 lg:pt-[72px]">
+            <img src="{{ asset('images/landing/header-landing.jpg') }}"
+                alt="Kolase semangat berolahraga: push-up di rumah, lari, latihan beban, dan angkat dumbbell"
+                width="1920" height="800" fetchpriority="high" decoding="async"
+                class="block w-full h-auto">
         </div>
 
-        <div class="relative z-10 flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-12">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 pt-6 pb-9 sm:pt-8 sm:pb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 {{-- Kolom kiri --}}
                 <div class="lg:col-span-8">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/40 text-emerald-200 text-[11px] font-headline font-bold uppercase tracking-wider mb-5 w-fit">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/40 text-emerald-200 text-[11px] font-headline font-bold uppercase tracking-wider mb-4 w-fit">
                         <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
                         Edisi Khusus Pemula Indonesia
                     </div>
 
-                    <h1 class="font-headline font-black text-[42px] sm:text-[64px] lg:text-[84px] xl:text-[92px] leading-[0.92] tracking-tighter uppercase text-white mb-5 drop-shadow-sm">
+                    <h1 class="font-headline font-black text-[34px] sm:text-[52px] lg:text-[64px] leading-[0.95] tracking-tighter uppercase text-white mb-4">
                         Latihan Sesuai<br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-100 to-emerald-300">Kemampuanmu</span>
                     </h1>
 
-                    <p class="text-slate-200 text-sm sm:text-base lg:text-lg max-w-xl leading-relaxed mb-7">
+                    <p class="text-slate-200 text-sm sm:text-base max-w-xl leading-relaxed mb-6">
                         Program latihan personal berdasarkan tujuan, alat yang kamu punya, dan kondisi tubuhmu.
                         Mulai dari nol, tanpa bingung.
                     </p>
@@ -75,15 +75,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Watermark bawah --}}
-            <div class="w-full overflow-hidden pt-8 mt-10 border-t border-white/10">
-                <span class="text-[10px] sm:text-[11px] font-headline font-bold uppercase tracking-[0.2em] text-white/50 block mb-1">Gratis Selamanya</span>
-                <span class="select-none pointer-events-none font-headline font-black text-[64px] sm:text-[110px] md:text-[140px] lg:text-[170px] leading-[0.8] tracking-tighter uppercase block whitespace-nowrap"
-                    style="-webkit-text-stroke: 1.5px rgba(255,255,255,0.25); color: transparent;" aria-hidden="true">
-                    BugarKu
-                </span>
-            </div>
         </div>
     </section>
 
@@ -126,8 +117,12 @@
             </div>
 
             {{-- Kartu visual latihan rumah --}}
-            <div class="lg:col-span-7 relative min-h-[360px] sm:min-h-[420px] rounded-3xl overflow-hidden group shadow-lg bg-gradient-to-br from-primary-dark via-primary to-emerald-400 text-white flex flex-col justify-between p-6 sm:p-8">
-                <div class="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="lg:col-span-7 relative min-h-[360px] sm:min-h-[420px] rounded-3xl overflow-hidden group shadow-lg bg-navy text-white flex flex-col justify-between p-6 sm:p-8">
+                <img src="{{ asset('images/landing/card-latihan-fleksibel.jpg') }}"
+                    alt="Pria melakukan latihan plank di ruang tamu dengan cahaya matahari"
+                    width="736" height="920" loading="lazy" decoding="async"
+                    class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.03]">
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/60 to-navy/15" aria-hidden="true"></div>
                 <div class="relative z-10 flex items-start justify-between">
                     <span class="inline-block bg-navy/80 backdrop-blur-md text-white font-headline font-extrabold text-xs sm:text-sm tracking-wider uppercase px-4 py-2 rounded-lg border border-white/20 shadow-md">
                         Latihan di Rumah
@@ -199,6 +194,10 @@
                         'icon' => 'dumbbell',
                         'gradient' => 'from-navy via-slate-800 to-primary-dark',
                         'accent' => 'bg-white/15',
+                        'image' => asset('images/landing/card-muscle-gain.jpg'),
+                        'image_alt' => 'Pria mengangkat dumbbell di gym untuk melatih otot',
+                        'image_w' => 736,
+                        'image_h' => 1105,
                     ],
                     [
                         'title' => 'Fat Loss di Rumah',
@@ -207,6 +206,10 @@
                         'icon' => 'flame',
                         'gradient' => 'from-[#7c2d12] via-accent to-amber-400',
                         'accent' => 'bg-accent/80',
+                        'image' => asset('images/landing/card-fat-loss.jpg'),
+                        'image_alt' => 'Perbandingan bentuk tubuh sebelum dan sesudah program fat loss',
+                        'image_w' => 896,
+                        'image_h' => 1200,
                     ],
                     [
                         'title' => 'Stamina Pemula',
@@ -215,6 +218,10 @@
                         'icon' => 'activity',
                         'gradient' => 'from-primary-dark via-primary to-sky-400',
                         'accent' => 'bg-primary/80',
+                        'image' => asset('images/landing/card-stamina.jpg'),
+                        'image_alt' => 'Pelari berlari di lintasan untuk melatih stamina',
+                        'image_w' => 720,
+                        'image_h' => 1280,
                     ],
                 ];
             @endphp
@@ -222,8 +229,12 @@
             @foreach ($programs as $program)
                 <a href="{{ $startUrl }}"
                     class="relative min-h-[380px] sm:min-h-[440px] rounded-[20px] overflow-hidden group shadow-md flex flex-col justify-between p-5 sm:p-6 text-white bg-gradient-to-br {{ $program['gradient'] }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2">
-                    <div class="absolute inset-0 bg-gradient-to-t from-navy/90 via-black/20 to-black/10"></div>
-                    <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+                    <img src="{{ $program['image'] }}" alt="{{ $program['image_alt'] }}"
+                        width="{{ $program['image_w'] }}" height="{{ $program['image_h'] }}"
+                        loading="lazy" decoding="async"
+                        class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.04]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/25" aria-hidden="true"></div>
+                    <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
 
                     <div class="relative z-10 flex justify-between items-center gap-2">
                         <span class="px-3 py-1 rounded-full backdrop-blur-md text-[11px] font-headline font-bold uppercase tracking-wider text-white {{ $program['accent'] }}">
