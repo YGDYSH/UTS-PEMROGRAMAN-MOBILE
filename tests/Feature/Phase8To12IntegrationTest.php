@@ -3,12 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\BodyLog;
+use App\Models\Equipment;
 use App\Models\Exercise;
+use App\Models\JointCondition;
+use App\Models\Quote;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\WorkoutLog;
 use App\Models\WorkoutPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Phase8To12IntegrationTest extends TestCase
@@ -241,5 +246,94 @@ class Phase8To12IntegrationTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success');
         $this->assertFalse($user->fresh()->is_active);
+
+        // Exercises CRUD + image upload + toggle + soft-fail destroy when used
+        Storage::fake('public');
+        $this->actingAs($admin)->get(route('admin.exercises.create'))->assertStatus(200);
+        $this->actingAs($admin)->post(route('admin.exercises.store'), [
+            'name' => 'Wall Push-up Admin',
+            'primary_muscle' => 'Dada',
+            'difficulty' => 'beginner',
+            'category' => 'Kekuatan',
+            'required_tools' => ['Tanpa Alat (Bodyweight)'],
+            'contraindicated' => [],
+            'duration_seconds' => 45,
+            'reps_default' => 12,
+            'sets_default' => 3,
+            'image' => UploadedFile::fake()->image('pushup.jpg'),
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.exercises.index'));
+
+        $exercise = Exercise::where('name', 'Wall Push-up Admin')->firstOrFail();
+        $this->assertNotNull($exercise->image_path);
+        Storage::disk('public')->assertExists($exercise->image_path);
+
+        $this->actingAs($admin)->get(route('admin.exercises.show', $exercise))->assertStatus(200);
+        $this->actingAs($admin)->get(route('admin.exercises.edit', $exercise))->assertStatus(200);
+        $this->actingAs($admin)->put(route('admin.exercises.update', $exercise), [
+            'name' => 'Wall Push-up Revisi',
+            'primary_muscle' => 'Dada',
+            'difficulty' => 'beginner',
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.exercises.index'));
+        $this->assertSame('Wall Push-up Revisi', $exercise->fresh()->name);
+
+        // Toggle active
+        $this->actingAs($admin)->patch(route('admin.exercises.toggle', $exercise))->assertRedirect();
+        $this->assertFalse($exercise->fresh()->is_active);
+
+        // Destroy when used in a plan soft-fails with expected message format
+        $plan = WorkoutPlan::create([
+            'user_id' => $user->id,
+            'name' => 'Plan Pakai Gerakan',
+            'goal_type' => 'lose_weight',
+            'days' => ['mon'],
+            'is_active' => true,
+        ]);
+        $plan->items()->create([
+            'exercise_id' => $exercise->id,
+            'sets' => 3,
+            'reps' => 10,
+            'rest_seconds' => 45,
+            'unit' => 'repetisi',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($admin)->delete(route('admin.exercises.destroy', $exercise))
+            ->assertRedirect()
+            ->assertSessionHas('error', function (string $msg) {
+                return str_contains($msg, 'Gerakan "Wall Push-up Revisi" masih digunakan');
+            });
+        $this->assertDatabaseHas('exercises', ['id' => $exercise->id]);
+
+        // Destroy when unused succeeds
+        $plan->items()->delete();
+        $this->actingAs($admin)->delete(route('admin.exercises.destroy', $exercise))
+            ->assertRedirect(route('admin.exercises.index'));
+        $this->assertDatabaseMissing('exercises', ['id' => $exercise->id]);
+
+        // Equipment CRUD
+        $this->actingAs($admin)->get(route('admin.equipment.create'))->assertStatus(200);
+        $this->actingAs($admin)->post(route('admin.equipment.store'), ['name' => 'Kettlebell'])->assertRedirect(route('admin.equipment.index'));
+        $equipment = Equipment::where('name', 'Kettlebell')->firstOrFail();
+        $this->actingAs($admin)->get(route('admin.equipment.edit', $equipment))->assertStatus(200);
+        $this->actingAs($admin)->put(route('admin.equipment.update', $equipment), ['name' => 'Kettlebell 4kg'])->assertRedirect(route('admin.equipment.index'));
+        $this->actingAs($admin)->delete(route('admin.equipment.destroy', $equipment))->assertRedirect(route('admin.equipment.index'));
+
+        // Conditions CRUD
+        $this->actingAs($admin)->get(route('admin.conditions.create'))->assertStatus(200);
+        $this->actingAs($admin)->post(route('admin.conditions.store'), ['name' => 'Nyeri Pergelangan'])->assertRedirect(route('admin.conditions.index'));
+        $condition = JointCondition::where('name', 'Nyeri Pergelangan')->firstOrFail();
+        $this->actingAs($admin)->get(route('admin.conditions.edit', $condition))->assertStatus(200);
+        $this->actingAs($admin)->put(route('admin.conditions.update', $condition), ['name' => 'Nyeri Pergelangan Ringan'])->assertRedirect(route('admin.conditions.index'));
+        $this->actingAs($admin)->delete(route('admin.conditions.destroy', $condition))->assertRedirect(route('admin.conditions.index'));
+
+        // Quotes CRUD
+        $this->actingAs($admin)->get(route('admin.quotes.create'))->assertStatus(200);
+        $this->actingAs($admin)->post(route('admin.quotes.store'), ['quote_text' => 'Tetap semangat!', 'author' => 'Admin', 'is_active' => 1])->assertRedirect(route('admin.quotes.index'));
+        $quote = Quote::where('quote_text', 'Tetap semangat!')->firstOrFail();
+        $this->actingAs($admin)->get(route('admin.quotes.edit', $quote))->assertStatus(200);
+        $this->actingAs($admin)->put(route('admin.quotes.update', $quote), ['quote_text' => 'Tetap konsisten!', 'author' => 'Admin', 'is_active' => 1])->assertRedirect(route('admin.quotes.index'));
+        $this->actingAs($admin)->delete(route('admin.quotes.destroy', $quote))->assertRedirect(route('admin.quotes.index'));
     }
 }
