@@ -23,7 +23,8 @@ class RecommendationService
     {
         $exercisesCollection = $exercises instanceof Collection ? $exercises : collect($exercises);
 
-        $normalizedTools = collect($userTools)->map(fn($t) => strtolower(trim($t)))->all();
+        $normalizedTools = collect($userTools)->map(fn($t) => $this->normalizeToolName($t))->all();
+        $hasFullGym = in_array('gym lengkap', $normalizedTools) || in_array('gym', $normalizedTools);
         $normalizedConditions = collect($userConditions)->map(fn($c) => strtolower(trim($c)))->all();
 
         $safe = collect();
@@ -46,13 +47,21 @@ class RecommendationService
                 continue;
             }
 
-            // 2. Cek ketersediaan alat
-            $missingTools = $requiredTools->reject(function ($tool) use ($normalizedTools) {
-                // Alat 'tanpa alat' atau 'bodyweight' selalu terpenuhi
-                if (in_array($tool, ['tanpa alat', 'bodyweight', 'none', ''])) {
+            // 2. Cek ketersediaan alat (mendukung alias/variasi penamaan, mis. "Dumbbell Ringan" vs "Dumbbell Ringan (1-3 kg)")
+            $missingTools = $requiredTools->reject(function ($tool) use ($normalizedTools, $hasFullGym) {
+                $baseTool = $this->normalizeToolName($tool);
+                if (in_array($baseTool, ['tanpa alat', 'bodyweight', 'none', ''])) {
                     return true;
                 }
-                return in_array($tool, $normalizedTools);
+                if ($hasFullGym) {
+                    return true;
+                }
+                foreach ($normalizedTools as $userTool) {
+                    if ($userTool === $baseTool || str_starts_with($userTool, $baseTool) || str_starts_with($baseTool, $userTool)) {
+                        return true;
+                    }
+                }
+                return false;
             });
 
             if ($missingTools->isNotEmpty()) {
@@ -72,6 +81,16 @@ class RecommendationService
             'safe' => $safe,
             'excluded' => $excluded,
         ];
+    }
+
+    /**
+     * Normalize equipment name by lowercasing and removing parenthetical notes (e.g. "(1-3 kg)", "(Bodyweight)").
+     */
+    private function normalizeToolName(string $tool): string
+    {
+        $clean = strtolower(trim($tool));
+        $clean = preg_replace('/\s*\([^)]*\)\s*/', ' ', $clean) ?? $clean;
+        return trim($clean);
     }
 
     /**

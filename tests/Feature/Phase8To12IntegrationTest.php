@@ -189,6 +189,34 @@ class Phase8To12IntegrationTest extends TestCase
         });
     }
 
+    public function test_recommendation_service_matches_tool_naming_variants(): void
+    {
+        $service = new \App\Services\RecommendationService();
+        $exercises = collect([
+            new Exercise([
+                'name' => 'Curl Ringan',
+                'primary_muscle' => 'Lengan',
+                'required_tools' => ['Dumbbell Ringan'],
+                'contraindicated' => [],
+            ]),
+            new Exercise([
+                'name' => 'Plank Matras',
+                'primary_muscle' => 'Core',
+                'required_tools' => ['Matras'],
+                'contraindicated' => [],
+            ]),
+        ]);
+
+        $filtered = $service->filterSafeExercises(
+            $exercises,
+            ['Dumbbell Ringan (1-3 kg)', 'Matras Olahraga'],
+            []
+        );
+
+        $this->assertCount(2, $filtered['safe']);
+        $this->assertCount(0, $filtered['excluded']);
+    }
+
     public function test_phase12_admin_panel_access_and_crud(): void
     {
         $user = $this->createOnboardedUser('user');
