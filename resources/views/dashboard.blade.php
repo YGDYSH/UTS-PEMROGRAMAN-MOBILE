@@ -148,6 +148,8 @@
         default => 'info',
     };
     $isEvaluationInsufficient = $evalStatus === 'Data Belum Cukup';
+    $evaluationDecision = $profile?->evaluation_decision;
+    $evaluationDecidedAt = $profile?->evaluation_decided_at;
 
     $progressPercentRaw = $progress['progress_percent'] ?? 0;
     $progressPercent = $isEvaluationInsufficient
@@ -417,69 +419,105 @@
             </div>
 
             <div class="lg:col-span-5">
-                <div x-data="{ applied: false, dismissed: false }">
+                <div>
                     <x-card title="Saran Penyesuaian"
                         :subtitle="$goalLabel ? 'Untuk tujuan: ' . $goalLabel : 'Berdasarkan catatan progresmu'"
                         padding="p-4 sm:p-6">
-                        <div x-show="!dismissed">
-                            <div class="rounded-xl border p-4 {{ $evalPanelClass }}">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 {{ $evalIconClass }}">
-                                        <x-icon :name="$evalIconName" class="w-4 h-4" />
-                                    </span>
-                                    <x-badge :tone="$evalBadgeTone">{{ $evalStatus }}</x-badge>
+                        @if ($evaluationDecision === 'dismiss')
+                            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5 text-center">
+                                <p class="text-sm text-muted leading-relaxed">Saran ini diabaikan dan disimpan ke profilmu.</p>
+                                @if ($evaluationDecidedAt)
+                                    <p class="mt-1 text-[11px] text-muted">Disimpan {{ $evaluationDecidedAt->format('d/m/Y H:i') }}.</p>
+                                @endif
+                                @if ($profile)
+                                    <form method="POST" action="{{ route('progress.evaluation') }}" class="mt-3"
+                                        x-data="{ loading: false }" x-on:submit="loading = true">
+                                        @csrf
+                                        <input type="hidden" name="action" value="clear">
+                                        <x-submit-button variant="outline" size="md" loading-text="Memuat...">
+                                            <x-icon name="rotate-ccw" class="w-4 h-4" />
+                                            Tampilkan Lagi
+                                        </x-submit-button>
+                                    </form>
+                                @endif
+                            </div>
+                        @else
+                            <div>
+                                <div class="rounded-xl border p-4 {{ $evalPanelClass }}">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 {{ $evalIconClass }}">
+                                            <x-icon :name="$evalIconName" class="w-4 h-4" />
+                                        </span>
+                                        <x-badge :tone="$evalBadgeTone">{{ $evalStatus }}</x-badge>
+                                    </div>
+                                    <p class="mt-3 text-sm text-slate-700 leading-relaxed">{{ $evalMessage }}</p>
                                 </div>
-                                <p class="mt-3 text-sm text-slate-700 leading-relaxed">{{ $evalMessage }}</p>
-                            </div>
 
-                            <div x-show="!applied" class="mt-4 flex flex-col sm:flex-row gap-2">
-                                <x-button variant="primary" size="md" class="flex-1" x-on:click="applied = true">
-                                    <x-icon name="check" class="w-4 h-4" />
-                                    Terapkan
-                                </x-button>
-                                <x-button variant="outline" size="md" class="flex-1" x-on:click="dismissed = true">
-                                    <x-icon name="x" class="w-4 h-4" />
-                                    Abaikan
-                                </x-button>
-                            </div>
+                                @if ($evaluationDecision === 'apply')
+                                    <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 leading-relaxed"
+                                        role="status">
+                                        <div class="flex items-start gap-2">
+                                            <x-icon name="check-circle" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
+                                            <div>
+                                                <p class="font-bold">Saran diterapkan untuk sesi ini.</p>
+                                                <p class="mt-0.5">Jalankan langkah kecilnya secara konsisten, lalu pantau hasilnya di halaman Progres.</p>
+                                                @if ($evaluationDecidedAt)
+                                                    <p class="mt-1 text-[11px] text-emerald-800">Disimpan {{ $evaluationDecidedAt->format('d/m/Y H:i') }}.</p>
+                                                @endif
+                                                <a href="{{ url('/progress?tab=evaluasi') }}"
+                                                    class="mt-1.5 inline-flex items-center gap-1 min-h-11 font-bold text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded">
+                                                    Lihat evaluasi lengkap
+                                                    <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if ($profile)
+                                        <form method="POST" action="{{ route('progress.evaluation') }}" class="mt-2"
+                                            x-data="{ loading: false }" x-on:submit="loading = true">
+                                            @csrf
+                                            <input type="hidden" name="action" value="clear">
+                                            <x-submit-button variant="outline" size="sm" loading-text="Memuat...">
+                                                <x-icon name="rotate-ccw" class="w-4 h-4" />
+                                                Ubah Keputusan
+                                            </x-submit-button>
+                                        </form>
+                                    @endif
+                                @elseif ($profile)
+                                    <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                                        <form method="POST" action="{{ route('progress.evaluation') }}" class="flex-1"
+                                            x-data="{ loading: false }" x-on:submit="loading = true">
+                                            @csrf
+                                            <input type="hidden" name="action" value="apply">
+                                            <x-submit-button variant="primary" size="md" class="w-full" loading-text="Menyimpan...">
+                                                <x-icon name="check" class="w-4 h-4" />
+                                                Terapkan
+                                            </x-submit-button>
+                                        </form>
+                                        <form method="POST" action="{{ route('progress.evaluation') }}" class="flex-1"
+                                            x-data="{ loading: false }" x-on:submit="loading = true">
+                                            @csrf
+                                            <input type="hidden" name="action" value="dismiss">
+                                            <x-submit-button variant="outline" size="md" class="w-full" loading-text="Menyimpan...">
+                                                <x-icon name="x" class="w-4 h-4" />
+                                                Abaikan
+                                            </x-submit-button>
+                                        </form>
+                                    </div>
+                                @endif
 
-                            <div x-show="applied" x-cloak
-                                class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 leading-relaxed"
-                                role="status">
-                                <div class="flex items-start gap-2">
-                                    <x-icon name="check-circle" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
-                                    <div>
-                                        <p class="font-bold">Saran diterapkan untuk sesi ini.</p>
-                                        <p class="mt-0.5">Jalankan langkah kecilnya secara konsisten, lalu pantau hasilnya di halaman Progres.</p>
-                                        <a href="{{ url('/progress?tab=evaluasi') }}"
-                                            class="mt-1.5 inline-flex items-center gap-1 min-h-11 font-bold text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded">
-                                            Lihat evaluasi lengkap
+                                @if ($isEvaluationInsufficient)
+                                    <p class="mt-3 text-xs text-muted leading-relaxed">
+                                        Butuh catatan berat badan minimal 2 kali agar evaluasi lebih akurat.
+                                        <a href="{{ url('/progress?tab=berat') }}"
+                                            class="inline-flex items-center gap-1 min-h-11 font-semibold text-primary-dark hover:underline">
+                                            Catat sekarang
                                             <x-icon name="arrow-right" class="w-3.5 h-3.5" />
                                         </a>
-                                    </div>
-                                </div>
+                                    </p>
+                                @endif
                             </div>
-
-                            @if ($isEvaluationInsufficient)
-                                <p class="mt-3 text-xs text-muted leading-relaxed">
-                                    Butuh catatan berat badan minimal 2 kali agar evaluasi lebih akurat.
-                                    <a href="{{ url('/progress?tab=berat') }}"
-                                        class="inline-flex items-center gap-1 min-h-11 font-semibold text-primary-dark hover:underline">
-                                        Catat sekarang
-                                        <x-icon name="arrow-right" class="w-3.5 h-3.5" />
-                                    </a>
-                                </p>
-                            @endif
-                        </div>
-
-                        <div x-show="dismissed" x-cloak
-                            class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5 text-center">
-                            <p class="text-sm text-muted leading-relaxed">Saran ini diabaikan untuk sesi saat ini.</p>
-                            <x-button variant="outline" size="md" class="mt-3" x-on:click="dismissed = false; applied = false">
-                                <x-icon name="rotate-ccw" class="w-4 h-4" />
-                                Tampilkan Lagi
-                            </x-button>
-                        </div>
+                        @endif
                     </x-card>
                 </div>
             </div>

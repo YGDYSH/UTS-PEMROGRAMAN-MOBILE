@@ -61,6 +61,7 @@ Route::middleware(['auth', 'active', 'onboarding'])->group(function () {
     // Program Latihan (resource CRUD)
     Route::resource('programs', WorkoutPlanController::class);
     Route::post('/programs/auto', [WorkoutPlanController::class, 'auto'])->name('programs.auto');
+    Route::post('/programs/{program}/items', [WorkoutPlanController::class, 'addItem'])->name('programs.items.store');
 
     // Sesi Latihan Interaktif
     Route::get('/programs/{plan}/session', [WorkoutSessionController::class, 'session'])->name('programs.session');
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'active', 'onboarding'])->group(function () {
 
     // Progres & Evaluasi
     Route::get('/progress', [ProgressController::class, 'index'])->name('progress');
+    Route::post('/progress/evaluation', [ProgressController::class, 'updateEvaluation'])->name('progress.evaluation');
 
     // Rekomendasi Latihan
     Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations');

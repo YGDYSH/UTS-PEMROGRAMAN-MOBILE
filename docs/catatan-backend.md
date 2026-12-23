@@ -55,6 +55,8 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
    - Target: `fitness_level`, `activity_level`, `goal_type`, `target_weeks`.
    - JSON: `equipped_tools`, `joint_conditions`.
    - Aktivitas: `streak_count`, `last_active_at`.
+   - Keputusan evaluasi (migrasi `000011`): `evaluation_decision`
+     (`apply`/`dismiss`/null) dan `evaluation_decided_at`.
 
 3. **`equipment`** - master alat olahraga (nama tabel sengaja singular agar
    cocok dengan model `Equipment`). Kolom: `name` unik, `code`, `icon`,
@@ -100,6 +102,7 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 8. `2026_12_23_000008_create_workout_plan_items_table.php`
 9. `2026_12_23_000009_create_workout_logs_table.php`
 10. `2026_12_23_000010_create_body_logs_table.php`
+11. `2026_12_23_000011_add_evaluation_decision_to_user_profiles_table.php`
 
 ## 4. Seeder data awal
 
@@ -199,11 +202,15 @@ Area route:
   update goal, alat, kondisi, password.
 - **Program latihan**: CRUD `programs`, fitur buat program otomatis
   (`POST /programs/auto`), sesi latihan interaktif
-  (`GET /programs/{plan}/session`).
+  (`GET /programs/{plan}/session`), dan tambah satu gerakan langsung ke program
+  (`POST /programs/{program}/items`, JSON 201 atau redirect dengan
+  `exercise_id`, opsional `sets`/`reps`/`rest_seconds`/`unit`).
 - **Riwayat latihan**: `index`, `store`, `update`, `destroy` (`workout-logs`),
   termasuk filter bulan.
 - **Progres**: halaman `/progress`, simpan/edit/hapus catatan berat badan
-  (`body-logs`), perhitungan progres dan streak.
+  (`body-logs`), perhitungan progres dan streak, serta simpan keputusan
+  evaluasi "Terapkan"/"Abaikan" (`POST /progress/evaluation`,
+  `action=apply|dismiss|clear`) ke profil.
 - **Rekomendasi**: filter alat, kondisi, otot, level, dan durasi; gerakan
   tidak aman masuk daftar "Disembunyikan" dengan alasan.
 - **Nutrisi**: target kalori & makro dari `NutritionService`.
@@ -215,9 +222,10 @@ Area route:
 
 ## 8. Hasil pengujian (23 Des 2026)
 
-- `php artisan test`: **56 passed, 293 assertions** (47 test sebelumnya
-  ditambah 9 test `AdminRoleAndAccessTest` untuk redirect login per role,
-  link Panel Admin, manajemen peran superadmin, dan proteksi status akun).
+- `php artisan test`: **62 passed, 363 assertions** (56 test sebelumnya
+  ditambah 6 test `OptionalBackendFeaturesTest` untuk simpan/reset keputusan
+  evaluasi, validasi, tambah satu gerakan ke program, response JSON, dan
+  otorisasi pemilik/admin).
 - `php artisan migrate:fresh --seed`: berhasil, 18 tabel terbentuk.
 - Isi data awal: 10 users, 1 user_profiles, 6 equipment, 5 conditions,
   16 exercises, 5 quotes, 1 workout_plans, 4 workout_plan_items,
@@ -229,7 +237,9 @@ Area route:
   superadmin. Ditambah **22 pengecekan role/admin lulus** (redirect login
   admin/superadmin, link Panel Admin, badge, ubah peran superadmin, penolakan
   403 admin biasa, perlindungan toggle akun admin/superadmin, preview tetap
-  200).
+  200) dan **19 pengecekan fitur opsional lulus** (simpan/abaikan/reset
+  keputusan evaluasi di progress & dashboard, tambah satu gerakan ke program
+  dengan nilai kustom, serta penolakan 403 untuk user lain).
 - Pemeriksaan teknis: `npm run build` berhasil, `php artisan view:cache`
   berhasil, `php -l routes/preview.php` tanpa syntax error, 32 halaman
   `/_preview/*` mengembalikan HTTP 200.
@@ -238,10 +248,6 @@ Area route:
 
 ## 9. Yang belum / opsional
 
-- Simpan keputusan evaluasi "Terapkan/Abaikan" di `/progress` dan dashboard
-  (sekarang hanya state lokal di browser).
-- Endpoint tambah satu gerakan langsung ke program yang sudah ada
-  (`POST /programs/{program}/items`).
 - Upload gambar latihan membutuhkan `php artisan storage:link`.
 
 Detail permintaan frontend ada di `docs/backend-requests.md`; checklist QA

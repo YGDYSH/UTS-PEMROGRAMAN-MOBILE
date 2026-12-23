@@ -3,15 +3,16 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
-> **Update 23 Des 2026:** Skema database (10 migrasi + 6 seeder) sudah
-> dilengkapi dan `php artisan test` hijau (47 test, 234 assertion). Endpoint
+> **Update 23 Des 2026:** Skema database (11 migrasi + 6 seeder) sudah
+> dilengkapi dan `php artisan test` hijau (62 test, 363 assertion). Endpoint
 > `workout-logs.update`, `body-logs.update`, filter `duration` rekomendasi,
-> dan normalisasi nama alat sudah tersedia. Validasi kepemilikan
+> normalisasi nama alat, penyimpanan keputusan evaluasi
+> (`POST /progress/evaluation`), dan tambah satu gerakan ke program
+> (`POST /programs/{program}/items`) sudah tersedia. Validasi kepemilikan
 > `workout_plan_id`/`exercise_id` pada log latihan juga sudah ada di
-> `WorkoutLogStoreRequest`. Yang masih opsional/belum: penyimpanan keputusan
-> evaluasi dan endpoint tambah satu gerakan ke program. QA manual HTTP
-> (23 Des 2026): 148 pengecekan + 22 pengecekan role/admin lulus. Ringkasan
-> lengkap ada di `docs/catatan-backend.md`.
+> `WorkoutLogStoreRequest`. QA manual HTTP (23 Des 2026):
+> 148 pengecekan + 22 pengecekan role/admin + 19 pengecekan fitur opsional
+> lulus. Ringkasan lengkap ada di `docs/catatan-backend.md`.
 
 ## Status Phase 1-12
 
@@ -109,7 +110,7 @@ Frontend sudah memakai kontrak yang ada:
      $log)` begitu route bernama tersebut tersedia; sebelum itu submit edit
      akan mendapat 405 dari backend.
 
-### Kebutuhan endpoint Phase 9 (update SUDAH ADA; evaluasi opsional BELUM — 23 Des 2026)
+### Kebutuhan endpoint Phase 9 (update SUDAH ADA; evaluasi SUDAH ADA — 23 Des 2026)
 
 1. **`PUT/PATCH /body-logs/{body_log}` — `body-logs.update`**
    - `BodyLogController` saat ini hanya punya `store` dan `destroy`
@@ -131,16 +132,17 @@ Frontend sudah memakai kontrak yang ada:
      route bernama tersebut tersedia; sebelum itu submit edit akan mendapat
      405 dari backend.
 
-2. **(Opsional) Penyimpanan keputusan evaluasi — "Terapkan" / "Abaikan"**
-   - Saat ini kedua tombol di tab Evaluasi halaman `/progress` dan tombol
-     "Terapkan" / "Abaikan" di kartu "Saran Penyesuaian" dashboard hanya
-     menyimpan state lokal di perangkat (belum ada route/kolom backend). Bila
-     keputusan ingin dipersistenkan, mohon sediakan endpoint (mis.
-     `POST /progress/evaluation` dengan `action=apply|dismiss`) dan simpan
-     status/keputusan terakhir pada profil atau tabel terpisah. Frontend akan
-     memakai endpoint tersebut bila tersedia.
+2. **Penyimpanan keputusan evaluasi — "Terapkan" / "Abaikan"**
+   - **Sudah tersedia (23 Des 2026):** `POST /progress/evaluation`
+     (`progress.evaluation`, auth + active + onboarding) menerima
+     `action=apply|dismiss|clear` dengan `@csrf`, lalu menyimpan
+     `evaluation_decision` (`apply`/`dismiss`/null) dan `evaluation_decided_at`
+     di `user_profiles`, flash sukses, dan redirect `back()`. Tombol di
+     `/progress?tab=evaluasi` serta kartu "Saran Penyesuaian" dashboard sudah
+     memakai endpoint ini (bukan lagi state lokal browser). Nilai `clear`
+     mereset keputusan agar saran tampil kembali.
 
-### Kebutuhan endpoint Phase 11 (filter duration SUDAH ADA; tambah item program opsional BELUM — 23 Des 2026)
+### Kebutuhan endpoint Phase 11 (filter duration SUDAH ADA; tambah item program SUDAH ADA — 23 Des 2026)
 
 1. **Filter `duration` pada `GET /recommendations` (penting agar filter berfungsi di backend)**
    - Form filter di view `recommendations` mengirim query string GET `tools[]`,
@@ -160,21 +162,21 @@ Frontend sudah memakai kontrak yang ada:
      dengan `page` dari query string. Bila backend ingin paginasi server-side,
      view sudah kompatibel dengan paginator dari controller.
 
-2. **(Opsional) Endpoint tambah satu gerakan ke program yang sudah ada**
-   - Spesifikasi "Tambah ke Program" meminta modal kecil untuk memilih program
-     atau membuat program baru. Backend belum punya endpoint tambah 1 item ke
-     program yang ada (`PUT /programs/{program}` mengganti seluruh `items`).
-   - Alur frontend saat ini: memilih program yang ada akan membuka
-     `GET /programs/{program}/edit?add_exercise={exercise_id}`; form edit sudah
-     terisi gerakan tersebut di baris terakhir (dengan `sets`/`reps` default
-     gerakan) dan menampilkan banner konfirmasi. User lalu menekan Simpan yang
-     mengirim `PUT /programs/{program}` dengan seluruh item (termasuk gerakan
-     baru). Membuat program baru membuka
-     `GET /programs/create?exercise={exercise_id}` with gerakan sudah terisi.
-   - Bila diinginkan penambahan langsung tanpa membuka form edit, mohon
-     sediakan endpoint mis. `POST /programs/{program}/items` dengan body
-     `{ exercise_id, sets, reps, rest_seconds, unit }`; frontend bisa
-     diarahkan ke sana nanti.
+2. **Endpoint tambah satu gerakan ke program yang sudah ada**
+   - **Sudah tersedia (23 Des 2026):** `POST /programs/{program}/items`
+     (`programs.items.store`, auth + active + onboarding). Body:
+     `exercise_id` (wajib, harus ada di `exercises`), serta opsional
+     `sets` (1-10), `reps` (1-100), `rest_seconds` (0-300), dan
+     `unit` (`repetisi`|`detik`). Nilai kosong memakai default exercise
+     (`sets_default`/`reps_default`) atau `rest_seconds=45`, `unit=repetisi`.
+   - Hanya pemilik program atau admin yang boleh menambah (selain itu 403).
+     Item baru ditambahkan di urutan terakhir (`sort_order = max + 1`) tanpa
+     menghapus/mengubah item lama. Response form: redirect ke
+     `programs.show` dengan flash sukses; response JSON (`Accept:
+     application/json`): HTTP 201 dengan `{ message, item: { ..., exercise } }`.
+   - Alur frontend saat ini lewat form edit (`GET /programs/{program}/edit`
+     atau `?add_exercise={exercise_id}`) tetap berfungsi. Endpoint ini bisa
+     dipakai untuk penambahan langsung tanpa membuka form edit.
 
 3. **Catatan konsistensi data alat (bukan permintaan endpoint)**
    - `RecommendationService::filterSafeExercises` mencocokkan nama alat secara

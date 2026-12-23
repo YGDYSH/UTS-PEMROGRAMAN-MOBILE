@@ -109,6 +109,8 @@
         'danger' => 'info',
         default => 'info',
     };
+    $evaluationDecision = $profile?->evaluation_decision;
+    $evaluationDecidedAt = $profile?->evaluation_decided_at;
 
     $progressPercent = $evalStatus === 'Data Belum Cukup'
         ? 0
@@ -562,35 +564,67 @@
                             </div>
                         </dl>
 
-                        {{-- Tombol aksi lokal (sampai endpoint backend tersedia) --}}
-                        <div class="mt-5 pt-5 border-t border-slate-100" x-data="{ applied: false, dismissed: false }">
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <x-button type="button" variant="primary" size="md" class="w-full sm:w-auto"
-                                    x-on:click="applied = true; dismissed = false">
-                                    <x-icon name="check" class="w-4 h-4" />
-                                    Terapkan
-                                </x-button>
-                                <x-button type="button" variant="outline" size="md" class="w-full sm:w-auto"
-                                    x-on:click="dismissed = true; applied = false">
-                                    <x-icon name="x" class="w-4 h-4" />
-                                    Abaikan
-                                </x-button>
-                            </div>
-                            <div x-show="applied" x-cloak class="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 text-xs sm:text-sm text-primary-dark" role="status">
-                                Saran evaluasi diterapkan. Lanjutkan catatan berat badan dan latihan rutinmu, lalu
-                                periksa kembali evaluasi ini setelah beberapa minggu.
-                            </div>
-                            <div x-show="dismissed" x-cloak class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm text-slate-600" role="status">
-                                Saran ini diabaikan untuk sesi sekarang.
-                                <button type="button" x-on:click="dismissed = false"
-                                    class="ml-1 font-semibold text-primary-dark underline underline-offset-4 hover:text-primary">
-                                    Tampilkan lagi
-                                </button>
-                            </div>
-                            <p class="mt-3 text-[11px] text-muted">
-                                Tombol Terapkan dan Abaikan baru bersifat lokal di perangkat ini sampai backend
-                                menyediakan endpoint penyimpanan keputusan evaluasi.
-                            </p>
+                        {{-- Keputusan evaluasi tersimpan di profil --}}
+                        <div class="mt-5 pt-5 border-t border-slate-100">
+                            @if ($profile)
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <form method="POST" action="{{ route('progress.evaluation') }}"
+                                        x-data="{ loading: false }" x-on:submit="loading = true" class="w-full sm:w-auto">
+                                        @csrf
+                                        <input type="hidden" name="action" value="apply">
+                                        <x-submit-button :variant="$evaluationDecision === 'apply' ? 'primary' : 'outline'" size="md"
+                                            class="w-full sm:w-auto" loading-text="Menyimpan...">
+                                            <x-icon name="check" class="w-4 h-4" />
+                                            {{ $evaluationDecision === 'apply' ? 'Diterapkan' : 'Terapkan' }}
+                                        </x-submit-button>
+                                    </form>
+                                    <form method="POST" action="{{ route('progress.evaluation') }}"
+                                        x-data="{ loading: false }" x-on:submit="loading = true" class="w-full sm:w-auto">
+                                        @csrf
+                                        <input type="hidden" name="action" value="dismiss">
+                                        <x-submit-button variant="outline" size="md" class="w-full sm:w-auto" loading-text="Menyimpan...">
+                                            <x-icon name="x" class="w-4 h-4" />
+                                            Abaikan
+                                        </x-submit-button>
+                                    </form>
+                                </div>
+                                @if ($evaluationDecision === 'apply')
+                                    <div class="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 text-xs sm:text-sm text-primary-dark" role="status">
+                                        Saran evaluasi diterapkan. Lanjutkan catatan berat badan dan latihan rutinmu, lalu
+                                        periksa kembali evaluasi ini setelah beberapa minggu.
+                                        @if ($evaluationDecidedAt)
+                                            <span class="block mt-1 text-[11px] text-muted">
+                                                Disimpan {{ $evaluationDecidedAt->format('d/m/Y H:i') }}.
+                                            </span>
+                                        @endif
+                                    </div>
+                                @elseif ($evaluationDecision === 'dismiss')
+                                    <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm text-slate-600" role="status">
+                                        Saran ini diabaikan. Kamu bisa menerapkannya kembali kapan saja.
+                                        @if ($evaluationDecidedAt)
+                                            <span class="block mt-1 text-[11px] text-muted">
+                                                Disimpan {{ $evaluationDecidedAt->format('d/m/Y H:i') }}.
+                                            </span>
+                                        @endif
+                                        <form method="POST" action="{{ route('progress.evaluation') }}" class="inline">
+                                            @csrf
+                                            <input type="hidden" name="action" value="clear">
+                                            <button type="submit"
+                                                class="ml-1 min-h-11 font-semibold text-primary-dark underline underline-offset-4 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded">
+                                                Tampilkan lagi
+                                            </button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <p class="mt-3 text-[11px] text-muted">
+                                        Keputusan Terapkan atau Abaikan disimpan di akunmu agar tetap tersedia di dashboard dan halaman ini.
+                                    </p>
+                                @endif
+                            @else
+                                <p class="text-xs sm:text-sm text-muted">
+                                    Lengkapi profil terlebih dahulu untuk menyimpan keputusan evaluasi.
+                                </p>
+                            @endif
                         </div>
                     </div>
 

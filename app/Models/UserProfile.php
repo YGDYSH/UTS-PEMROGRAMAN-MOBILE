@@ -26,6 +26,8 @@ class UserProfile extends Model
         'joint_conditions',
         'streak_count',
         'last_active_at',
+        'evaluation_decision',
+        'evaluation_decided_at',
     ];
 
     protected function casts(): array
@@ -40,6 +42,7 @@ class UserProfile extends Model
             'joint_conditions' => 'array',
             'streak_count' => 'integer',
             'last_active_at' => 'datetime',
+            'evaluation_decided_at' => 'datetime',
         ];
     }
 

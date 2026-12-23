@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\WorkoutPlanItemStoreRequest;
 use App\Http\Requests\WorkoutPlanStoreRequest;
 use App\Models\Exercise;
 use App\Models\WorkoutPlan;
@@ -190,6 +191,39 @@ class WorkoutPlanController extends Controller
         });
 
         return redirect()->route('programs.index')->with('success', 'Program latihan telah dihapus.');
+    }
+
+    /**
+     * Append a single exercise to an existing workout plan.
+     */
+    public function addItem(WorkoutPlanItemStoreRequest $request, WorkoutPlan $program): RedirectResponse|JsonResponse
+    {
+        $this->authorizePlan($request->user(), $program);
+        $validated = $request->validated();
+
+        $exercise = Exercise::findOrFail($validated['exercise_id']);
+        $nextOrder = (int) WorkoutPlanItem::where('workout_plan_id', $program->id)->max('sort_order') + 1;
+
+        $item = WorkoutPlanItem::create([
+            'workout_plan_id' => $program->id,
+            'exercise_id' => $exercise->id,
+            'sets' => $validated['sets'] ?? $exercise->sets_default ?? 3,
+            'reps' => $validated['reps'] ?? $exercise->reps_default ?? 12,
+            'rest_seconds' => $validated['rest_seconds'] ?? 45,
+            'unit' => $validated['unit'] ?? 'repetisi',
+            'sort_order' => $nextOrder,
+        ]);
+
+        $message = "Gerakan \"{$exercise->name}\" berhasil ditambahkan ke program \"{$program->name}\".";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'item' => $item->load('exercise'),
+            ], 201);
+        }
+
+        return redirect()->route('programs.show', $program)->with('success', $message);
     }
 
     /**
