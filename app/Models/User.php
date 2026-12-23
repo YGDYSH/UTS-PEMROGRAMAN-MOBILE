@@ -61,6 +61,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is a super administrator.
+     */
+    public function isSuperadmin(): bool
+    {
+        return strtolower($this->role ?? 'user') === 'superadmin';
+    }
+
+    /**
      * Check if user has finished the onboarding wizard.
      */
     public function hasCompletedOnboarding(): bool

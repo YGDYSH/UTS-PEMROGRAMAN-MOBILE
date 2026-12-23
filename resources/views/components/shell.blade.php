@@ -13,6 +13,10 @@
     x-data="{ drawerOpen: false }">
 
     @php
+        $currentUser = auth()->user();
+        $isAdminActor = $currentUser && $currentUser->isAdmin();
+        $isSuperadminActor = $currentUser && $currentUser->isSuperadmin();
+
         if ($mode === 'admin') {
             $menu = [
                 ['label' => 'Dashboard', 'href' => url('/admin'), 'icon' => 'home', 'match' => 'admin'],
@@ -23,7 +27,7 @@
                 ['label' => 'Pengguna', 'href' => url('/admin/users'), 'icon' => 'user', 'match' => 'admin/users'],
             ];
             $tabs = $menu;
-            $adminBadge = 'ADMIN';
+            $adminBadge = $isSuperadminActor ? 'SUPER ADMIN' : 'ADMIN';
         } else {
             $menu = [
                 ['label' => 'Dashboard', 'href' => url('/dashboard'), 'icon' => 'home', 'match' => 'dashboard'],
@@ -79,6 +83,21 @@
                     <x-icon name="chevron-right" class="w-4 h-4 ml-auto opacity-60" />
                 </a>
             @endforeach
+            @if ($mode !== 'admin' && $isAdminActor)
+                <a href="{{ url('/admin') }}"
+                    class="min-h-11 px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+                    <x-icon name="shield" class="w-5 h-5 shrink-0" />
+                    Panel Admin
+                    <x-icon name="chevron-right" class="w-4 h-4 ml-auto opacity-60" />
+                </a>
+            @elseif ($mode === 'admin')
+                <a href="{{ url('/dashboard') }}"
+                    class="min-h-11 px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+                    <x-icon name="user" class="w-5 h-5 shrink-0" />
+                    Tampilan Member
+                    <x-icon name="chevron-right" class="w-4 h-4 ml-auto opacity-60" />
+                </a>
+            @endif
         </nav>
 
         <div class="p-4 border-t border-white/10">
@@ -156,22 +175,37 @@
         {{-- Info akun mobile drawer --}}
         <div x-cloak x-show="drawerOpen" x-on:click.outside="drawerOpen = false"
             class="lg:hidden fixed top-16 inset-x-0 z-20 bg-white border-b border-slate-100 shadow-soft">
-            <div class="p-4 flex items-center gap-3">
-                <span class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-headline font-bold">{{ strtoupper(substr(auth()->user()->name ?? 'B', 0, 1)) }}</span>
-                <div class="flex-1 min-w-0">
-                    <p class="text-sm font-semibold text-navy truncate">{{ auth()->user()->name ?? 'Pengguna' }}</p>
-                    <p class="text-xs text-muted truncate">{{ auth()->user()->email ?? 'serigala@bugarku.id' }}</p>
+            <div class="p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-headline font-bold">{{ strtoupper(substr(auth()->user()->name ?? 'B', 0, 1)) }}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-navy truncate">{{ auth()->user()->name ?? 'Pengguna' }}</p>
+                        <p class="text-xs text-muted truncate">{{ auth()->user()->email ?? 'serigala@bugarku.id' }}</p>
+                    </div>
+                    <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
+                        @csrf
+                        <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
+                            class="min-h-11 px-4 rounded-button border border-slate-300 text-sm font-medium text-navy hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+                            <svg x-show="loading" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                                <path d="M12 3a9 9 0 1 0 9 9" />
+                            </svg>
+                            <span x-text="loading ? 'Keluar...' : 'Keluar'">Keluar</span>
+                        </button>
+                    </form>
                 </div>
-                <form action="{{ url('/logout') }}" method="POST" x-data="{ loading: false }" x-on:submit="loading = true">
-                    @csrf
-                    <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
-                        class="min-h-11 px-4 rounded-button border border-slate-300 text-sm font-medium text-navy hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
-                        <svg x-show="loading" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-                            <path d="M12 3a9 9 0 1 0 9 9" />
-                        </svg>
-                        <span x-text="loading ? 'Keluar...' : 'Keluar'">Keluar</span>
-                    </button>
-                </form>
+                @if ($mode !== 'admin' && $isAdminActor)
+                    <a href="{{ url('/admin') }}"
+                        class="min-h-11 px-3 rounded-button border border-slate-200 bg-slate-50 text-sm font-semibold text-navy inline-flex items-center gap-2 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <x-icon name="shield" class="w-4 h-4" />
+                        Panel Admin
+                    </a>
+                @elseif ($mode === 'admin')
+                    <a href="{{ url('/dashboard') }}"
+                        class="min-h-11 px-3 rounded-button border border-slate-200 bg-slate-50 text-sm font-semibold text-navy inline-flex items-center gap-2 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <x-icon name="user" class="w-4 h-4" />
+                        Tampilan Member
+                    </a>
+                @endif
             </div>
         </div>
 

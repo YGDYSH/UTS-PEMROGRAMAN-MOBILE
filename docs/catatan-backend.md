@@ -45,8 +45,8 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
      `admin`, `superadmin`) dan `is_active` (boolean, default `true`).
    - Relasi: hasOne `profile`, hasMany `workoutPlans`, `workoutLogs`,
      `bodyLogs`.
-   - Helper: `isAdmin()` (role admin/superadmin) dan
-     `hasCompletedOnboarding()`.
+   - Helper: `isAdmin()` (role admin/superadmin), `isSuperadmin()` (role
+     superadmin), dan `hasCompletedOnboarding()`.
 
 2. **`user_profiles`** - data onboarding/profil user (1 user = 1 profil).
    - `user_id` unik + FK cascade.
@@ -141,6 +141,9 @@ Catatan password:
 
 Catatan: user selain Rina belum punya profil, jadi setelah login akan masuk
 onboarding dulu. Akun nonaktif ditolak oleh middleware `active`.
+Setelah login, admin dan superadmin langsung diarahkan ke `/admin`, sedangkan
+user biasa ke `/dashboard`. Di halaman user, admin melihat link "Panel Admin";
+di panel admin ada link "Tampilan Member" untuk kembali ke sisi user.
 
 ## 5. Cara menjalankan dari nol
 
@@ -179,6 +182,12 @@ Area route:
   `/body-logs/*`, `/progress`, `/recommendations`, `/nutrition`.
 - Admin (`/admin/*`): dashboard admin, CRUD exercises, equipment, conditions,
   quotes, serta daftar & toggle status user.
+- Khusus superadmin (`/admin/users`): ubah peran user antara `user` dan
+  `admin` lewat `PATCH /admin/users/{user}/role`; admin biasa mendapat 403.
+  Superadmin tidak dapat mengubah peran sendiri atau akun superadmin lain.
+- Perlindungan status akun: admin biasa tidak dapat menonaktifkan admin lain
+  maupun superadmin; superadmin dapat menonaktifkan admin tetapi tidak akun
+  superadmin.
 
 ## 7. Fitur backend utama
 
@@ -200,11 +209,15 @@ Area route:
 - **Nutrisi**: target kalori & makro dari `NutritionService`.
 - **Admin panel**: statistik dashboard, CRUD exercises (termasuk upload gambar
   ke storage), equipment, conditions, quotes, serta kelola status user.
+- **Pembeda role**: login admin/superadmin diarahkan ke `/admin`, link "Panel
+  Admin"/"Tampilan Member", badge ADMIN vs SUPER ADMIN, dan manajemen peran
+  khusus superadmin (Pengguna <-> Admin) dengan proteksi akun admin/superadmin.
 
 ## 8. Hasil pengujian (23 Des 2026)
 
-- `php artisan test`: **47 passed, 234 assertions** (sebelumnya 32 lulus,
-  1 gagal, 14 error karena tabel/kolom belum ada).
+- `php artisan test`: **56 passed, 293 assertions** (47 test sebelumnya
+  ditambah 9 test `AdminRoleAndAccessTest` untuk redirect login per role,
+  link Panel Admin, manajemen peran superadmin, dan proteksi status akun).
 - `php artisan migrate:fresh --seed`: berhasil, 18 tabel terbentuk.
 - Isi data awal: 10 users, 1 user_profiles, 6 equipment, 5 conditions,
   16 exercises, 5 quotes, 1 workout_plans, 4 workout_plan_items,
@@ -213,7 +226,10 @@ Area route:
   mencakup guest/preview, register -> onboarding -> profil -> program ->
   sesi -> log latihan -> body log -> rekomendasi -> nutrisi -> hapus akun,
   akun demo Rina, blokir akun nonaktif, CRUD admin, toggle user, dan login
-  superadmin.
+  superadmin. Ditambah **22 pengecekan role/admin lulus** (redirect login
+  admin/superadmin, link Panel Admin, badge, ubah peran superadmin, penolakan
+  403 admin biasa, perlindungan toggle akun admin/superadmin, preview tetap
+  200).
 - Pemeriksaan teknis: `npm run build` berhasil, `php artisan view:cache`
   berhasil, `php -l routes/preview.php` tanpa syntax error, 32 halaman
   `/_preview/*` mengembalikan HTTP 200.

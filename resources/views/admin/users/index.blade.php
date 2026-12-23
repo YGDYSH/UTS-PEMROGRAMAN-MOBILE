@@ -3,6 +3,8 @@
     $userRows = method_exists($users, 'getCollection') ? $users->getCollection() : collect($users);
     $hasSearch = request()->filled('search');
     $currentUserId = auth()->id();
+    $actor = auth()->user();
+    $isSuperadminActor = $actor && method_exists($actor, 'isSuperadmin') && $actor->isSuperadmin();
 
     $bulanIndo = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -103,6 +105,7 @@
                                     $isActive = (bool) ($user->is_active ?? true);
                                     $isSelf = $currentUserId !== null && (int) $currentUserId === (int) $userId;
                                     $initial = strtoupper(mb_substr($userName, 0, 1));
+                                    $canToggle = ! $isSelf && $roleRaw !== 'superadmin' && ($isSuperadminActor || ! $isAdminRole);
                                 @endphp
                                 <tr class="hover:bg-slate-50/60 transition-colors align-middle">
                                     <td class="py-3.5 px-3">
@@ -121,12 +124,32 @@
                                         <span class="text-slate-600 whitespace-nowrap">{{ $user->email ?? '—' }}</span>
                                     </td>
                                     <td class="py-3.5 px-3">
-                                        <x-badge :tone="$isAdminRole ? 'navy' : 'gray'">
-                                            @if ($isAdminRole)
-                                                <x-icon name="shield" class="w-3 h-3" />
+                                        <div class="flex flex-col items-start gap-1.5">
+                                            <x-badge :tone="$isAdminRole ? 'navy' : 'gray'">
+                                                @if ($isAdminRole)
+                                                    <x-icon name="shield" class="w-3 h-3" />
+                                                @endif
+                                                {{ $roleLabel }}
+                                            </x-badge>
+                                            @if ($isSuperadminActor && ! $isSelf && $roleRaw !== 'superadmin')
+                                                <form method="POST" action="{{ route('admin.users.role', $user) }}"
+                                                    x-data="{ loading: false }" x-on:submit="loading = true"
+                                                    class="flex items-center gap-1.5">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <label for="role-{{ $userId }}" class="sr-only">Peran {{ $userName }}</label>
+                                                    <select id="role-{{ $userId }}" name="role"
+                                                        class="h-10 px-2.5 text-xs text-navy bg-white border border-slate-300 rounded-button focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none cursor-pointer">
+                                                        <option value="user" @selected($roleRaw === 'user')>Pengguna</option>
+                                                        <option value="admin" @selected($roleRaw === 'admin')>Admin</option>
+                                                    </select>
+                                                    <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading ? 'true' : 'false'"
+                                                        class="min-h-10 px-3 rounded-button border border-slate-300 text-xs font-semibold text-navy hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-60 disabled:cursor-not-allowed">
+                                                        Simpan
+                                                    </button>
+                                                </form>
                                             @endif
-                                            {{ $roleLabel }}
-                                        </x-badge>
+                                        </div>
                                     </td>
                                     <td class="py-3.5 px-3">
                                         <x-badge :tone="$isActive ? 'green' : 'red'" dot>
@@ -140,6 +163,11 @@
                                                 <span class="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-button bg-slate-50 border border-slate-200 text-xs font-semibold text-muted whitespace-nowrap">
                                                     <x-icon name="lock" class="w-3.5 h-3.5" />
                                                     Akun Anda
+                                                </span>
+                                            @elseif (! $canToggle)
+                                                <span class="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-button bg-slate-50 border border-slate-200 text-xs font-semibold text-muted whitespace-nowrap">
+                                                    <x-icon name="lock" class="w-3.5 h-3.5" />
+                                                    {{ $roleRaw === 'superadmin' ? 'Super Admin' : 'Khusus Super Admin' }}
                                                 </span>
                                             @else
                                                 <form method="POST" action="{{ route('admin.users.toggle', $user) }}"
@@ -173,6 +201,11 @@
                 <p>
                     Menonaktifkan akun akan mencegah pengguna masuk ke BugarKu tanpa menghapus data latihannya.
                     Kamu tidak dapat menonaktifkan akun Anda sendiri.
+                    @if ($isSuperadminActor)
+                        Sebagai Super Admin, kamu dapat mengubah peran pengguna antara Pengguna dan Admin serta menonaktifkan akun Admin. Akun Super Admin tidak dapat diubah.
+                    @else
+                        Hanya Super Admin yang dapat mengubah peran pengguna atau menonaktifkan akun Admin.
+                    @endif
                 </p>
             </div>
         @endif

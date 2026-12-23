@@ -10,8 +10,8 @@ repo frontend; backend membangunnya di scope backend.
 > `workout_plan_id`/`exercise_id` pada log latihan juga sudah ada di
 > `WorkoutLogStoreRequest`. Yang masih opsional/belum: penyimpanan keputusan
 > evaluasi dan endpoint tambah satu gerakan ke program. QA manual HTTP
-> (23 Des 2026): 148 pengecekan lulus. Ringkasan lengkap ada di
-> `docs/catatan-backend.md`.
+> (23 Des 2026): 148 pengecekan + 22 pengecekan role/admin lulus. Ringkasan
+> lengkap ada di `docs/catatan-backend.md`.
 
 ## Status Phase 1-12
 
