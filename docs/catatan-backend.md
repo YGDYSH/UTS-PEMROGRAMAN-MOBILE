@@ -209,8 +209,16 @@ Area route:
 - Isi data awal: 10 users, 1 user_profiles, 6 equipment, 5 conditions,
   16 exercises, 5 quotes, 1 workout_plans, 4 workout_plan_items,
   4 workout_logs, 4 body_logs.
-- Smoke test HTTP manual semua halaman guest, user, dan admin mengembalikan
-  status 200.
+- QA manual HTTP end-to-end (23 Des 2026): **148 pengecekan lulus, 0 gagal**
+  mencakup guest/preview, register -> onboarding -> profil -> program ->
+  sesi -> log latihan -> body log -> rekomendasi -> nutrisi -> hapus akun,
+  akun demo Rina, blokir akun nonaktif, CRUD admin, toggle user, dan login
+  superadmin.
+- Pemeriksaan teknis: `npm run build` berhasil, `php artisan view:cache`
+  berhasil, `php -l routes/preview.php` tanpa syntax error, 32 halaman
+  `/_preview/*` mengembalikan HTTP 200.
+- Database lokal di-reset dengan `migrate:fresh --seed` setelah QA agar data
+  demo kembali bersih.
 
 ## 9. Yang belum / opsional
 
@@ -218,8 +226,6 @@ Area route:
   (sekarang hanya state lokal di browser).
 - Endpoint tambah satu gerakan langsung ke program yang sudah ada
   (`POST /programs/{program}/items`).
-- Validasi kepemilikan `workout_plan_id` dan `exercise_id` pada request log
-  latihan (saat ini masih integer umum).
 - Upload gambar latihan membutuhkan `php artisan storage:link`.
 
 Detail permintaan frontend ada di `docs/backend-requests.md`; checklist QA

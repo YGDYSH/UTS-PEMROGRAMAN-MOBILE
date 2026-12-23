@@ -6,10 +6,12 @@ repo frontend; backend membangunnya di scope backend.
 > **Update 23 Des 2026:** Skema database (10 migrasi + 6 seeder) sudah
 > dilengkapi dan `php artisan test` hijau (47 test, 234 assertion). Endpoint
 > `workout-logs.update`, `body-logs.update`, filter `duration` rekomendasi,
-> dan normalisasi nama alat sudah tersedia. Yang masih opsional/belum:
-> penyimpanan keputusan evaluasi, endpoint tambah satu gerakan ke program,
-> dan validasi kepemilikan `workout_plan_id`/`exercise_id`. Ringkasan lengkap
-> ada di `docs/catatan-backend.md`.
+> dan normalisasi nama alat sudah tersedia. Validasi kepemilikan
+> `workout_plan_id`/`exercise_id` pada log latihan juga sudah ada di
+> `WorkoutLogStoreRequest`. Yang masih opsional/belum: penyimpanan keputusan
+> evaluasi dan endpoint tambah satu gerakan ke program. QA manual HTTP
+> (23 Des 2026): 148 pengecekan lulus. Ringkasan lengkap ada di
+> `docs/catatan-backend.md`.
 
 ## Status Phase 1-12
 
@@ -202,11 +204,10 @@ Frontend sudah memakai kontrak yang ada:
   me-redirect ke `route('progress')`. Sejak Phase 9 view `progress` sudah ada
   sehingga redirect tersebut sudah valid (controller memilih view `progress`
   bila tersedia).
-- `WorkoutLogStoreRequest` membolehkan `workout_plan_id` dan `exercise_id`
-  berupa integer apa pun tanpa validasi `exists`/kepemilikan. Frontend hanya
-  menawarkan program milik user di form manual, tetapi backend sebaiknya tetap
-  memvalidasi bahwa `workout_plan_id` milik user dan `exercise_id` valid bila
-  request dikirim langsung.
+- (Catatan historis - sudah diperbaiki) `WorkoutLogStoreRequest` kini
+  memvalidasi `workout_plan_id` dengan `exists` dibatasi `user_id` pemilik dan
+  `exercise_id` dengan `exists` di tabel `exercises`, sehingga request langsung
+  dari luar tetap ditolak bila ID bukan milik user/tidak valid.
 - `WorkoutPlanStoreRequest` saat ini membolehkan `items.*.exercise_id` null.
   Frontend mewajibkan user memilih gerakan per baris lewat validasi klien,
   tetapi backend tetap perlu memastikan item tanpa `exercise_id` aman ditangani
