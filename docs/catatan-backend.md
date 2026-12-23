@@ -1,0 +1,243 @@
+# Catatan Tugas Backend & Database BugarKu
+
+Dokumen ini merangkum pekerjaan sisi backend/database untuk presentasi,
+laporan, dan pegangan saat dosen bertanya.
+
+## 1. Ringkasan singkat
+
+- Aplikasi: **BugarKu** - platform kebugaran, kesehatan, dan gaya hidup aktif
+  berbahasa Indonesia untuk pemula.
+- Framework: **Laravel 13** dengan **Eloquent ORM**, arsitektur MVC.
+- Database: **SQLite** (file `database/database.sqlite`), terhubung lewat
+  `DB_CONNECTION=sqlite` di `.env`.
+- Komunikasi data: **Blade view + form POST/PUT/PATCH/DELETE** (server-side),
+  ditambah response JSON untuk fitur tertentu seperti `programs.auto`.
+- Autentikasi: **Laravel Breeze** (session-based).
+
+Alur umum: `Route -> Middleware -> Controller -> Request (validasi) ->
+Model (Eloquent) -> Database -> View/Redirect`.
+
+## 2. Lokasi file penting
+
+| Kebutuhan | Lokasi |
+|---|---|
+| File database SQLite | `database/database.sqlite` |
+| Migrasi skema | `database/migrations/` |
+| Seeder data awal | `database/seeders/` |
+| Model Eloquent | `app/Models/` |
+| Controller | `app/Http/Controllers/` (admin di `Controllers/Admin/`) |
+| Validasi request | `app/Http/Requests/` |
+| Logika bisnis | `app/Services/` (BMI, rekomendasi, nutrisi, progres) |
+| Middleware role/status | `app/Http/Middleware/` |
+| Route web | `routes/web.php`, auth di `routes/auth.php` |
+| Feature test | `tests/Feature/`, unit test di `tests/Unit/` |
+
+## 3. Skema database
+
+Total ada **18 tabel** setelah migrasi: 10 tabel aplikasi + 7 tabel
+pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
+`failed_jobs`, `sessions`, `password_reset_tokens`) + tabel `migrations`.
+
+### Tabel aplikasi
+
+1. **`users`** - akun pengguna.
+   - Kolom tambahan dari migrasi: `role` (default `user`, nilai: `user`,
+     `admin`, `superadmin`) dan `is_active` (boolean, default `true`).
+   - Relasi: hasOne `profile`, hasMany `workoutPlans`, `workoutLogs`,
+     `bodyLogs`.
+   - Helper: `isAdmin()` (role admin/superadmin) dan
+     `hasCompletedOnboarding()`.
+
+2. **`user_profiles`** - data onboarding/profil user (1 user = 1 profil).
+   - `user_id` unik + FK cascade.
+   - Data fisik: `gender`, `birth_date`, `height_cm`, `current_weight_kg`,
+     `target_weight_kg`.
+   - Target: `fitness_level`, `activity_level`, `goal_type`, `target_weeks`.
+   - JSON: `equipped_tools`, `joint_conditions`.
+   - Aktivitas: `streak_count`, `last_active_at`.
+
+3. **`equipment`** - master alat olahraga (nama tabel sengaja singular agar
+   cocok dengan model `Equipment`). Kolom: `name` unik, `code`, `icon`,
+   `description`.
+
+4. **`conditions`** - master kondisi sendi/tubuh. Kolom: `name` unik, `code`,
+   `description`.
+
+5. **`exercises`** - pustaka gerakan latihan.
+   - Kolom: `name`, `description`, `instructions`, `primary_muscle`,
+     `difficulty`, `category`, `required_tools` (JSON), `contraindicated`
+     (JSON), `duration_seconds`, `reps_default`, `sets_default`, `media_url`,
+     `image_path`, `is_active`.
+   - Relasi: hasMany `planItems`, `workoutLogs`.
+
+6. **`quotes`** - kutipan motivasi harian: `quote_text`, `author`,
+   `is_active`.
+
+7. **`workout_plans`** - program latihan milik user: `user_id`, `name`,
+   `goal_type`, `days` (JSON hari latihan), `notes`, `is_active`.
+
+8. **`workout_plan_items`** - daftar gerakan di dalam program:
+   `workout_plan_id` (cascade), `exercise_id` (nullable, nullOnDelete),
+   `sets`, `reps`, `rest_seconds`, `unit`, `sort_order`.
+
+9. **`workout_logs`** - riwayat latihan: `user_id`, `workout_plan_id`
+   (nullable), `exercise_id` (nullable), `duration_minutes`, `notes`,
+   `completed`, `completed_at`.
+
+10. **`body_logs`** - riwayat berat badan: `user_id`, `weight_kg`,
+    `bmi_value`, `log_date`, `notes`. Ada unique `(user_id, log_date)` agar
+    satu catatan per hari per user.
+
+### File migrasi aplikasi (urutan eksekusi)
+
+1. `2026_12_23_000001_add_role_and_is_active_to_users_table.php`
+2. `2026_12_23_000002_create_user_profiles_table.php`
+3. `2026_12_23_000003_create_equipment_table.php`
+4. `2026_12_23_000004_create_conditions_table.php`
+5. `2026_12_23_000005_create_exercises_table.php`
+6. `2026_12_23_000006_create_quotes_table.php`
+7. `2026_12_23_000007_create_workout_plans_table.php`
+8. `2026_12_23_000008_create_workout_plan_items_table.php`
+9. `2026_12_23_000009_create_workout_logs_table.php`
+10. `2026_12_23_000010_create_body_logs_table.php`
+
+## 4. Seeder data awal
+
+`DatabaseSeeder` memanggil berurutan:
+
+1. `EquipmentSeeder` - 6 alat: Tanpa Alat (Bodyweight), Dumbbell Ringan
+   (1-3 kg), Matras Olahraga, Resistance Band, Kursi Kokoh, Gym Lengkap.
+2. `ConditionSeeder` - 5 kondisi: Knee-Friendly, Lower Back Safe, Wrist Safe,
+   Low Impact, Nyeri Lutut Parah.
+3. `ExerciseSeeder` - 16 gerakan pemula dengan `required_tools` dan
+   `contraindicated` yang konsisten dengan nama master data.
+4. `QuoteSeeder` - 5 kutipan motivasi.
+5. `UserSeeder` - 10 akun (admin, superadmin, user demo, user biasa, 2 akun
+   nonaktif untuk uji blokir).
+6. `DemoDataSeeder` - melengkapi user demo **Rina Pratiwi** dengan profil,
+   program latihan (4 item), 4 riwayat latihan, dan 4 catatan berat badan.
+
+Penting: nama alat dan kondisi di seeder harus sama persis dengan pilihan di
+onboarding/profil karena `RecommendationService` mencocokkan string nama.
+
+### Akun hasil seeder
+
+| Nama | Email | Role | Password | Status |
+|---|---|---|---|---|
+| Albert.david | `albert.david@adminbugarku.id` | superadmin | `Superadminbugarku123456` | aktif |
+| BugarKu Admin | `admin@bugarku.id` | admin | `password` | aktif |
+| Rina Pratiwi | `rina.pratiwi@example.com` | user | `password` | aktif, data demo lengkap |
+| Budi Santoso | `budi.santoso@example.com` | user | `password` | aktif |
+| Siti Aminah | `siti.aminah@example.com` | user | `password` | aktif |
+| Dewi Lestari | `dewi.lestari@example.com` | user | `password` | aktif |
+| Rizky Pratama | `rizky.pratama@example.com` | user | `password` | aktif |
+| Fajar Nugroho | `fajar.nugroho@example.com` | user | `password` | aktif |
+| Andi Wijaya | `andi.wijaya@example.com` | user | `password` | nonaktif |
+| Nurul Hidayah | `nurul.hidayah@example.com` | user | `password` | nonaktif |
+
+Catatan: user selain Rina belum punya profil, jadi setelah login akan masuk
+onboarding dulu. Akun nonaktif ditolak oleh middleware `active`.
+
+## 5. Cara menjalankan dari nol
+
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+# pastikan DB_CONNECTION=sqlite dan database/database.sqlite ada
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan serve
+```
+
+Lalu buka `http://127.0.0.1:8000`. Untuk menjalankan test:
+
+```powershell
+php artisan test
+```
+
+`php artisan migrate:fresh --seed` menghapus seluruh data lalu membangun ulang
+skema dan mengisi data awal. Jangan dijalankan di database produksi.
+
+## 6. Middleware dan hak akses
+
+- `auth`: wajib login.
+- `active` (`EnsureUserIsActive`): menolak akun dengan `is_active = false`.
+- `onboarding` (`EnsureOnboardingCompleted`): mengarahkan user ke `/onboarding`
+  bila profil belum lengkap (tinggi & berat belum terisi).
+- `admin` (`EnsureUserIsAdmin`): hanya role `admin` atau `superadmin`.
+
+Area route:
+- Publik: `/`, `/kalkulator-bmi`, auth (`/login`, `/register`, dll).
+- Auth + active: `/onboarding`, `/profile/*`.
+- Auth + active + onboarding: `/dashboard`, `/programs/*`, `/workout-logs/*`,
+  `/body-logs/*`, `/progress`, `/recommendations`, `/nutrition`.
+- Admin (`/admin/*`): dashboard admin, CRUD exercises, equipment, conditions,
+  quotes, serta daftar & toggle status user.
+
+## 7. Fitur backend utama
+
+- **Auth**: register, login, logout, lupa/reset password, verifikasi email,
+  konfirmasi password, update password, hapus akun.
+- **BMI**: kalkulator publik + simpan hasil ke riwayat berat badan untuk user
+  login.
+- **Onboarding & Profil**: wizard data diri, tujuan, alat, kondisi sendi;
+  update goal, alat, kondisi, password.
+- **Program latihan**: CRUD `programs`, fitur buat program otomatis
+  (`POST /programs/auto`), sesi latihan interaktif
+  (`GET /programs/{plan}/session`).
+- **Riwayat latihan**: `index`, `store`, `update`, `destroy` (`workout-logs`),
+  termasuk filter bulan.
+- **Progres**: halaman `/progress`, simpan/edit/hapus catatan berat badan
+  (`body-logs`), perhitungan progres dan streak.
+- **Rekomendasi**: filter alat, kondisi, otot, level, dan durasi; gerakan
+  tidak aman masuk daftar "Disembunyikan" dengan alasan.
+- **Nutrisi**: target kalori & makro dari `NutritionService`.
+- **Admin panel**: statistik dashboard, CRUD exercises (termasuk upload gambar
+  ke storage), equipment, conditions, quotes, serta kelola status user.
+
+## 8. Hasil pengujian (23 Des 2026)
+
+- `php artisan test`: **47 passed, 234 assertions** (sebelumnya 32 lulus,
+  1 gagal, 14 error karena tabel/kolom belum ada).
+- `php artisan migrate:fresh --seed`: berhasil, 18 tabel terbentuk.
+- Isi data awal: 10 users, 1 user_profiles, 6 equipment, 5 conditions,
+  16 exercises, 5 quotes, 1 workout_plans, 4 workout_plan_items,
+  4 workout_logs, 4 body_logs.
+- Smoke test HTTP manual semua halaman guest, user, dan admin mengembalikan
+  status 200.
+
+## 9. Yang belum / opsional
+
+- Simpan keputusan evaluasi "Terapkan/Abaikan" di `/progress` dan dashboard
+  (sekarang hanya state lokal di browser).
+- Endpoint tambah satu gerakan langsung ke program yang sudah ada
+  (`POST /programs/{program}/items`).
+- Validasi kepemilikan `workout_plan_id` dan `exercise_id` pada request log
+  latihan (saat ini masih integer umum).
+- Upload gambar latihan membutuhkan `php artisan storage:link`.
+
+Detail permintaan frontend ada di `docs/backend-requests.md`; checklist QA
+manual ada di `docs/frontend-checklist.md`.
+
+## 10. Tanya-jawab singkat untuk presentasi
+
+- **Database-nya apa?** SQLite, file tunggal `database/database.sqlite`.
+  Alasan: ringan, tidak perlu server terpisah, cocok untuk pengembangan dan
+  demo lokal.
+- **Di mana melihat isinya?** DB Browser for SQLite / ekstensi SQLite Viewer
+  di VS Code / `php artisan db:show` dan `php artisan db:table users`.
+- **Kenapa pakai migration?** Agar struktur tabel tercatat di Git, bisa
+  dijalankan ulang di komputer lain, dan mendukung rollback.
+- **Kenapa pakai seeder?** Agar data awal (alat, kondisi, gerakan, akun) cepat
+  tersedia dan seragam, tanpa input manual.
+- **Apakah file database ikut di-push?** Tidak, `database/database.sqlite`
+  di-ignore. Yang dibagikan adalah migrasi dan seeder.
+- **Bagaimana relasi data?** User punya satu profil, banyak program latihan,
+  banyak log latihan, banyak log berat badan. Program punya banyak item yang
+  merujuk ke exercises. Semua diatur lewat Eloquent relation dan foreign key.
+- **Bagaimana keamanan akses?** Autentikasi session Laravel Breeze, middleware
+  role/status/onboarding, validasi request, `@csrf`, dan pengecekan kepemilikan
+  data pada aksi edit/hapus.
+- **Kalau diminta pindah ke MySQL?** Ubah `.env` ke `DB_CONNECTION=mysql` dan
+  siapkan database di Laragon, lalu jalankan `php artisan migrate --seed`.

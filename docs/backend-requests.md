@@ -3,6 +3,14 @@
 Daftar kebutuhan frontend yang BELUM ada di sisi backend. Jangan dijawab di
 repo frontend; backend membangunnya di scope backend.
 
+> **Update 23 Des 2026:** Skema database (10 migrasi + 6 seeder) sudah
+> dilengkapi dan `php artisan test` hijau (47 test, 234 assertion). Endpoint
+> `workout-logs.update`, `body-logs.update`, filter `duration` rekomendasi,
+> dan normalisasi nama alat sudah tersedia. Yang masih opsional/belum:
+> penyimpanan keputusan evaluasi, endpoint tambah satu gerakan ke program,
+> dan validasi kepemilikan `workout_plan_id`/`exercise_id`. Ringkasan lengkap
+> ada di `docs/catatan-backend.md`.
+
 ## Status Phase 1-12
 
 Phase 1–7 tidak meminta endpoint baru; Phase 8 membutuhkan endpoint
@@ -79,7 +87,7 @@ Frontend sudah memakai kontrak yang ada:
   tips. `$profile` null atau tinggi/berat belum terisi menampilkan empty state
   dengan tautan ke profil.
 
-### Kebutuhan endpoint Phase 8 (BELUM ada)
+### Kebutuhan endpoint Phase 8 (SUDAH ADA — 23 Des 2026)
 
 1. **`PUT/PATCH /workout-logs/{workout_log}` — `workout-logs.update`**
    - `WorkoutLogController` saat ini hanya punya `index`, `store`, `destroy`
@@ -99,7 +107,7 @@ Frontend sudah memakai kontrak yang ada:
      $log)` begitu route bernama tersebut tersedia; sebelum itu submit edit
      akan mendapat 405 dari backend.
 
-### Kebutuhan endpoint Phase 9 (BELUM ada)
+### Kebutuhan endpoint Phase 9 (update SUDAH ADA; evaluasi opsional BELUM — 23 Des 2026)
 
 1. **`PUT/PATCH /body-logs/{body_log}` — `body-logs.update`**
    - `BodyLogController` saat ini hanya punya `store` dan `destroy`
@@ -130,7 +138,7 @@ Frontend sudah memakai kontrak yang ada:
      status/keputusan terakhir pada profil atau tabel terpisah. Frontend akan
      memakai endpoint tersebut bila tersedia.
 
-### Kebutuhan endpoint Phase 11 (BELUM ada / opsional)
+### Kebutuhan endpoint Phase 11 (filter duration SUDAH ADA; tambah item program opsional BELUM — 23 Des 2026)
 
 1. **Filter `duration` pada `GET /recommendations` (penting agar filter berfungsi di backend)**
    - Form filter di view `recommendations` mengirim query string GET `tools[]`,
@@ -270,3 +278,4 @@ Frontend sudah memakai kontrak yang ada:
 - Perbaikan frontend: ukuran target sentuh 44px, penyesuaian label/ID field (prop `id` opsional pada komponen input), fokus keyboard default, kontras warna tombol/toast, loading state pada form logout dan konfirmasi hapus, judul topbar shell bukan `<h1>`, peringatan `beforeunload` sesi latihan hanya aktif setelah sesi berjalan, serta penghapusan view/komponen Breeze yang tidak terpakai.
 - Checklist QA manual guest/user/admin: `docs/frontend-checklist.md`.
 - Status `php artisan test` per Phase 13 (19 Des 2026): 31 lulus, 1 gagal, 10 error dari total 42 test - sama seperti Phase 8-12. Kegagalan tetap berasal dari skema test backend (`user_profiles`, `users.is_active`, `users.role`), bukan dari view frontend. Mohon dilengkapi agar feature test hijau.
+- **Update 23 Des 2026:** skema database sudah dilengkapi (migrasi `users.role`/`is_active`, `user_profiles`, `equipment`, `conditions`, `exercises`, `quotes`, `workout_plans`, `workout_plan_items`, `workout_logs`, `body_logs`) beserta seeder data awal. Hasil `php artisan test`: **47 passed, 234 assertions**.
