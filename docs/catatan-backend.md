@@ -122,18 +122,22 @@ onboarding/profil karena `RecommendationService` mencocokkan string nama.
 
 ### Akun hasil seeder
 
-| Nama | Email | Role | Password | Status |
-|---|---|---|---|---|
-| Albert.david | `albert.david@adminbugarku.id` | superadmin | `Superadminbugarku123456` | aktif |
-| BugarKu Admin | `admin@bugarku.id` | admin | `password` | aktif |
-| Rina Pratiwi | `rina.pratiwi@example.com` | user | `password` | aktif, data demo lengkap |
-| Budi Santoso | `budi.santoso@example.com` | user | `password` | aktif |
-| Siti Aminah | `siti.aminah@example.com` | user | `password` | aktif |
-| Dewi Lestari | `dewi.lestari@example.com` | user | `password` | aktif |
-| Rizky Pratama | `rizky.pratama@example.com` | user | `password` | aktif |
-| Fajar Nugroho | `fajar.nugroho@example.com` | user | `password` | aktif |
-| Andi Wijaya | `andi.wijaya@example.com` | user | `password` | nonaktif |
-| Nurul Hidayah | `nurul.hidayah@example.com` | user | `password` | nonaktif |
+| Nama | Email | Role | Status |
+|---|---|---|---|
+| Albert.david | `albert.david@adminbugarku.id` | superadmin | aktif |
+| BugarKu Admin | `admin@bugarku.id` | admin | aktif |
+| Rina Pratiwi | `rina.pratiwi@example.com` | user | aktif, data demo lengkap |
+| Budi Santoso | `budi.santoso@example.com` | user | aktif |
+| Siti Aminah | `siti.aminah@example.com` | user | aktif |
+| Dewi Lestari | `dewi.lestari@example.com` | user | aktif |
+| Rizky Pratama | `rizky.pratama@example.com` | user | aktif |
+| Fajar Nugroho | `fajar.nugroho@example.com` | user | aktif |
+| Andi Wijaya | `andi.wijaya@example.com` | user | nonaktif |
+| Nurul Hidayah | `nurul.hidayah@example.com` | user | nonaktif |
+
+Catatan password:
+- Password superadmin diatur lewat `SUPERADMIN_PASSWORD` di `.env` (tidak ikut di-push). Bila variabel itu tidak diisi, seeder memakai password default `password`.
+- Akun demo lain memakai password default `password` dari `UserSeeder.php`.
 
 Catatan: user selain Rina belum punya profil, jadi setelah login akan masuk
 onboarding dulu. Akun nonaktif ditolak oleh middleware `active`.
@@ -145,6 +149,7 @@ composer install
 copy .env.example .env
 php artisan key:generate
 # pastikan DB_CONNECTION=sqlite dan database/database.sqlite ada
+# isi SUPERADMIN_PASSWORD di .env (opsional; default: password)
 php artisan migrate:fresh --seed
 php artisan storage:link
 php artisan serve

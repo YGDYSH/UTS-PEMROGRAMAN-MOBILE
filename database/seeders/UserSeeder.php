@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $defaultPassword = Hash::make('password');
-        $superadminPassword = Hash::make('Superadminbugarku123456');
+        $superadminPassword = Hash::make((string) env('SUPERADMIN_PASSWORD', 'password'));
 
         $users = [
             ['name' => 'Rina Pratiwi', 'email' => 'rina.pratiwi@example.com', 'role' => 'user', 'is_active' => true, 'days_ago' => 2],
