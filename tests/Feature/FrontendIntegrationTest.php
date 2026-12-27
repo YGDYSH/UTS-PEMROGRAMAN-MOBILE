@@ -18,6 +18,19 @@ class FrontendIntegrationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_auth_pages_render_hero_image(): void
+    {
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('images/auth/auth-hero.jpg', false)
+            ->assertDontSee('id="password-error"', false);
+
+        $this->get('/register')
+            ->assertStatus(200)
+            ->assertSee('images/auth/auth-hero.jpg', false)
+            ->assertDontSee('id="password-error"', false);
+    }
+
     public function test_ui_preview_page_renders_in_local_environment(): void
     {
         $this->app['env'] = 'local';

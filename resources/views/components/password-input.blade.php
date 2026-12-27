@@ -3,7 +3,7 @@
     'id' => null,
     'label' => 'Password',
     'hint' => null,
-    'error' => $errors->first($name),
+    'error' => $errors->first($name) ?: null,
 ])
 
 @php

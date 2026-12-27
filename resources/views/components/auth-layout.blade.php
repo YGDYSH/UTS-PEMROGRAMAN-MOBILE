@@ -42,11 +42,14 @@
 
     {{-- SISI KANAN: Foto motivasi (desktop) --}}
     <div class="hidden lg:flex lg:w-1/2 relative min-h-screen bg-navy overflow-hidden flex-col justify-between p-12 xl:p-16 text-white">
-        {{-- Placeholder foto: ganti dengan aset foto lokal di public/images --}}
-        {{-- <img src="{{ asset('images/auth-hero.jpg') }}" alt="..." class="absolute inset-0 w-full h-full object-cover"> --}}
-        <div class="absolute inset-0 bg-gradient-to-br from-navy via-[#10361f] to-navy"></div>
-        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/20 blur-3xl"></div>
-        <div class="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-accent/15 blur-3xl"></div>
+        {{-- Foto motivasi lokal --}}
+        <img src="{{ asset('images/auth/auth-hero.jpg') }}"
+            alt="Pria berlatih plank di ruang tamu dengan cahaya matahari"
+            width="736" height="920" decoding="async"
+            class="absolute inset-0 w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/25" aria-hidden="true"></div>
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/20 blur-3xl" aria-hidden="true"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-accent/15 blur-3xl" aria-hidden="true"></div>
 
         <div class="relative z-10 flex items-center justify-between gap-4">
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 text-navy shadow-lg">

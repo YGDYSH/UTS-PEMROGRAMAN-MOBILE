@@ -23,16 +23,28 @@ class RecommendationService
     {
         $exercisesCollection = $exercises instanceof Collection ? $exercises : collect($exercises);
 
-        $normalizedTools = collect($userTools)->map(fn($t) => $this->normalizeToolName($t))->all();
+        $normalizedTools = collect($userTools)
+            ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
+            ->map(fn ($tool) => $this->normalizeToolName($tool))
+            ->values()
+            ->all();
         $hasFullGym = in_array('gym lengkap', $normalizedTools) || in_array('gym', $normalizedTools);
-        $normalizedConditions = collect($userConditions)->map(fn($c) => strtolower(trim($c)))->all();
+        $normalizedConditions = collect($userConditions)
+            ->filter(fn ($condition) => is_string($condition) && trim($condition) !== '')
+            ->map(fn ($condition) => strtolower(trim($condition)))
+            ->values()
+            ->all();
 
         $safe = collect();
         $excluded = collect();
 
         foreach ($exercisesCollection as $exercise) {
-            $contraindications = collect($exercise->contraindicated ?? [])->map(fn($c) => strtolower(trim($c)));
-            $requiredTools = collect($exercise->required_tools ?? [])->map(fn($t) => strtolower(trim($t)));
+            $contraindications = collect($exercise->contraindicated ?? [])
+                ->filter(fn ($condition) => is_string($condition) && trim($condition) !== '')
+                ->map(fn ($condition) => strtolower(trim($condition)));
+            $requiredTools = collect($exercise->required_tools ?? [])
+                ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
+                ->map(fn ($tool) => strtolower(trim($tool)));
 
             // 1. Cek benturan kondisi sendi / cedera
             $conflictingConditions = $contraindications->filter(function ($cond) use ($normalizedConditions) {
@@ -86,9 +98,9 @@ class RecommendationService
     /**
      * Normalize equipment name by lowercasing and removing parenthetical notes (e.g. "(1-3 kg)", "(Bodyweight)").
      */
-    private function normalizeToolName(string $tool): string
+    private function normalizeToolName(?string $tool): string
     {
-        $clean = strtolower(trim($tool));
+        $clean = strtolower(trim((string) $tool));
         $clean = preg_replace('/\s*\([^)]*\)\s*/', ' ', $clean) ?? $clean;
         return trim($clean);
     }

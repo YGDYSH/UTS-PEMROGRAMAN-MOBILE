@@ -20,8 +20,22 @@ class RecommendationController extends Controller
         $user = $request->user();
         $profile = $user->profile;
 
-        $userTools = $request->input('tools', $profile?->equipped_tools ?? ['Tanpa Alat']);
-        $userConditions = $request->input('conditions', $profile?->joint_conditions ?? []);
+        $rawTools = $request->input('tools', $profile?->equipped_tools ?? ['Tanpa Alat']);
+        $rawConditions = $request->input('conditions', $profile?->joint_conditions ?? []);
+
+        // Hidden marker input dapat mengirim string kosong (lalu menjadi null) saat
+        // tidak ada checkbox yang dipilih; abaikan nilai kosong agar filter aman.
+        $cleanList = static function ($values): array {
+            return collect((array) $values)
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                ->map(fn ($value) => trim($value))
+                ->unique()
+                ->values()
+                ->all();
+        };
+
+        $userTools = $cleanList($rawTools);
+        $userConditions = $cleanList($rawConditions);
 
         // Filter query untuk latihan aktif
         $query = Exercise::active();

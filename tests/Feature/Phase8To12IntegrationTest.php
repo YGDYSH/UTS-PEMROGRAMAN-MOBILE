@@ -222,6 +222,53 @@ class Phase8To12IntegrationTest extends TestCase
         $this->assertCount(0, $filtered['excluded']);
     }
 
+    public function test_recommendations_filter_accepts_empty_hidden_marker_and_ignores_null_values(): void
+    {
+        $user = $this->createOnboardedUser();
+
+        Exercise::create([
+            'name' => 'Curl Dumbbell',
+            'primary_muscle' => 'Lengan',
+            'difficulty' => 'beginner',
+            'required_tools' => ['Dumbbell Ringan'],
+            'contraindicated' => [],
+            'sets_default' => 2,
+            'duration_seconds' => 45,
+            'is_active' => true,
+        ]);
+
+        // Simulasi form filter: hidden marker kosong berubah menjadi null oleh middleware.
+        $query = http_build_query([
+            'tools' => ['', 'Dumbbell Ringan (1-3 kg)'],
+            'conditions' => [''],
+            'muscle' => '',
+            'level' => '',
+            'duration' => '',
+        ], '', '&', PHP_QUERY_RFC3986);
+
+        $response = $this->actingAs($user)->get(route('recommendations') . '?' . $query);
+
+        $response->assertStatus(200);
+        $response->assertViewHas('userTools', fn ($tools) => $tools === ['Dumbbell Ringan (1-3 kg)']);
+        $response->assertViewHas('userConditions', fn ($conditions) => $conditions === []);
+        $response->assertViewHas('safeExercises', fn ($safe) => $safe->pluck('name')->contains('Curl Dumbbell'));
+
+        $service = new \App\Services\RecommendationService();
+        $filtered = $service->filterSafeExercises(
+            collect([new Exercise([
+                'name' => 'Push-up',
+                'primary_muscle' => 'Dada',
+                'required_tools' => ['Tanpa Alat'],
+                'contraindicated' => [],
+            ])]),
+            [null, '', 'Tanpa Alat'],
+            [null, '']
+        );
+
+        $this->assertCount(1, $filtered['safe']);
+        $this->assertCount(0, $filtered['excluded']);
+    }
+
     public function test_phase12_admin_panel_access_and_crud(): void
     {
         $user = $this->createOnboardedUser('user');
