@@ -79,6 +79,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Linked social login accounts.
+     */
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    /**
      * User profile details.
      */
     public function profile(): HasOne

@@ -164,6 +164,7 @@ class ProfileController extends Controller
         // Hapus data terkait
         try {
             $user->profile()?->delete();
+            $user->socialAccounts()->delete();
             $user->bodyLogs()->delete();
             $user->workoutLogs()->delete();
             foreach ($user->workoutPlans as $plan) {
