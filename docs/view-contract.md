@@ -61,7 +61,9 @@ setiap selesai fase.
 |---|---|---|---|
 | `GET /login` (`login`) | `auth.login` | — | `POST login`: `email`, `password`, `remember` (checkbox opsional). Tampilkan `session('status')`. |
 | `GET /register` (`register`) | `auth.register` | — | `POST register`: `name`, `email`, `password`, `password_confirmation`, `terms` (checkbox, required di sisi klien). |
-| `GET /forgot-password` (`password.request`) | `auth.forgot-password` | — | `POST password.email`: `email`. |
+| `GET /forgot-password` (`password.request`) | `auth.forgot-password` | — | `POST password.email`: `email`. Memvalidasi email terdaftar/aktif lalu mengirim OTP 6 digit. |
+| `GET /forgot-password/verify` (`password.verify`) | `auth.verify-reset-code` | `$email` (query string) | Halaman input kode; form kirim ulang memakai `POST password.email`. |
+| `POST /forgot-password/verify` (`password.verify.store`) | — | — | Field `email`, `code` (6 digit). Jika cocok, redirect ke `password.reset` dengan token dan email. |
 | `GET /reset-password/{token}` (`password.reset`) | `auth.reset-password` | `$request` (token, email) | `POST password.store`: `token`, `email`, `password`, `password_confirmation`. |
 | `GET /confirm-password` (`password.confirm`) | `auth.confirm-password` | — | `POST password.confirm`: `password`. |
 | `GET /verify-email` (`verification.notice`) | `auth.verify-email` | — | `POST verification.send` (CSRF), tombol keluar `POST logout`. |

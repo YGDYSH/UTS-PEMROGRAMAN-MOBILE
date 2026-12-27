@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\PasswordResetCode;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -48,16 +49,30 @@ class NewPasswordController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                PasswordResetCode::where('user_id', $user->id)
+                    ->whereNull('consumed_at')
+                    ->update(['consumed_at' => now()]);
+
                 event(new PasswordReset($user));
             }
         );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
-        return $status == Password::PASSWORD_RESET
-                    ? redirect()->route('login')->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        // Jika password berhasil direset, arahkan user ke halaman login dengan
+        // pesan berbahasa Indonesia. Jika gagal, tampilkan penyebabnya.
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()
+                ->route('login')
+                ->with('status', 'Password berhasil diperbarui. Silakan masuk dengan password baru.');
+        }
+
+        $message = match ($status) {
+            Password::INVALID_TOKEN => 'Tautan reset password sudah tidak valid atau kedaluwarsa. Silakan minta kode verifikasi baru.',
+            Password::INVALID_USER => 'Email tidak terdaftar di BugarKu.',
+            default => __($status),
+        };
+
+        return back()
+            ->withInput($request->only('email'))
+            ->withErrors(['email' => $message]);
     }
 }

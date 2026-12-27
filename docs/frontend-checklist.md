@@ -35,8 +35,9 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 | Kalkulator BMI `/kalkulator-bmi` dan `/_preview/bmi` | Input jenis kelamin, umur, slider tinggi/berat, hasil BMI, kategori, `x-bmi-note`, `x-health-disclaimer`, CTA guest (`Daftar untuk Dapat Program Latihan`), tautan `Masuk untuk menyimpan hasil` | `/_preview/bmi?auth=1` menampilkan CTA user (`Simpan ke Riwayat`, `Buat Program dari Hasil Ini`); pesan validasi tampil inline; slider mudah disentuh |
 | Login `/login` | Input email/password, `Ingat saya`, `Lupa password?`, tombol submit spinner, tautan `Daftar Gratis` | Error validasi tampil; tombol disabled saat submit; target tautan ≥44px |
 | Register `/register` | Input nama/email/password/konfirmasi, checkbox syarat, tombol submit spinner, tautan `Masuk` | Error validasi tampil; checkbox bisa diklik lewat label |
-| Forgot password `/forgot-password` | Input email, tombol kirim link reset, tautan `Kembali ke halaman masuk` | Pesan sukses/error tampil |
-| Reset password `/reset-password/{token}` | Input email, password baru, konfirmasi, tombol submit | Error validasi tampil; token tidak valid ditangani backend |
+| Lupa password `/forgot-password` | Indikator langkah 1–3, input email, tombol `Kirim Kode Verifikasi` | Email tidak terdaftar/nonaktif tampil error; sukses diarahkan ke halaman verifikasi kode |
+| Verifikasi kode `/forgot-password/verify?email=...` | Email tujuan, input kode 6 digit, tombol `Verifikasi Kode`, tombol `Kirim Ulang Kode`, tautan ubah email/masuk | Kode salah/kedaluwarsa/terlalu banyak percobaan tampil error; kirim ulang kena jeda 60 detik |
+| Reset password `/reset-password/{token}` | Indikator langkah 3, email terverifikasi, password baru + indikator kekuatan, konfirmasi, tombol simpan | Hanya dapat diakses setelah kode OTP benar; error validasi tampil |
 | Halaman error 403/404/419/500 | Heading, pesan, tombol kembali | Coba `/halaman-tidak-ada` untuk 404; tampilan tetap rapi di 375px |
 | UI Preview `/_preview/ui` | Seluruh komponen design system (tombol, badge, input, select, textarea, card, modal, toast, disclaimer, bmi-note) | Pastikan semua varian tombol ≥44px dan kontras terbaca |
 

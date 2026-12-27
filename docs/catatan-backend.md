@@ -35,7 +35,7 @@ Model (Eloquent) -> Database -> View/Redirect`.
 
 ## 3. Skema database
 
-Total ada **19 tabel** setelah migrasi: 11 tabel aplikasi + 7 tabel
+Total ada **20 tabel** setelah migrasi: 12 tabel aplikasi + 7 tabel
 pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 `failed_jobs`, `sessions`, `password_reset_tokens`) + tabel `migrations`.
 
@@ -97,6 +97,11 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
     `provider`, `provider_id`, timestamps. Ada unique `(provider, provider_id)`
     dan `(user_id, provider)`.
 
+12. **`password_reset_codes`** - kode OTP lupa password: `user_id` (FK cascade),
+    `code_hash` (hash bcrypt, bukan kode mentah), `attempts` (default 0),
+    `expires_at`, `consumed_at` (nullable), timestamps. Index
+    `(user_id, consumed_at)` untuk mengambil kode aktif terbaru.
+
 ### File migrasi aplikasi (urutan eksekusi)
 
 1. `2026_12_23_000001_add_role_and_is_active_to_users_table.php`
@@ -112,6 +117,7 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 11. `2026_12_23_000011_add_evaluation_decision_to_user_profiles_table.php`
 12. `2026_12_27_000012_create_social_accounts_table.php`
 13. `2026_12_27_000013_make_password_nullable_on_users_table.php`
+14. `2026_12_27_000014_create_password_reset_codes_table.php`
 
 ## 4. Seeder data awal
 
@@ -167,10 +173,10 @@ php artisan key:generate
 # isi SUPERADMIN_PASSWORD di .env (opsional; default: password)
 php artisan migrate:fresh --seed
 php artisan storage:link
-php artisan serve
+php artisan serve --host=localhost --port=8000
 ```
 
-Lalu buka `http://127.0.0.1:8000`. Untuk menjalankan test:
+Lalu buka `http://localhost:8000`. Untuk menjalankan test:
 
 ```powershell
 php artisan test
@@ -197,6 +203,28 @@ skema dan mengisi data awal. Jangan dijalankan di database produksi.
 6. `.env` tidak di-commit; `.env.example` hanya berisi nama variabel kosong.
    Tanpa kredensial, klik tombol Google akan kembali ke halaman login dengan
    pesan bahwa login Google belum dikonfigurasi.
+
+### Mengirim kode OTP lupa password ke Gmail (SMTP)
+
+Tanpa konfigurasi ini, `MAIL_MAILER=log` hanya menulis email ke
+`storage/logs/laravel.log` dan kode tidak masuk ke inbox Gmail.
+
+1. Di Akun Google, aktifkan verifikasi 2 langkah lalu buat **Sandi aplikasi**
+   (App Password) 16 karakter. Jangan pakai password Gmail biasa.
+2. Isi `.env` lokal (jangan pernah di-commit):
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=smtps
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=465
+   MAIL_USERNAME=alamatkamu@gmail.com
+   MAIL_PASSWORD="app-password-16-karakter"
+   MAIL_FROM_ADDRESS=alamatkamu@gmail.com
+   MAIL_FROM_NAME="BugarKu"
+   ```
+3. Jalankan `php artisan config:clear`, lalu coba alur Lupa Password.
+4. Dengan `MAIL_MAILER=log`, kode OTP untuk uji lokal bisa dibaca di
+   `storage/logs/laravel.log` (cari subjek `Kode Verifikasi Reset Password BugarKu`).
 
 ## 6. Middleware dan hak akses
 
@@ -228,6 +256,14 @@ Area route:
   Email yang sudah terdaftar tidak ditautkan otomatis dan harus login dengan
   password dulu; akun hasil login Google tanpa password diarahkan memakai
   fitur Lupa Password dari halaman Profil.
+- **Lupa password (OTP email 3 tahap)**: `POST /forgot-password` memeriksa email
+  terdaftar & aktif, membuat kode 6 digit (disimpan sebagai hash, berlaku 10
+  menit, maksimal 5 percobaan, kirim ulang dengan jeda 60 detik), lalu
+  mengirim notifikasi `PasswordResetCodeNotification`. Kode lama otomatis
+  hangus saat kode baru dikirim. `GET/POST /forgot-password/verify` memeriksa
+  kode; jika cocok barulah token reset Laravel dibuat dan user diarahkan ke
+  `GET /reset-password/{token}` untuk mengisi password baru. Route verifikasi
+  dilindungi throttle 10/menit dan pengiriman kode 6/menit.
 - **BMI**: kalkulator publik + simpan hasil ke riwayat berat badan untuk user
   login.
 - **Onboarding & Profil**: wizard data diri, tujuan, alat, kondisi sendi;
@@ -296,6 +332,28 @@ Area route:
   petunjuk akun Google tanpa password di halaman Profil.
 - `php artisan test`: **83 passed, 505 assertions**; `npm run build`,
   `php artisan view:cache`, dan pengecekan browser 360px/768px/1440px lulus.
+
+### Update 27 Des 2026 (OTP email lupa password)
+
+- Lupa password kini 3 tahap: isi email → masukkan kode verifikasi 6 digit →
+  buat password baru (`GET /forgot-password`, `GET/POST /forgot-password/verify`,
+  `GET /reset-password/{token}`).
+- Ditambahkan tabel `password_reset_codes`, model `PasswordResetCode`,
+  notifikasi `PasswordResetCodeNotification` + template email
+  `resources/views/emails/password-reset-code.blade.php`, komponen indikator
+  langkah `x-auth-steps`, dan tampilan `auth.verify-reset-code`.
+- Keamanan: kode disimpan sebagai hash bcrypt, berlaku 10 menit, maksimal 5
+  percobaan, kode lama hangus saat kirim ulang, jeda kirim ulang 60 detik,
+  route pengiriman/verifikasi di-throttle. Token reset Laravel baru dibuat
+  setelah OTP terbukti benar.
+- Email lokal masih `MAIL_MAILER=log`; agar kode benar-benar masuk ke Gmail,
+  atur SMTP Gmail di `.env` lokal (lihat contoh di `.env.example` dan bagian 5):
+  `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.gmail.com`,
+  `MAIL_PORT=465`, `MAIL_USERNAME`, `MAIL_PASSWORD` (App Password 16 karakter,
+  bukan password Gmail biasa), `MAIL_FROM_ADDRESS`, lalu
+  `php artisan config:clear`.
+- `php artisan test`: **92 passed, 609 assertions**; `npm run build` dan
+  `php artisan view:cache` berhasil.
 
 Detail permintaan frontend ada di `docs/backend-requests.md`; checklist QA
 manual ada di `docs/frontend-checklist.md`.
