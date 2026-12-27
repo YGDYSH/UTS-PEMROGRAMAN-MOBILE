@@ -15,7 +15,7 @@
         @csrf
 
         <x-input id="email" name="email" type="email" label="Email" placeholder="nama@email.com"
-            required autofocus autocomplete="username" />
+            :value="is_string(request('email')) ? request('email') : ''" required autofocus autocomplete="username" />
 
         <div class="pt-2">
             <x-submit-button variant="primary" size="lg" loading-text="Mengirim tautan..." class="w-full">

@@ -4,6 +4,21 @@
     $bmiData = $bmiData ?? null;
     $bodyLogs = $bodyLogs ?? collect();
 
+    $hasPassword = filled($user->password ?? null);
+    $socialProviderLabels = [
+        'google' => 'Google',
+        'github' => 'GitHub',
+        'facebook' => 'Facebook',
+    ];
+    $linkedSocialProviders = collect($user->socialAccounts ?? [])
+        ->pluck('provider')
+        ->filter()
+        ->unique()
+        ->map(fn ($provider) => $socialProviderLabels[$provider] ?? ucfirst((string) $provider))
+        ->values()
+        ->all();
+    $linkedSocialProvidersText = implode(', ', $linkedSocialProviders) ?: 'sosial';
+
     $equipmentList = array_values((array) ($equipmentList ?? []));
     if (empty($equipmentList)) {
         $equipmentList = [
@@ -601,6 +616,28 @@
                 {{-- ================= AKUN ================= --}}
                 <section x-show="tab === 'akun'" x-cloak class="space-y-5">
 
+                    @unless ($hasPassword)
+                        <div class="rounded-card border border-primary/20 bg-primary/5 p-5 sm:p-6" role="note">
+                            <div class="flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-primary/10 text-primary-dark flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <x-icon name="info" class="w-5 h-5" />
+                                </span>
+                                <div class="min-w-0">
+                                    <h2 class="font-headline text-base sm:text-lg font-bold text-navy">Akun ini masuk lewat {{ $linkedSocialProvidersText }}</h2>
+                                    <p class="mt-1.5 text-xs sm:text-sm text-muted leading-relaxed">
+                                        Akun ini belum memiliki kata sandi. Untuk membuat atau mengatur kata sandi, gunakan fitur Lupa Password.
+                                        Setelah kata sandi dibuat, kamu bisa kembali ke halaman ini untuk mengubahnya atau menghapus akun.
+                                    </p>
+                                    <a href="{{ route('password.request', ['email' => $user->email]) }}"
+                                        class="mt-3 inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-button bg-primary-dark text-white text-sm font-headline font-semibold hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 transition">
+                                        <x-icon name="mail" class="w-4 h-4" />
+                                        Atur kata sandi lewat Lupa Password
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endunless
+
                     {{-- Informasi akun --}}
                     <div class="bg-white rounded-card border border-slate-100 shadow-card p-5 sm:p-6">
                         <div class="border-b border-slate-100 pb-4 mb-5">
@@ -640,29 +677,35 @@
                             <p class="mt-1 text-xs sm:text-sm text-muted">Gunakan kata sandi yang kuat dan tidak dipakai di akun lain. Minimal 8 karakter.</p>
                         </div>
 
-                        <form method="POST" action="{{ route('profile.password.update') }}" class="space-y-4"
-                            x-data="{ loading: false }" x-on:submit="loading = true">
-                            @csrf
-                            @method('PATCH')
+                        @if ($hasPassword)
+                            <form method="POST" action="{{ route('profile.password.update') }}" class="space-y-4"
+                                x-data="{ loading: false }" x-on:submit="loading = true">
+                                @csrf
+                                @method('PATCH')
 
-                            <x-password-input name="current_password" label="Kata Sandi Saat Ini"
-                                placeholder="Masukkan kata sandi saat ini" required autocomplete="current-password" />
+                                <x-password-input name="current_password" label="Kata Sandi Saat Ini"
+                                    placeholder="Masukkan kata sandi saat ini" required autocomplete="current-password" />
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <x-password-input name="password" label="Kata Sandi Baru"
-                                    placeholder="Minimal 8 karakter" hint="Kombinasikan huruf, angka, dan simbol."
-                                    required autocomplete="new-password" />
-                                <x-password-input name="password_confirmation" label="Konfirmasi Kata Sandi Baru"
-                                    placeholder="Ulangi kata sandi baru" required autocomplete="new-password" />
-                            </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <x-password-input name="password" label="Kata Sandi Baru"
+                                        placeholder="Minimal 8 karakter" hint="Kombinasikan huruf, angka, dan simbol."
+                                        required autocomplete="new-password" />
+                                    <x-password-input name="password_confirmation" label="Konfirmasi Kata Sandi Baru"
+                                        placeholder="Ulangi kata sandi baru" required autocomplete="new-password" />
+                                </div>
 
-                            <div class="flex justify-end pt-2 border-t border-slate-100">
-                                <x-submit-button variant="primary" size="md" loading-text="Mengubah...">
-                                    <x-icon name="lock" class="w-4 h-4" />
-                                    Perbarui Kata Sandi
-                                </x-submit-button>
-                            </div>
-                        </form>
+                                <div class="flex justify-end pt-2 border-t border-slate-100">
+                                    <x-submit-button variant="primary" size="md" loading-text="Mengubah...">
+                                        <x-icon name="lock" class="w-4 h-4" />
+                                        Perbarui Kata Sandi
+                                    </x-submit-button>
+                                </div>
+                            </form>
+                        @else
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Form ubah kata sandi aktif setelah kamu membuat kata sandi melalui tautan Lupa Password di atas.
+                            </p>
+                        @endif
                     </div>
 
                     {{-- Hapus akun --}}
@@ -680,35 +723,41 @@
                             </div>
                         </div>
 
-                        @if ($errors->userDeletion->has('password'))
-                            <div class="mt-4 rounded-xl border border-danger/30 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800" role="alert">
-                                <p class="font-semibold">Akun belum dapat dihapus.</p>
-                                <p class="mt-0.5">Kata sandi yang kamu masukkan tidak sesuai. Silakan coba lagi.</p>
+                        @if ($hasPassword)
+                            @if ($errors->userDeletion->has('password'))
+                                <div class="mt-4 rounded-xl border border-danger/30 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800" role="alert">
+                                    <p class="font-semibold">Akun belum dapat dihapus.</p>
+                                    <p class="mt-0.5">Kata sandi yang kamu masukkan tidak sesuai. Silakan coba lagi.</p>
+                                </div>
+                            @endif
+
+                            <div class="mt-5 pt-4 border-t border-slate-100">
+                                <x-confirm-delete :action="route('profile.destroy')" method="DELETE"
+                                    title="Hapus Akun Permanen?"
+                                    confirm-text="Hapus Akun Saya"
+                                    text="Seluruh data profil, program latihan, riwayat, dan catatan berat badanmu akan dihapus permanen dan tidak dapat dikembalikan."
+                                    :open="$errors->userDeletion->has('password')">
+                                    <x-slot:trigger>
+                                        <x-button type="button" variant="danger" size="md">
+                                            <x-icon name="trash" class="w-4 h-4" />
+                                            Hapus Akun Saya
+                                        </x-button>
+                                    </x-slot:trigger>
+
+                                    <x-slot:fields>
+                                        <x-password-input name="password" id="delete-password" label="Konfirmasi Kata Sandi"
+                                            placeholder="Masukkan kata sandi akunmu"
+                                            :error="$errors->userDeletion->first('password')"
+                                            hint="Masukkan kata sandi saat ini untuk mengonfirmasi penghapusan akun."
+                                            required autocomplete="current-password" />
+                                    </x-slot:fields>
+                                </x-confirm-delete>
                             </div>
+                        @else
+                            <p class="mt-5 pt-4 border-t border-slate-100 text-xs sm:text-sm text-muted leading-relaxed">
+                                Penghapusan akun memerlukan kata sandi. Atur kata sandi terlebih dahulu melalui Lupa Password, lalu kembali ke halaman ini.
+                            </p>
                         @endif
-
-                        <div class="mt-5 pt-4 border-t border-slate-100">
-                            <x-confirm-delete :action="route('profile.destroy')" method="DELETE"
-                                title="Hapus Akun Permanen?"
-                                confirm-text="Hapus Akun Saya"
-                                text="Seluruh data profil, program latihan, riwayat, dan catatan berat badanmu akan dihapus permanen dan tidak dapat dikembalikan."
-                                :open="$errors->userDeletion->has('password')">
-                                <x-slot:trigger>
-                                    <x-button type="button" variant="danger" size="md">
-                                        <x-icon name="trash" class="w-4 h-4" />
-                                        Hapus Akun Saya
-                                    </x-button>
-                                </x-slot:trigger>
-
-                                <x-slot:fields>
-                                    <x-password-input name="password" id="delete-password" label="Konfirmasi Kata Sandi"
-                                        placeholder="Masukkan kata sandi akunmu"
-                                        :error="$errors->userDeletion->first('password')"
-                                        hint="Masukkan kata sandi saat ini untuk mengonfirmasi penghapusan akun."
-                                        required autocomplete="current-password" />
-                                </x-slot:fields>
-                            </x-confirm-delete>
-                        </div>
                     </div>
                 </section>
 

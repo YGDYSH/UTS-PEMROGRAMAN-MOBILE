@@ -31,6 +31,50 @@ class FrontendIntegrationTest extends TestCase
             ->assertDontSee('id="password-error"', false);
     }
 
+    public function test_auth_pages_show_google_social_login_and_consent_text(): void
+    {
+        foreach (['/login', '/register'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('Lanjutkan dengan Google')
+                ->assertSee('auth/google/redirect', false)
+                ->assertSee('Dengan melanjutkan login menggunakan', false)
+                ->assertSee('Syarat &amp; Ketentuan', false)
+                ->assertSee('Kebijakan Privasi', false)
+                ->assertSee('atau lanjutkan dengan email')
+                ->assertDontSee('auth/github/redirect', false)
+                ->assertDontSee('auth/facebook/redirect', false)
+                ->assertDontSee('Lanjutkan dengan GitHub')
+                ->assertDontSee('Lanjutkan dengan Facebook');
+        }
+    }
+
+    public function test_register_page_has_password_strength_indicator_without_false_error(): void
+    {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('id="password-strength"', false)
+            ->assertSee('Kekuatan kata sandi')
+            ->assertDontSee('id="password-error"', false);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('Kekuatan kata sandi');
+    }
+
+    public function test_password_error_only_appears_after_failed_login_validation(): void
+    {
+        $this->followingRedirects()
+            ->from('/login')
+            ->post('/login', [
+                'email' => 'siti@example.com',
+                'password' => '',
+            ])
+            ->assertOk()
+            ->assertSee('id="password-error"', false)
+            ->assertSee('border-danger', false);
+    }
+
     public function test_ui_preview_page_renders_in_local_environment(): void
     {
         $this->app['env'] = 'local';

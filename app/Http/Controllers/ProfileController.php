@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -24,7 +25,7 @@ class ProfileController extends Controller
     public function edit(Request $request, BmiService $bmiService): View
     {
         $user = $request->user();
-        $user->load('profile');
+        $user->load('profile', 'socialAccounts');
         $profile = $user->profile;
 
         // Data BMI terkini
@@ -136,6 +137,12 @@ class ProfileController extends Controller
      */
     public function updatePassword(Request $request): RedirectResponse
     {
+        if (! $request->user()->hasPassword()) {
+            throw ValidationException::withMessages([
+                'current_password' => 'Akun ini belum memiliki kata sandi. Gunakan fitur Lupa Password untuk mengaturnya terlebih dahulu.',
+            ]);
+        }
+
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password'         => ['required', 'confirmed', Rules\Password::defaults()],
@@ -153,6 +160,12 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        if (! $request->user()->hasPassword()) {
+            throw ValidationException::withMessages([
+                'password' => 'Akun ini belum memiliki kata sandi. Gunakan fitur Lupa Password untuk mengaturnya sebelum menghapus akun.',
+            ])->errorBag('userDeletion');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);

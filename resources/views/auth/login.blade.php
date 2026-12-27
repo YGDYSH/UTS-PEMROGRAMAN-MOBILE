@@ -4,7 +4,7 @@
             <span class="w-2 h-2 rounded-full bg-primary"></span>
             Selamat Datang Kembali
         </span>
-        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">Masuk ke BugarKu</h1>
+        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight text-balance">Masuk ke BugarKu</h1>
         <p class="mt-2 text-sm text-muted leading-relaxed">Lanjutkan perjalanan sehatmu dan pantau progres latihan hari ini.</p>
     </div>
 
@@ -13,6 +13,8 @@
             {{ session('status') }}
         </div>
     @endif
+
+    <x-social-login />
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4"
         x-data="{ loading: false }" x-on:submit="loading = true">

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\SocialAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -243,5 +245,117 @@ class SocialAuthTest extends TestCase
         $this->get('/auth/github/callback')->assertNotFound();
         $this->get('/auth/facebook/redirect')->assertNotFound();
         $this->get('/auth/facebook/callback')->assertNotFound();
+    }
+
+    public function test_social_only_user_profile_shows_password_help_and_hides_password_forms(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'siti.google@example.com',
+            'password' => null,
+        ]);
+
+        SocialAccount::create([
+            'user_id' => $user->id,
+            'provider' => 'google',
+            'provider_id' => 'google-user-123',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/profile?tab=akun')
+            ->assertOk()
+            ->assertSee('Akun ini masuk lewat Google')
+            ->assertSee('belum memiliki kata sandi')
+            ->assertSee('Atur kata sandi lewat Lupa Password')
+            ->assertDontSee('/profile/password', false)
+            ->assertDontSee('Perbarui Kata Sandi')
+            ->assertDontSee('Hapus Akun Saya');
+    }
+
+    public function test_forgot_password_page_prefills_email_from_query_string(): void
+    {
+        $this->get('/forgot-password?email=siti.google@example.com')
+            ->assertOk()
+            ->assertSee('value="siti.google@example.com"', false);
+    }
+
+    public function test_social_only_user_cannot_update_password_directly(): void
+    {
+        $user = User::factory()->create(['password' => null]);
+
+        SocialAccount::create([
+            'user_id' => $user->id,
+            'provider' => 'google',
+            'provider_id' => 'google-user-123',
+        ]);
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile/password', [
+                'current_password' => '',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertRedirect('/profile')
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertNull($user->fresh()->password);
+    }
+
+    public function test_social_only_user_cannot_delete_account_directly(): void
+    {
+        $user = User::factory()->create(['password' => null]);
+
+        SocialAccount::create([
+            'user_id' => $user->id,
+            'provider' => 'google',
+            'provider_id' => 'google-user-123',
+        ]);
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->delete('/profile', [
+                'password' => 'any-password',
+            ])
+            ->assertRedirect('/profile')
+            ->assertSessionHasErrorsIn('userDeletion', 'password');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertDatabaseHas('social_accounts', [
+            'user_id' => $user->id,
+            'provider' => 'google',
+        ]);
+    }
+
+    public function test_social_only_user_can_set_password_via_password_reset(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'siti.google@example.com',
+            'password' => null,
+        ]);
+
+        SocialAccount::create([
+            'user_id' => $user->id,
+            'provider' => 'google',
+            'provider_id' => 'google-user-123',
+        ]);
+
+        $token = Password::broker()->createToken($user);
+
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'new-password-123',
+            'password_confirmation' => 'new-password-123',
+        ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('new-password-123', $user->fresh()->password));
+
+        $this->actingAs($user->fresh())
+            ->get('/profile?tab=akun')
+            ->assertOk()
+            ->assertSee('Perbarui Kata Sandi')
+            ->assertDontSee('Atur kata sandi lewat Lupa Password');
     }
 }

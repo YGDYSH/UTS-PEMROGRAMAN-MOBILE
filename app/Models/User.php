@@ -87,6 +87,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine whether the user has a password set.
+     */
+    public function hasPassword(): bool
+    {
+        return filled($this->password);
+    }
+
+    /**
      * User profile details.
      */
     public function profile(): HasOne

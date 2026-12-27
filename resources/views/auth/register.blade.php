@@ -4,9 +4,11 @@
             <x-icon name="zap" class="w-3.5 h-3.5" />
             Aman &amp; Ramah Pemula
         </span>
-        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">Mulai Langkah Sehatmu Hari Ini</h1>
+        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-navy tracking-tight text-balance">Mulai Langkah Sehatmu Hari Ini</h1>
         <p class="mt-2 text-sm text-muted leading-relaxed">Daftar gratis dalam hitungan detik. Tanpa ribet, langsung siap bimbingan gerak.</p>
     </div>
+
+    <x-social-login />
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4"
         x-data="{ loading: false }" x-on:submit="loading = true">
@@ -20,7 +22,7 @@
 
         <x-password-input name="password" label="Password" placeholder="Minimal 8 karakter"
             hint="Minimal 8 karakter, kombinasikan huruf & angka."
-            required autocomplete="new-password" />
+            :strength="true" required autocomplete="new-password" />
 
         <x-password-input name="password_confirmation" label="Konfirmasi Password"
             placeholder="Ulangi kata sandi" required autocomplete="new-password" />

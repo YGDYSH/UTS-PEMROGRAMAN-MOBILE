@@ -12,7 +12,8 @@ laporan, dan pegangan saat dosen bertanya.
   `DB_CONNECTION=sqlite` di `.env`.
 - Komunikasi data: **Blade view + form POST/PUT/PATCH/DELETE** (server-side),
   ditambah response JSON untuk fitur tertentu seperti `programs.auto`.
-- Autentikasi: **Laravel Breeze** (session-based).
+- Autentikasi: **Laravel Breeze** (session-based), ditambah login sosial
+  **Google** lewat **Laravel Socialite** (provider lain disiapkan bertahap).
 
 Alur umum: `Route -> Middleware -> Controller -> Request (validasi) ->
 Model (Eloquent) -> Database -> View/Redirect`.
@@ -34,7 +35,7 @@ Model (Eloquent) -> Database -> View/Redirect`.
 
 ## 3. Skema database
 
-Total ada **18 tabel** setelah migrasi: 10 tabel aplikasi + 7 tabel
+Total ada **19 tabel** setelah migrasi: 11 tabel aplikasi + 7 tabel
 pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 `failed_jobs`, `sessions`, `password_reset_tokens`) + tabel `migrations`.
 
@@ -43,10 +44,12 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 1. **`users`** - akun pengguna.
    - Kolom tambahan dari migrasi: `role` (default `user`, nilai: `user`,
      `admin`, `superadmin`) dan `is_active` (boolean, default `true`).
+   - Kolom `password` nullable (migrasi `000013`) untuk akun yang dibuat lewat
+     login Google; akun social-only dapat mengatur kata sandi lewat Lupa Password.
    - Relasi: hasOne `profile`, hasMany `workoutPlans`, `workoutLogs`,
-     `bodyLogs`.
+     `bodyLogs`, `socialAccounts`.
    - Helper: `isAdmin()` (role admin/superadmin), `isSuperadmin()` (role
-     superadmin), dan `hasCompletedOnboarding()`.
+     superadmin), `hasCompletedOnboarding()`, dan `hasPassword()`.
 
 2. **`user_profiles`** - data onboarding/profil user (1 user = 1 profil).
    - `user_id` unik + FK cascade.
@@ -90,6 +93,10 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
     `bmi_value`, `log_date`, `notes`. Ada unique `(user_id, log_date)` agar
     satu catatan per hari per user.
 
+11. **`social_accounts`** - tautan akun OAuth: `user_id` (FK cascade),
+    `provider`, `provider_id`, timestamps. Ada unique `(provider, provider_id)`
+    dan `(user_id, provider)`.
+
 ### File migrasi aplikasi (urutan eksekusi)
 
 1. `2026_12_23_000001_add_role_and_is_active_to_users_table.php`
@@ -103,6 +110,8 @@ pendukung framework (`cache`, `cache_locks`, `jobs`, `job_batches`,
 9. `2026_12_23_000009_create_workout_logs_table.php`
 10. `2026_12_23_000010_create_body_logs_table.php`
 11. `2026_12_23_000011_add_evaluation_decision_to_user_profiles_table.php`
+12. `2026_12_27_000012_create_social_accounts_table.php`
+13. `2026_12_27_000013_make_password_nullable_on_users_table.php`
 
 ## 4. Seeder data awal
 
@@ -170,6 +179,25 @@ php artisan test
 `php artisan migrate:fresh --seed` menghapus seluruh data lalu membangun ulang
 skema dan mengisi data awal. Jangan dijalankan di database produksi.
 
+### Login Google (opsional, butuh kredensial Google Cloud)
+
+1. Buka Google Cloud Console, buat/pilih project.
+2. Buka **APIs & Services -> OAuth consent screen**, pilih tipe External,
+   isi nama aplikasi (BugarKu), email dukungan, dan tambahkan email penguji
+   bila aplikasi masih berstatus Testing.
+3. Buka **APIs & Services -> Credentials -> Create Credentials -> OAuth client
+   ID**, pilih **Web application**.
+4. Tambahkan **Authorized redirect URI** persis:
+   `http://localhost:8000/auth/google/callback` (sesuaikan bila host/port
+   berbeda; harus sama dengan `GOOGLE_REDIRECT_URI`).
+5. Salin **Client ID** dan **Client secret** ke `.env` lokal:
+   `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...`,
+   `GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback`, lalu
+   jalankan `php artisan config:clear`.
+6. `.env` tidak di-commit; `.env.example` hanya berisi nama variabel kosong.
+   Tanpa kredensial, klik tombol Google akan kembali ke halaman login dengan
+   pesan bahwa login Google belum dikonfigurasi.
+
 ## 6. Middleware dan hak akses
 
 - `auth`: wajib login.
@@ -195,7 +223,11 @@ Area route:
 ## 7. Fitur backend utama
 
 - **Auth**: register, login, logout, lupa/reset password, verifikasi email,
-  konfirmasi password, update password, hapus akun.
+  konfirmasi password, update password, hapus akun, serta login Google lewat
+  Laravel Socialite (`GET /auth/google/redirect`, `GET /auth/google/callback`).
+  Email yang sudah terdaftar tidak ditautkan otomatis dan harus login dengan
+  password dulu; akun hasil login Google tanpa password diarahkan memakai
+  fitur Lupa Password dari halaman Profil.
 - **BMI**: kalkulator publik + simpan hasil ke riwayat berat badan untuk user
   login.
 - **Onboarding & Profil**: wizard data diri, tujuan, alat, kondisi sendi;
@@ -249,6 +281,21 @@ Area route:
 ## 9. Yang belum / opsional
 
 - Upload gambar latihan membutuhkan `php artisan storage:link`.
+- Login sosial baru **Google** yang aktif. GitHub dan Facebook belum
+  diaktifkan; kredensial asli tetap diisi lokal di `.env` dan tidak di-commit.
+
+### Update 27 Des 2026 (login Google + UI auth)
+
+- Ditambahkan `laravel/socialite`, tabel `social_accounts`, kolom `users.password`
+  nullable, controller `SocialAuthController`, konfigurasi `config/services.php`,
+  dan test `tests/Feature/SocialAuthTest.php`.
+- UI login/register memakai komponen bersama `x-social-login` (tombol Google,
+  teks persetujuan Syarat & Ketentuan/Kebijakan Privasi, divider "atau
+  lanjutkan dengan email"), indikator kekuatan password di register, perbaikan
+  perataan ikon tombol submit, panel kanan auth sticky setinggi layar, dan
+  petunjuk akun Google tanpa password di halaman Profil.
+- `php artisan test`: **83 passed, 505 assertions**; `npm run build`,
+  `php artisan view:cache`, dan pengecekan browser 360px/768px/1440px lulus.
 
 Detail permintaan frontend ada di `docs/backend-requests.md`; checklist QA
 manual ada di `docs/frontend-checklist.md`.
