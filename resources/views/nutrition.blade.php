@@ -58,6 +58,16 @@
     $strategySummary = $strategy['summary'] ?? 'Jaga porsi makan seimbang dengan bahan lokal, cukup protein, dan hidrasi rutin.';
     $waterLiters = is_numeric($strategy['water_target_liters'] ?? null) ? (float) $strategy['water_target_liters'] : 2.5;
 
+    $todayIntakeLogs = collect($todayIntakeLogs ?? []);
+    $intakeFoodCalories = (int) ($intakeTotals['food_calories'] ?? $todayIntakeLogs->where('type', 'food')->sum('calories'));
+    $intakeWaterMl = (int) ($intakeTotals['water_ml'] ?? $todayIntakeLogs->where('type', 'water')->sum('amount_ml'));
+    $intakeWaterTargetMl = max(250, (int) ($waterTargetMl ?? round($waterLiters * 1000)));
+    $mealOptions = \App\Models\IntakeLog::MEAL_LABELS;
+    $hasCalorieTargetForLog = $calorieTarget > 0;
+    $calorieLogPercent = $hasCalorieTargetForLog ? min(100, (int) round($intakeFoodCalories / max(1, $calorieTarget) * 100)) : 0;
+    $waterLogPercent = min(100, (int) round($intakeWaterMl / max(1, $intakeWaterTargetMl) * 100));
+    $waterTargetText = number_format($intakeWaterTargetMl, 0, ',', '.');
+
     $formula = is_array($nutritionPlan['formula_piring_t'] ?? null) ? $nutritionPlan['formula_piring_t'] : [];
     $formulaParts = [
         'sayur_buah' => [
@@ -141,6 +151,168 @@
                 </x-button>
             </x-slot:actions>
         </x-page-header>
+
+        {{-- CATATAN MAKAN & MINUM HARI INI --}}
+        <section id="catatan-makan" aria-label="Catatan makan dan minum hari ini"
+            class="bg-white rounded-card border border-slate-100 shadow-card p-4 sm:p-6 space-y-4 scroll-mt-24">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="font-headline font-bold text-navy text-base sm:text-lg">Catatan Makan &amp; Minum Hari Ini</h2>
+                    <p class="mt-0.5 text-xs sm:text-sm text-muted">Catat singkat apa yang kamu makan dan minum agar lebih sadar porsi harian.</p>
+                </div>
+                <x-badge tone="gray">
+                    <x-icon name="calendar" class="w-3 h-3" />
+                    Hari ini
+                </x-badge>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {{-- RINGKASAN KALORI --}}
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                            <x-icon name="utensils" class="w-4 h-4 text-orange-700" />
+                            Kalori dari makanan
+                        </span>
+                        <span class="text-[11px] text-muted">{{ $todayIntakeLogs->where('type', 'food')->count() }} catatan</span>
+                    </div>
+                    <p class="mt-2 font-headline text-2xl font-extrabold text-navy leading-none">
+                        {{ number_format($intakeFoodCalories, 0, ',', '.') }}
+                        <span class="text-xs font-bold text-muted">kkal</span>
+                    </p>
+                    <p class="mt-1 text-[11px] text-muted leading-snug">
+                        @if ($hasCalorieTargetForLog)
+                            Dari target {{ number_format($calorieTarget, 0, ',', '.') }} kkal/hari
+                        @else
+                            Target kalori belum tersedia — lengkapi profil untuk perbandingan
+                        @endif
+                    </p>
+                    @if ($hasCalorieTargetForLog)
+                        <div class="mt-2.5 h-2 rounded-full bg-white border border-slate-200 overflow-hidden"
+                            role="progressbar" aria-label="Kalori tercatat dibanding target harian"
+                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $calorieLogPercent }}">
+                            <div class="h-full rounded-full bg-orange-600" style="width: {{ $calorieLogPercent }}%"></div>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- RINGKASAN AIR MINUM --}}
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                            <x-icon name="droplet" class="w-4 h-4 text-sky-600" />
+                            Air minum
+                        </span>
+                        <form method="POST" action="{{ route('intake.store') }}" x-data="{ submitting: false }"
+                            x-on:submit="submitting = true" class="shrink-0">
+                            @csrf
+                            <input type="hidden" name="type" value="water">
+                            <input type="hidden" name="amount_ml" value="250">
+                            <button type="submit" x-bind:disabled="submitting"
+                                class="inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-sky-200 bg-white text-[11px] font-bold text-sky-700 hover:bg-sky-50 transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
+                                aria-label="Tambah 250 ml air minum">
+                                <x-icon name="plus" class="w-3.5 h-3.5" />
+                                250 ml
+                            </button>
+                        </form>
+                    </div>
+                    <p class="mt-2 font-headline text-2xl font-extrabold text-navy leading-none">
+                        {{ number_format($intakeWaterMl, 0, ',', '.') }}
+                        <span class="text-xs font-bold text-muted">ml</span>
+                    </p>
+                    <p class="mt-1 text-[11px] text-muted leading-snug">
+                        Dari target {{ $waterText }} liter ({{ $waterTargetText }} ml) per hari
+                    </p>
+                    <div class="mt-2.5 h-2 rounded-full bg-white border border-slate-200 overflow-hidden"
+                        role="progressbar" aria-label="Air minum tercatat dibanding target harian"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $waterLogPercent }}">
+                        <div class="h-full rounded-full bg-sky-500" style="width: {{ $waterLogPercent }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- DAFTAR CATATAN HARI INI --}}
+            @if ($todayIntakeLogs->isEmpty())
+                <p class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-4 text-xs sm:text-sm text-muted text-center">
+                    Belum ada catatan makanan atau minuman hari ini. Mulai dari segelas air atau catat makanan pertamamu.
+                </p>
+            @else
+                <div>
+                    <h3 class="font-headline font-bold text-navy text-sm">Catatan Hari Ini</h3>
+                    <ul class="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-100 overflow-hidden">
+                        @foreach ($todayIntakeLogs as $log)
+                            <li class="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-white">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 {{ $log->type === 'water' ? 'bg-sky-50 text-sky-600' : 'bg-orange-50 text-orange-700' }}">
+                                        <x-icon :name="$log->type === 'water' ? 'droplet' : 'utensils'" class="w-4 h-4" />
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-navy truncate">{{ $log->label }}</p>
+                                        <p class="text-[11px] text-muted">
+                                            @if ($log->type === 'water')
+                                                {{ number_format((int) $log->amount_ml, 0, ',', '.') }} ml
+                                            @else
+                                                {{ $log->mealLabel() }}@if ($log->calories !== null) &middot; {{ number_format((int) $log->calories, 0, ',', '.') }} kkal @endif
+                                            @endif
+                                        </p>
+                                    </div>
+                                </div>
+                                <form method="POST" action="{{ route('intake.destroy', $log) }}" class="shrink-0"
+                                    onsubmit="return confirm('Hapus catatan ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" aria-label="Hapus catatan {{ $log->label }}"
+                                        title="Hapus catatan"
+                                        class="w-11 h-11 rounded-xl flex items-center justify-center text-muted hover:text-danger hover:bg-danger/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50">
+                                        <x-icon name="trash" class="w-4 h-4" />
+                                    </button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{-- FORM TAMBAH MAKANAN (lipat) --}}
+            <details class="group rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden">
+                <summary class="min-h-12 px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer list-none hover:bg-slate-100/70 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50">
+                    <span class="inline-flex items-center gap-2 text-sm font-semibold text-navy">
+                        <x-icon name="plus" class="w-4 h-4 text-primary-dark" />
+                        Tambah Makanan
+                    </span>
+                    <x-icon name="chevron-down" class="w-4 h-4 text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <form method="POST" action="{{ route('intake.store') }}" class="px-4 pb-4 pt-2 border-t border-slate-200/70"
+                    x-data="{ loading: false }" x-on:submit="loading = true">
+                    @csrf
+                    <input type="hidden" name="type" value="food">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+                        <div class="sm:col-span-4">
+                            <x-select name="meal_type" label="Waktu Makan" :options="$mealOptions"
+                                :value="old('meal_type', 'sarapan')" required />
+                        </div>
+                        <div class="sm:col-span-5">
+                            <x-input name="label" label="Nama Makanan / Minuman" type="text"
+                                placeholder="Contoh: Nasi merah + ayam panggang" required maxlength="120" autocomplete="off" />
+                        </div>
+                        <div class="sm:col-span-3">
+                            <x-input name="calories" label="Kalori (kkal)" type="number" placeholder="Opsional"
+                                min="0" max="5000" inputmode="numeric" />
+                        </div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-[11px] text-muted leading-snug">Kalori boleh dikosongkan jika belum tahu perkiraannya.</p>
+                        <x-submit-button variant="primary" size="sm" loading-text="Menyimpan...">
+                            <x-icon name="save" class="w-4 h-4" />
+                            Simpan Makanan
+                        </x-submit-button>
+                    </div>
+                </form>
+            </details>
+            <p class="text-[11px] text-muted leading-relaxed">
+                Catatan ini bersifat perkiraan pribadi untuk membantu kesadaran porsi, bukan pengganti saran tenaga kesehatan.
+            </p>
+        </section>
 
         @if (! $hasNutritionData)
             <x-empty-state icon="utensils" title="Data profil belum lengkap untuk menghitung kebutuhan gizi"

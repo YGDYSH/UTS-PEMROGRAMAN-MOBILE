@@ -43,6 +43,28 @@ class DashboardController extends Controller
         $isScheduledToday = $activePlan && in_array($todayKey, (array) ($activePlan->days ?? []));
         $todayPlan = $isScheduledToday ? $activePlan : null;
 
+        // 3b. Pengingat jadwal hari ini (in-app)
+        $nowTime = Carbon::now()->format('H:i');
+        $todayReminders = \App\Models\WorkoutReminder::where('user_id', $user->id)
+            ->where('is_active', true)
+            ->with('workoutPlan')
+            ->get()
+            ->filter(function ($reminder) use ($todayKey) {
+                $plan = $reminder->workoutPlan;
+                if (! $plan) {
+                    return false;
+                }
+                $days = array_map('strtolower', (array) ($plan->days ?? []));
+                return in_array($todayKey, $days, true);
+            })
+            ->map(fn ($reminder) => [
+                'plan' => $reminder->workoutPlan,
+                'time' => $reminder->reminder_time,
+                'due' => $nowTime >= $reminder->reminder_time,
+            ])
+            ->values()
+            ->all();
+
         // 4. Kutipan Motivasi Harian
         $quote = null;
         try {
@@ -64,6 +86,7 @@ class DashboardController extends Controller
             'progress',
             'activePlan',
             'todayPlan',
+            'todayReminders',
             'quote'
         ));
     }

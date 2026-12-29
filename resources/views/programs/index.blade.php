@@ -2,6 +2,8 @@
     extract(require resource_path('views/programs/_meta.php'));
     $plans = $plans ?? collect();
     $hasActiveFilter = request()->filled('search') || request()->filled('goal');
+    $programTemplates = $programTemplates ?? [];
+    $templateBaseUrl = $templateBaseUrl ?? route('programs.create');
 @endphp
 
 <x-app-layout title="Program Latihan">
@@ -16,6 +18,13 @@
     </x-page-header>
 
     <div class="space-y-5">
+        @if (! $hasActiveFilter)
+            @include('programs._templates', [
+                'programTemplates' => $programTemplates,
+                'templateBaseUrl' => $templateBaseUrl,
+            ])
+        @endif
+
         {{-- PENCARIAN & FILTER --}}
         <form method="GET" action="{{ route('programs.index') }}"
             class="bg-white rounded-card border border-slate-100 shadow-card p-4">

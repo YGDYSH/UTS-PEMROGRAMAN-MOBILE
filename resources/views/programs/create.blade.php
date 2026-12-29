@@ -21,6 +21,12 @@
             </x-slot:actions>
         </x-page-header>
 
+        @include('programs._templates', [
+            'programTemplates' => $programTemplates ?? [],
+            'templateBaseUrl' => $templateBaseUrl ?? route('programs.create'),
+            'templateSelectedSlug' => $templatePrefill['slug'] ?? null,
+        ])
+
         @include('programs._form', [
             'mode' => 'create',
             'formAction' => route('programs.store'),

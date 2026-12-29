@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class WorkoutPlan extends Model
 {
@@ -41,5 +42,10 @@ class WorkoutPlan extends Model
     public function workoutLogs(): HasMany
     {
         return $this->hasMany(WorkoutLog::class);
+    }
+
+    public function reminder(): HasOne
+    {
+        return $this->hasOne(WorkoutReminder::class);
     }
 }

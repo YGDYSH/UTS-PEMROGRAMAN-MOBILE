@@ -5,6 +5,7 @@
     $bmiData = is_array($bmiData ?? null) ? $bmiData : null;
     $activePlan = $activePlan ?? null;
     $todayPlan = $todayPlan ?? null;
+    $todayReminders = is_array($todayReminders ?? null) ? $todayReminders : [];
     $quote = $quote ?? null;
 
     $bulanIndo = [
@@ -371,6 +372,50 @@
                 </div>
             </div>
         </section>
+
+        {{-- PENGINGAT JADWAL HARI INI (in-app) --}}
+        @if (! empty($todayReminders))
+            <section aria-label="Pengingat jadwal hari ini" class="space-y-2">
+                @foreach ($todayReminders as $reminderItem)
+                    @php
+                        $reminderPlan = $reminderItem['plan'] ?? null;
+                        $reminderTime = $reminderItem['time'] ?? '17:00';
+                        $reminderDue = (bool) ($reminderItem['due'] ?? false);
+                    @endphp
+                    @if ($reminderPlan)
+                        <div class="rounded-card border {{ $reminderDue ? 'border-amber-300 bg-amber-50' : 'border-primary/20 bg-primary/5' }} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <span class="w-10 h-10 rounded-xl {{ $reminderDue ? 'bg-amber-100 text-amber-800' : 'bg-primary/10 text-primary-dark' }} flex items-center justify-center shrink-0">
+                                    <x-icon name="bell" class="w-5 h-5" />
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="font-headline font-bold text-navy text-sm sm:text-base leading-snug">
+                                        {{ $reminderDue ? 'Waktunya latihan!' : 'Pengingat jadwal hari ini' }}
+                                    </p>
+                                    <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">
+                                        <span class="font-semibold text-navy">{{ $reminderPlan->name }}</span>
+                                        &middot; pukul {{ $reminderTime }}
+                                        {{ $reminderDue ? '— jadwal latihanmu sudah masuk waktunya.' : '— siapkan diri menjelang jadwal latihanmu.' }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <x-button href="{{ route('programs.show', $reminderPlan) }}" variant="outline" size="sm">
+                                    <x-icon name="dumbbell" class="w-4 h-4" />
+                                    Lihat Program
+                                </x-button>
+                                @if (method_exists($reminderPlan, 'items') && $reminderPlan->items && $reminderPlan->items->isNotEmpty())
+                                    <x-button href="{{ route('programs.session', $reminderPlan) }}" variant="primary" size="sm">
+                                        <x-icon name="play" class="w-4 h-4" />
+                                        Mulai Latihan
+                                    </x-button>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                @endforeach
+            </section>
+        @endif
 
         {{-- 4 KARTU STATISTIK (2x2 di mobile) --}}
         <section aria-label="Ringkasan statistik" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

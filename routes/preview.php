@@ -817,10 +817,42 @@ $previewNutritionData = function (): array {
 
     $nutritionPlan = app(\App\Services\NutritionService::class)->calculatePlan($profile);
 
+    // FRONTEND-PREVIEW — Tahap 4: dummy catatan makan & minum hari ini.
+    $todayIntakeLogs = collect();
+    if (! $empty) {
+        $dummyLogs = [
+            ['type' => 'water', 'meal_type' => null, 'label' => 'Air putih', 'calories' => null, 'amount_ml' => 250],
+            ['type' => 'food', 'meal_type' => 'sarapan', 'label' => 'Oatmeal pisang & telur rebus', 'calories' => 320, 'amount_ml' => null],
+            ['type' => 'water', 'meal_type' => null, 'label' => 'Air putih', 'calories' => null, 'amount_ml' => 500],
+            ['type' => 'food', 'meal_type' => 'makan_siang', 'label' => 'Nasi merah + ayam panggang + sayur', 'calories' => 520, 'amount_ml' => null],
+        ];
+        $todayIntakeLogs = collect($dummyLogs)->values()->map(function ($row, $index) {
+            $log = new \App\Models\IntakeLog();
+            $log->forceFill(array_merge($row, [
+                'log_date' => today()->toDateString(),
+                'user_id' => 1,
+            ]));
+            $log->id = $index + 1;
+            $log->exists = true;
+            return $log;
+        });
+    }
+
+    $intakeTotals = [
+        'food_calories' => (int) $todayIntakeLogs->where('type', 'food')->sum('calories'),
+        'water_ml' => (int) $todayIntakeLogs->where('type', 'water')->sum('amount_ml'),
+        'food_count' => $todayIntakeLogs->where('type', 'food')->count(),
+        'water_count' => $todayIntakeLogs->where('type', 'water')->count(),
+    ];
+    $waterTargetMl = (int) round((float) ($nutritionPlan['strategy']['water_target_liters'] ?? 2.5) * 1000);
+
     return [
         'user' => auth()->user(),
         'profile' => $profile,
         'nutritionPlan' => $nutritionPlan,
+        'todayIntakeLogs' => $todayIntakeLogs,
+        'intakeTotals' => $intakeTotals,
+        'waterTargetMl' => $waterTargetMl,
     ];
 };
 
@@ -1162,18 +1194,35 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
             ['path' => url('/_preview/programs'), 'query' => request()->query()]
         );
 
-        return view('programs.index', compact('plans'));
+        return view('programs.index', [
+            'plans' => $plans,
+            'programTemplates' => \App\Support\ProgramTemplates::all(),
+            'templateBaseUrl' => url('/_preview/programs/create'),
+        ]);
     })->name('preview.programs');
 
-    // FRONTEND-PREVIEW — Phase 7: form buat program dengan data gerakan dummy.
+    // FRONTEND-PREVIEW — Phase 7 & Tahap 4: form buat program dengan data gerakan dummy + template.
+    // Coba ?template=rumah-pemula|otot-ringan|stamina-harian untuk mengisi form dari template.
     Route::get('/programs/create', function () use ($previewLogin, $previewExerciseLibrary) {
         $previewLogin();
         $library = $previewExerciseLibrary();
+
+        $programTemplates = \App\Support\ProgramTemplates::all();
+        $selectedTemplate = \App\Support\ProgramTemplates::find((string) request('template', ''));
+        $templatePrefill = null;
+        if ($selectedTemplate) {
+            $templatePrefill = array_merge($selectedTemplate, [
+                'items' => \App\Support\ProgramTemplates::resolveItems($selectedTemplate, $library['all']),
+            ]);
+        }
 
         return view('programs.create', [
             'allExercises' => $library['all'],
             'safeExercises' => $library['safe'],
             'excludedExercises' => $library['excluded'],
+            'programTemplates' => $programTemplates,
+            'templatePrefill' => $templatePrefill,
+            'templateBaseUrl' => url('/_preview/programs/create'),
         ]);
     })->name('preview.programs.create');
 
@@ -1191,12 +1240,15 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
         ]);
     })->name('preview.programs.edit');
 
-    // FRONTEND-PREVIEW — Phase 7: halaman detail program dengan data dummy.
+    // FRONTEND-PREVIEW — Phase 7 & Tahap 4: halaman detail program dengan data dummy + contoh pengingat.
     Route::get('/programs/show', function () use ($previewLogin, $previewPlans) {
         $previewLogin();
         $plan = $previewPlans()->firstWhere('id', 1);
+        $reminder = request()->boolean('no-reminder')
+            ? null
+            : (object) ['reminder_time' => '17:00', 'is_active' => true];
 
-        return view('programs.show', compact('plan'));
+        return view('programs.show', compact('plan', 'reminder'));
     })->name('preview.programs.show');
 
     // FRONTEND-PREVIEW — Phase 8: halaman sesi latihan interaktif dengan data dummy.
@@ -1316,6 +1368,16 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
                 'author' => 'Coach BugarKu',
             ];
 
+        // FRONTEND-PREVIEW — Tahap 4: contoh pengingat jadwal hari ini di Dashboard.
+        $todayReminders = [];
+        if (! $empty && $activePlan) {
+            $todayReminders[] = [
+                'plan' => $activePlan,
+                'time' => '17:00',
+                'due' => \Carbon\Carbon::now()->format('H:i') >= '17:00',
+            ];
+        }
+
         return view('dashboard', compact(
             'user',
             'profile',
@@ -1324,6 +1386,7 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
             'progress',
             'activePlan',
             'todayPlan',
+            'todayReminders',
             'quote'
         ));
     })->name('preview.dashboard');

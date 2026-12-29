@@ -19,7 +19,7 @@
         ],
         [
             'title' => 'Panduan Nutrisi',
-            'description' => 'Lihat target kalori, protein, dan saran menu harianmu.',
+            'description' => 'Lihat target kalori, saran menu, dan catat makanan-minuman harianmu.',
             'href' => route('nutrition'),
             'icon' => 'utensils',
             'tone' => 'bg-amber-50 text-amber-700 border-amber-100',

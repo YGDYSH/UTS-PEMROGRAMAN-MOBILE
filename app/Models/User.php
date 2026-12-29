@@ -134,4 +134,20 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Exercise::class, 'favorites')->withTimestamps();
     }
+
+    /**
+     * Pengingat jadwal latihan milik pengguna.
+     */
+    public function workoutReminders(): HasMany
+    {
+        return $this->hasMany(WorkoutReminder::class);
+    }
+
+    /**
+     * Catatan makanan dan minuman milik pengguna.
+     */
+    public function intakeLogs(): HasMany
+    {
+        return $this->hasMany(IntakeLog::class);
+    }
 }

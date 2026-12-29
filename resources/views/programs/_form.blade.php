@@ -84,9 +84,10 @@
     }
 
     $hasOldInput = session()->hasOldInput();
-    $defaultDays = $hasOldInput ? [] : ($plan?->days ?? ['mon', 'wed', 'fri']);
+    $templatePrefill = $templatePrefill ?? null;
+    $defaultDays = $hasOldInput ? [] : ($plan?->days ?? ($templatePrefill['days'] ?? ['mon', 'wed', 'fri']));
     $initialDays = array_values((array) old('days', $defaultDays));
-    $initialItems = old('items', $hasOldInput ? [] : $planItems);
+    $initialItems = old('items', $hasOldInput ? [] : ($templatePrefill['items'] ?? $planItems));
     if (! is_array($initialItems)) {
         $initialItems = [];
     }
@@ -115,10 +116,10 @@
     }
 
     $initial = [
-        'name' => old('name', $plan?->name ?? ''),
-        'goal_type' => old('goal_type', $plan?->goal_type ?? 'lose_weight'),
+        'name' => old('name', $plan?->name ?? ($templatePrefill['name'] ?? '')),
+        'goal_type' => old('goal_type', $plan?->goal_type ?? ($templatePrefill['goal_type'] ?? 'lose_weight')),
         'days' => $initialDays,
-        'notes' => old('notes', $plan?->notes ?? ''),
+        'notes' => old('notes', $plan?->notes ?? ($templatePrefill['notes'] ?? '')),
         'items' => array_values($initialItems),
     ];
 
@@ -178,6 +179,24 @@
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+            </div>
+        @endif
+
+        @if ($templatePrefill)
+            <div class="rounded-xl border border-accent/30 bg-orange-50/70 px-4 py-3 text-xs sm:text-sm text-orange-900"
+                role="status" data-template-notice>
+                <div class="flex items-start gap-2.5">
+                    <x-icon name="list" class="w-4 h-4 shrink-0 mt-0.5 text-accent" />
+                    <p class="leading-relaxed">
+                        @if (! empty($templatePrefill['items']))
+                            Template <span class="font-semibold">{{ $templatePrefill['name'] }}</span> sudah dimuat
+                            ({{ count($templatePrefill['items']) }} gerakan). Periksa nama, jadwal, dan gerakannya lalu simpan.
+                        @else
+                            Template <span class="font-semibold">{{ $templatePrefill['name'] }}</span> dipilih, tetapi gerakan
+                            templatenya belum tersedia di katalog. Nama dan jadwal sudah diisi — tambahkan gerakan manual di bawah.
+                        @endif
+                    </p>
+                </div>
             </div>
         @endif
 

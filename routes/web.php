@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\IntakeLogController;
 use App\Http\Controllers\NutritionController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\WorkoutLogController;
 use App\Http\Controllers\WorkoutPlanController;
+use App\Http\Controllers\WorkoutReminderController;
 use App\Http\Controllers\WorkoutSessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,6 +76,10 @@ Route::middleware(['auth', 'active', 'onboarding'])->group(function () {
     Route::post('/programs/auto', [WorkoutPlanController::class, 'auto'])->name('programs.auto');
     Route::post('/programs/{program}/items', [WorkoutPlanController::class, 'addItem'])->name('programs.items.store');
 
+    // Pengingat jadwal program
+    Route::put('/programs/{program}/reminder', [WorkoutReminderController::class, 'update'])->name('programs.reminder.update');
+    Route::delete('/programs/{program}/reminder', [WorkoutReminderController::class, 'destroy'])->name('programs.reminder.destroy');
+
     // Sesi Latihan Interaktif
     Route::get('/programs/{plan}/session', [WorkoutSessionController::class, 'session'])->name('programs.session');
 
@@ -92,6 +98,8 @@ Route::middleware(['auth', 'active', 'onboarding'])->group(function () {
 
     // Panduan Nutrisi
     Route::get('/nutrition', [NutritionController::class, 'index'])->name('nutrition');
+    Route::post('/nutrition/intake', [IntakeLogController::class, 'store'])->name('intake.store');
+    Route::delete('/nutrition/intake/{intakeLog}', [IntakeLogController::class, 'destroy'])->name('intake.destroy');
 });
 
 // ─────────────────────────────────────────────

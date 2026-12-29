@@ -8,6 +8,7 @@ use App\Models\Exercise;
 use App\Models\WorkoutPlan;
 use App\Models\WorkoutPlanItem;
 use App\Services\RecommendationService;
+use App\Support\ProgramTemplates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,9 +34,10 @@ class WorkoutPlanController extends Controller
         }
 
         $plans = $query->latest()->paginate(9)->withQueryString();
+        $programTemplates = ProgramTemplates::all();
 
         $viewName = view()->exists('programs.index') ? 'programs.index' : 'dashboard';
-        return view($viewName, compact('plans'));
+        return view($viewName, compact('plans', 'programTemplates'));
     }
 
     /**
@@ -60,8 +62,19 @@ class WorkoutPlanController extends Controller
         $safeExercises = $filtered['safe'];
         $excludedExercises = $filtered['excluded'];
 
+        $programTemplates = ProgramTemplates::all();
+        $selectedTemplate = ProgramTemplates::find((string) $request->query('template', ''));
+        $templatePrefill = null;
+        if ($selectedTemplate) {
+            $templatePrefill = array_merge($selectedTemplate, [
+                'items' => ProgramTemplates::resolveItems($selectedTemplate, $allExercises),
+            ]);
+        }
+
         $viewName = view()->exists('programs.create') ? 'programs.create' : 'dashboard';
-        return view($viewName, compact('allExercises', 'safeExercises', 'excludedExercises'));
+        return view($viewName, compact(
+            'allExercises', 'safeExercises', 'excludedExercises', 'programTemplates', 'templatePrefill'
+        ));
     }
 
     /**
@@ -105,10 +118,10 @@ class WorkoutPlanController extends Controller
     public function show(Request $request, WorkoutPlan $program): View
     {
         $this->authorizePlan($request->user(), $program);
-        $program->load(['items.exercise']);
+        $program->load(['items.exercise', 'reminder']);
 
         $viewName = view()->exists('programs.show') ? 'programs.show' : 'dashboard';
-        return view($viewName, ['plan' => $program]);
+        return view($viewName, ['plan' => $program, 'reminder' => $program->reminder]);
     }
 
     /**
