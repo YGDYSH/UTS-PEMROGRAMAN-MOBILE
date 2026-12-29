@@ -25,6 +25,7 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 | `/_preview/workout-logs` | `workout-logs.index` | `$logs` (paginator dummy), `$plans` (dummy) | FRONTEND-PREVIEW Phase 8 — riwayat latihan; coba `?month=2026-11` untuk filter bulan dan `?month=2020-01` untuk empty state. |
 | `/_preview/exercises` | `exercises.index` | `$exercises` (paginator dummy), `$search`, `$level`, `$muscle`, `$muscleOptions` | Katalog semua gerakan untuk pengguna dengan filter, pencarian, dan pagination. |
 | `/_preview/exercises/show` | `exercises.show` | `$exercise` (dummy dari `$previewExerciseLibrary`) | Detail lengkap satu gerakan (gambar besar, deskripsi, langkah, setelan, alat, kondisi). |
+| `/_preview/explore` | `explore` | tidak ada | Hub **Jelajahi** berisi pintasan Rekomendasi Latihan, Semua Gerakan, Panduan Nutrisi, dan Riwayat Latihan. |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
 
@@ -218,8 +219,22 @@ Catatan Phase 11:
 | `GET /exercises/{exercise}` (`exercises.show`) | `exercises.show` | `$exercise` (`Exercise`, tanpa filter status aktif). | Detail lengkap semua gerakan termasuk yang `is_active=false` (badge/peringatan Nonaktif): cover besar 16:9 terpusat, badge level/kategori/status, deskripsi, **Cara Melakukan** bernomor, setelan latihan (durasi, set default, repetisi default, kategori), alat yang dibutuhkan, kondisi yang perlu dihindari, tombol **Tambah ke Program** (`programs.create?exercise={id}`) dan tautan rekomendasi. Preview: `/_preview/exercises/show`. |
 
 - Tautan ke detail gerakan ditambahkan di kartu rekomendasi, daftar "Disembunyikan", daftar gerakan hari ini di dashboard, daftar latihan di detail program, sesi latihan (`detail_url` di config JSON, buka tab baru), form program (`detail_url` di config `programForm`, preview cover + tautan), dan riwayat latihan.
-- Navigasi pengguna: menu **Gerakan** di sidebar desktop dan tautan **Semua Gerakan** di drawer akun mobile; tombol **Semua Gerakan** juga ada di header dashboard dan rekomendasi.
-- Gambar cover besar memakai `resources/views/components/exercise-cover.blade.php` (rasio 16:9 `aspect-video`, `object-cover object-center`, fallback ikon dumbbell); `exercise-thumbnail` tetap dipakai untuk thumbnail kecil (tabel admin dan riwayat latihan).
+- Navigasi pengguna: menu **Gerakan** di sidebar desktop, tautan **Semua Gerakan** di drawer akun mobile, dan tab **Jelajahi** di bottom nav mobile; tombol **Semua Gerakan** juga ada di header dashboard dan rekomendasi.
+- Gambar cover besar memakai `resources/views/components/exercise-cover.blade.php` (rasio 16:9 `aspect-video`, `object-cover object-center`, fallback ilustrasi per kategori `Kekuatan`/`Kardio`/`Keseimbangan` dengan ikon + gradien, shimmer saat gambar dimuat, dan fallback otomatis bila gambar gagal dimuat); `exercise-thumbnail` tetap dipakai untuk thumbnail kecil (tabel admin dan riwayat latihan).
+
+### Penyempurnaan UI Tahap 1 (tanpa fitur baru)
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /jelajahi` (`explore`) | `explore` | tidak ada | Hub navigasi mobile di dalam grup `auth,active` (bisa diakses pengguna aktif termasuk yang belum onboarding, sama seperti `/exercises`). Empat kartu pintasan: Rekomendasi Latihan (disarankan), Semua Gerakan, Panduan Nutrisi, Riwayat Latihan. Preview: `/_preview/explore`. |
+
+Catatan Tahap 1:
+- **Bottom nav mobile pengguna** kini 5 tab: Home (`/dashboard`), Program (`/programs`), Jelajahi (`/jelajahi`), Progres (`/progress`), Profil (`/profile`), dengan ikon + label. Tab **Jelajahi** tetap aktif di halaman `/jelajahi`, `/exercises`, `/exercises/{id}`, `/recommendations`, `/nutrition`, dan `/workout-logs`. Drawer akun mobile tetap tersedia untuk info akun dan tautan Semua Gerakan.
+- **Kartu "Lanjutkan Latihan"** menjadi aksi utama di dashboard (di atas 4 kartu statistik): memakai `$todayPlan`/`$activePlan`, menampilkan ringkasan hari ini + 7 hari latihan minggu ini (`$progress['workout_days_this_week']`). Kartu **Program Hari Ini** tidak lagi menampilkan tombol **Mulai Latihan** kedua; tombol utama hanya ada di kartu ini. Saat `$todayPlan` null, kartu Program Hari Ini disembunyikan dan fokus tetap pada satu aksi di kartu hero.
+- **`x-exercise-cover`**: fallback per kategori (`Kekuatan` hijau/emerald + dumbbell, `Kardio` oranye/amber + activity, `Keseimbangan` biru/sky + target; kategori lain memakai placeholder umum). Gambar memakai shimmer `skeleton-shimmer` saat dimuat dan otomatis menampilkan fallback (`data-exercise-fallback`) bila gambar gagal dimuat.
+- **Indikator navigasi**: `resources/js/page-transition.js` (diimpor dari `app.js`) menampilkan bilah progres tipis `#page-progress` saat pengguna mengeklik tautan internal; dimatikan untuk `target="_blank"`, unduhan, tautan eksternal/hash, dan `prefers-reduced-motion`. Tidak mengubah perilaku back/forward browser.
+- **Konsistensi kartu**: `x-card` dan `x-page-header` memakai `min-w-0` pada judul agar judul panjang tidak mendorong layout di layar sempit.
+- Seluruh alur lama (mulai sesi, catat berat, filter, pagination) tetap sama; tidak ada fitur baru seperti pencatatan beban per set, favorit, atau pengingat jadwal.
 
 ## Fase 12 - Admin panel (views)
 

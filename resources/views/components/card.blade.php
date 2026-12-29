@@ -7,7 +7,7 @@
 <div {{ $attributes->merge(['class' => 'bg-white rounded-card shadow-card border border-slate-100']) }}>
     @if ($title)
         <div class="flex items-start justify-between gap-3 @if ($padding !== 'p-0') {{ 'p-5 sm:p-6 pb-0' }} @endif">
-            <div>
+            <div class="min-w-0">
                 <h2 class="font-headline text-base sm:text-lg font-bold text-navy">{{ $title }}</h2>
                 @if ($subtitle)
                     <p class="mt-0.5 text-xs sm:text-sm text-muted">{{ $subtitle }}</p>

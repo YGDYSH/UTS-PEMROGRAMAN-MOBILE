@@ -11,10 +11,11 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 
 ## Checklist global (berlaku semua halaman)
 
-- [ ] Tidak ada horizontal page scroll di 375px, 768px, dan 1280px (`document.documentElement.scrollWidth <= window.innerWidth`).
+- [ ] Tidak ada horizontal page scroll di 360px, 768px, dan 1440px (`document.documentElement.scrollWidth <= window.innerWidth`).
 - [ ] Tabel berada di dalam kontainer `overflow-x-auto` dan bisa digeser horizontal tanpa mendorong layout halaman.
 - [ ] Semua tombol, tautan, input, select, checkbox/radio (area label), dan ikon aksi memiliki target sentuh minimal 44×44px.
-- [ ] Navigasi mobile pengguna memakai bottom tab bar; navigasi admin mobile memakai 6 tab; landing memakai tombol hamburger dengan menu yang bisa dibuka/tutup.
+- [ ] Navigasi mobile pengguna memakai bottom tab bar 5 tab (Home, Program, Jelajahi, Progres, Profil) dengan ikon + label; navigasi admin mobile memakai 6 tab; landing memakai tombol hamburger dengan menu yang bisa dibuka/tutup.
+- [ ] Bilah progres navigasi tipis di atas halaman muncul saat tautan internal diklik dan tidak tampil saat `prefers-reduced-motion`.
 - [ ] Hanya ada satu `<h1>` visible per halaman.
 - [ ] Semua input/select/textarea memiliki label atau `aria-label`; gambar memiliki `alt`.
 - [ ] Fokus keyboard terlihat (`focus-visible` ring/outline) pada tombol, tautan, input, tab, dan modal.
@@ -46,15 +47,16 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 | Halaman / URL | Yang diperiksa | State / Catatan |
 | --- | --- | --- |
 | Onboarding `/_preview/onboarding` | 4 langkah: data diri, kondisi, target, ringkasan; tombol `Keluar` dengan loading; `x-bmi-note` pada hasil BMI; `x-health-disclaimer` pada langkah kondisi; navigasi langkah | Validasi per langkah; tombol lanjut/kembali ≥44px; tidak overflow di 375px |
-| Dashboard `/_preview/dashboard` | Ringkasan, program aktif, jadwal, saran/evaluasi, CTA `Catat sekarang`/`Lihat evaluasi lengkap` | `?empty=1` empty state; `?rest=1` tampilan saran/istirahat |
+| Dashboard `/_preview/dashboard` | Kartu hero `Lanjutkan Latihan` dengan satu CTA utama `Mulai Latihan`, ringkasan minggu ini (7 hari), 4 kartu statistik, `Program Hari Ini`, saran, grafik | `?empty=1` belum ada program (tombol `Buat Program`); `?rest=1` hari istirahat; pastikan hanya ada satu tombol `Mulai Latihan` di halaman |
+| Jelajahi `/_preview/explore` | 4 kartu pintasan (Rekomendasi Latihan, Semua Gerakan, Panduan Nutrisi, Riwayat Latihan), tab `Jelajahi` aktif di bottom nav | Tidak overflow di 360px; kartu bisa diketuk ke halaman tujuan |
 | Profil `/_preview/profile` | Tab Data Diri, Tujuan, Alat, Kondisi, Akun; form update data diri, tujuan, alat, kondisi, password; tombol `Hitung Ulang di Kalkulator BMI`; `x-bmi-note` di kartu BMI; `x-health-disclaimer` di form kondisi; hapus akun via modal | ID input unik (tidak ada duplikat `id="password"`); error validasi inline; modal hapus meminta password dan memakai loading |
 | Program latihan `/_preview/programs`, `/create`, `/edit`, `/show` | Daftar/kartu program, pencarian/filter, menu aksi, form nama/hari/gerakan/stepper set-repetisi-istirahat, tombol `Buat Program Otomatis`, konfirmasi hapus | Empty state; stepper dan select unit ≥44px; submit program memakai spinner; validasi nama/hari/gerakan tampil |
 | Sesi latihan `/_preview/programs/session` | Timer, daftar gerakan, tombol set selesai, timer istirahat, modal `Selesaikan Latihan?`, tombol `Selesai & Simpan Latihan` | Form finish memakai spinner/disabled; peringatan sebelum meninggalkan halaman hanya muncul setelah sesi berjalan; tidak overflow di 375px |
 | Riwayat latihan `/_preview/workout-logs` | Daftar sesi, ringkasan durasi/gerakan, aksi edit/hapus, pagination | Empty state; modal edit/hapus berfungsi dan memakai loading |
 | Progres `/_preview/progress` | Tab berat badan & olahraga, grafik, form catat berat, edit/hapus catatan berat, `x-health-disclaimer` | Empty state; grafik tampil tanpa error console; modal edit/hapus memakai loading |
 | Rekomendasi `/_preview/recommendations` | Filter, daftar gerakan, filter aktif, tombol reset, pagination, kartu bergambar cover besar terpusat, tautan detail di kartu & daftar tersembunyi | `?empty=1` empty state; chip filter target ≥44px; gambar tidak pecah |
-| Semua Gerakan `/_preview/exercises` | Filter pencarian/level/otot, grid kartu cover besar 16:9 terpusat, badge level/status/kategori, tombol detail, pagination | Tidak overflow di 375/768/1280; reset filter berfungsi; empty state saat pencarian kosong |
-| Detail Gerakan `/_preview/exercises/show` | Cover besar terpusat, badge, deskripsi, langkah Cara Melakukan bernomor, setelan latihan, alat, kondisi, tombol Tambah ke Program | Gerakan nonaktif tetap bisa diakses + peringatan; tautan Tambah ke Program mengarah ke form program; tidak overflow di 375px |
+| Semua Gerakan `/_preview/exercises` | Filter pencarian/level/otot, grid kartu cover besar 16:9 terpusat, badge level/status/kategori, tombol detail, pagination; placeholder ilustrasi berbeda per kategori (`Ilustrasi Kekuatan`/`Kardio`/`Keseimbangan`) saat gambar tidak ada | Tidak overflow di 360/768/1440; reset filter berfungsi; empty state saat pencarian kosong |
+| Detail Gerakan `/_preview/exercises/show` | Cover besar terpusat, badge, deskripsi, langkah Cara Melakukan bernomor, setelan latihan, alat, kondisi, tombol Tambah ke Program | Gerakan nonaktif tetap bisa diakses + peringatan; tautan Tambah ke Program mengarah ke form program; tidak overflow di 360px; gambar gagal muat menampilkan fallback |
 | Nutrisi `/_preview/nutrition` | Panduan nutrisi, target kalori/makro, daftar makanan, `x-health-disclaimer` | `?empty=1` empty state; tabel/daftar tidak overflow di 375px |
 
 ## Alur Admin

@@ -79,6 +79,15 @@ class ProgressService
         // 5. Streak perhitungan
         $streak = $profile?->streak_count ?? 0;
 
+        $workoutDaysThisWeek = WorkoutLog::where('user_id', $user->id)
+            ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
+            ->where('completed', true)
+            ->pluck('created_at')
+            ->map(fn ($date) => strtolower(\Carbon\Carbon::parse($date)->format('D')))
+            ->unique()
+            ->values()
+            ->all();
+
         return [
             'current_weight' => $latestWeight,
             'initial_weight' => $initialWeight,
@@ -88,6 +97,7 @@ class ProgressService
             'streak' => $streak,
             'workouts_this_week' => $workoutsThisWeek,
             'planned_days_count' => $plannedDaysCount ?: 3,
+            'workout_days_this_week' => $workoutDaysThisWeek,
             'weight_chart' => [
                 'labels' => $weightChartLabels,
                 'data' => $weightChartData,

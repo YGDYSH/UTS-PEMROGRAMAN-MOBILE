@@ -88,6 +88,17 @@
     $streak = (int) ($progress['streak'] ?? $profile?->streak_count ?? 0);
     $workoutsThisWeekRaw = $progress['workouts_this_week'] ?? null;
     $workoutsThisWeek = is_numeric($workoutsThisWeekRaw) ? (int) $workoutsThisWeekRaw : 0;
+    $workoutDaysThisWeek = array_values(array_map('strtolower', (array) ($progress['workout_days_this_week'] ?? [])));
+    $weekDayMap = [
+        'mon' => 'Sen',
+        'tue' => 'Sel',
+        'wed' => 'Rab',
+        'thu' => 'Kam',
+        'fri' => 'Jum',
+        'sat' => 'Sab',
+        'sun' => 'Min',
+    ];
+    $todayKey = strtolower(\Carbon\Carbon::now()->format('D'));
     $plannedDaysCountRaw = $progress['planned_days_count'] ?? null;
     $plannedDaysCount = is_numeric($plannedDaysCountRaw) ? (int) $plannedDaysCountRaw : 0;
     $hasPlanContext = $activePlan !== null || $workoutsThisWeek > 0;
@@ -239,6 +250,128 @@
             </div>
         </section>
 
+        {{-- KARTU LANJUTKAN LATIHAN (satu aksi utama di dashboard) --}}
+        <section aria-label="Lanjutkan latihan"
+            class="relative overflow-hidden rounded-card border border-emerald-900/10 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white shadow-card p-5 sm:p-6">
+            <div class="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" aria-hidden="true"></div>
+            <div class="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-primary/30 blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:items-center">
+                <div class="lg:col-span-7 min-w-0">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
+                        <x-icon name="play" class="w-3.5 h-3.5" />
+                        Lanjutkan Latihan
+                    </span>
+
+                    @if ($todayPlan)
+                        <h2 class="mt-2 font-headline text-xl sm:text-2xl font-extrabold leading-tight">
+                            {{ $todayPlan->name }}
+                        </h2>
+                        <p class="mt-1.5 text-sm text-emerald-50/90 leading-relaxed">
+                            @if ($planItems->isNotEmpty())
+                                Program hari ini siap dijalankan. {{ $planItems->count() }} gerakan &middot; &plusmn; {{ $estimatedMinutes }} menit &middot; {{ $totalSets }} set.
+                            @else
+                                Program hari ini belum punya gerakan. Tambahkan dulu agar bisa mulai latihan.
+                            @endif
+                        </p>
+                        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                            @if ($planItems->isNotEmpty())
+                                <x-button href="{{ route('programs.session', $todayPlan) }}" variant="white" size="lg" class="w-full sm:w-auto">
+                                    <x-icon name="play" class="w-5 h-5" />
+                                    Mulai Latihan
+                                </x-button>
+                                <a href="{{ route('programs.show', $todayPlan) }}"
+                                    class="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-button border border-white/30 bg-white/10 text-white font-headline font-semibold text-base sm:text-sm hover:bg-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-800">
+                                    <x-icon name="list" class="w-4 h-4" />
+                                    Lihat Program
+                                </a>
+                            @else
+                                <x-button href="{{ route('programs.edit', $todayPlan) }}" variant="white" size="lg" class="w-full sm:w-auto">
+                                    <x-icon name="pencil" class="w-4 h-4" />
+                                    Edit Program
+                                </x-button>
+                            @endif
+                        </div>
+                    @elseif ($activePlan)
+                        <h2 class="mt-2 font-headline text-xl sm:text-2xl font-extrabold leading-tight">
+                            Hari istirahat untuk latihan terstruktur
+                        </h2>
+                        <p class="mt-1.5 text-sm text-emerald-50/90 leading-relaxed">
+                            Hari ini bukan jadwal <span class="font-semibold text-white">{{ $activePlan->name }}</span>.
+                            Kamu tetap bisa jalan santai atau peregangan ringan agar tubuh tetap segar.
+                        </p>
+                        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                            <x-button href="{{ route('programs.show', $activePlan) }}" variant="white" size="lg" class="w-full sm:w-auto">
+                                <x-icon name="dumbbell" class="w-4 h-4" />
+                                Lihat Program
+                            </x-button>
+                            <a href="{{ route('programs.index') }}"
+                                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-button border border-white/30 bg-white/10 text-white font-headline font-semibold text-base sm:text-sm hover:bg-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-800">
+                                Semua Program
+                            </a>
+                        </div>
+                    @else
+                        <h2 class="mt-2 font-headline text-xl sm:text-2xl font-extrabold leading-tight">
+                            Belum ada program latihan
+                        </h2>
+                        <p class="mt-1.5 text-sm text-emerald-50/90 leading-relaxed">
+                            Buat program pertamamu agar latihan harianmu terarah dan mudah dilanjutkan.
+                        </p>
+                        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                            <x-button href="{{ route('programs.create') }}" variant="white" size="lg" class="w-full sm:w-auto">
+                                <x-icon name="plus" class="w-4 h-4" />
+                                Buat Program
+                            </x-button>
+                            <a href="{{ route('programs.index') }}"
+                                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-button border border-white/30 bg-white/10 text-white font-headline font-semibold text-base sm:text-sm hover:bg-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-800">
+                                Lihat Program
+                            </a>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Minggu ini</p>
+                            <p class="text-[11px] text-emerald-50/90">{{ $workoutsThisWeek }} sesi selesai</p>
+                        </div>
+                        <ol class="mt-3 grid grid-cols-7 gap-1.5" aria-label="Hari latihan minggu ini">
+                            @foreach ($weekDayMap as $dayKey => $dayLabel)
+                                @php
+                                    $dayDone = in_array($dayKey, $workoutDaysThisWeek, true);
+                                    $dayIsToday = $dayKey === $todayKey;
+                                @endphp
+                                <li class="flex flex-col items-center gap-1">
+                                    <span class="text-[10px] font-semibold {{ $dayIsToday ? 'text-white' : 'text-emerald-100/80' }}">{{ $dayLabel }}</span>
+                                    <span @class([
+                                            'w-8 h-8 rounded-full flex items-center justify-center border text-[11px] font-bold',
+                                            'bg-white text-emerald-800 border-white' => $dayDone,
+                                            'bg-white/5 text-emerald-100/70 border-white/25' => ! $dayDone && ! $dayIsToday,
+                                            'bg-white/10 text-white border-white ring-2 ring-white/30' => ! $dayDone && $dayIsToday,
+                                        ])
+                                        aria-label="{{ $dayLabel }} {{ $dayDone ? 'sudah latihan' : 'belum latihan' }}{{ $dayIsToday ? ', hari ini' : '' }}">
+                                        @if ($dayDone)
+                                            <x-icon name="check" class="w-3.5 h-3.5" />
+                                        @else
+                                            <span aria-hidden="true">&middot;</span>
+                                        @endif
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ol>
+                        <p class="mt-2.5 text-[11px] text-emerald-50/80 leading-relaxed">
+                            @if (count($workoutDaysThisWeek) > 0)
+                                Mantap! Kamu sudah meluangkan waktu untuk bergerak minggu ini.
+                            @else
+                                Belum ada sesi tercatat minggu ini. Mulai dari yang ringan saja.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         {{-- 4 KARTU STATISTIK (2x2 di mobile) --}}
         <section aria-label="Ringkasan statistik" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <x-stat-card label="BMI" :value="$bmiValue ?? '—'" :tone="$bmiStatTone">
@@ -268,6 +401,7 @@
 
         {{-- PROGRAM HARI INI + SARAN PENYESUAIAN --}}
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            @if ($todayPlan)
             <div class="lg:col-span-7">
                 <x-card title="Program Hari Ini" subtitle="Latihan terjadwal yang siap kamu jalankan"
                     padding="p-4 sm:p-6" class="h-full">
@@ -386,15 +520,9 @@
                                 @endforeach
                             </ul>
 
-                            <div class="mt-4">
-                                <x-button href="{{ route('programs.session', $todayPlan) }}" variant="primary" size="lg" class="w-full">
-                                    <x-icon name="play" class="w-5 h-5" />
-                                    Mulai Latihan
-                                </x-button>
-                                <p class="mt-2 text-center text-[11px] text-muted leading-relaxed">
-                                    Timer istirahat, penanda set selesai, dan pencatatan sesi tersedia di halaman latihan.
-                                </p>
-                            </div>
+                            <p class="mt-4 text-center text-[11px] text-muted leading-relaxed">
+                                Timer istirahat dan penanda set selesai tersedia saat kamu memulai sesi dari kartu <span class="font-semibold text-navy">Lanjutkan Latihan</span> di atas.
+                            </p>
                         @else
                             <x-empty-state icon="dumbbell" title="Program ini belum punya gerakan"
                                 text="Tambahkan minimal satu gerakan ke program agar bisa mulai latihan hari ini."
@@ -444,8 +572,9 @@
                     @endif
                 </x-card>
             </div>
+            @endif
 
-            <div class="lg:col-span-5">
+            <div class="{{ $todayPlan ? 'lg:col-span-5' : 'lg:col-span-12' }}">
                 <div>
                     <x-card title="Saran Penyesuaian"
                         :subtitle="$goalLabel ? 'Untuk tujuan: ' . $goalLabel : 'Berdasarkan catatan progresmu'"
@@ -660,17 +789,10 @@
                             text="Selesaikan sesi pertamamu agar grafik konsistensi mingguan mulai terisi."
                             class="border-0 shadow-none p-4 sm:p-6">
                             <x-slot:actions>
-                                @if ($todayPlan)
-                                    <x-button href="{{ route('programs.session', $todayPlan) }}" variant="primary" size="md">
-                                        <x-icon name="play" class="w-4 h-4" />
-                                        Mulai Latihan
-                                    </x-button>
-                                @else
-                                    <x-button href="{{ route('programs.index') }}" variant="primary" size="md">
-                                        <x-icon name="dumbbell" class="w-4 h-4" />
-                                        Lihat Program
-                                    </x-button>
-                                @endif
+                                <x-button href="{{ route('programs.index') }}" variant="primary" size="md">
+                                    <x-icon name="dumbbell" class="w-4 h-4" />
+                                    Lihat Program
+                                </x-button>
                                 <x-button href="{{ url('/workout-logs') }}" variant="outline" size="md">
                                     Riwayat Latihan
                                 </x-button>

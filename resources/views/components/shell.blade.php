@@ -9,6 +9,7 @@
     <x-site-head :title="$title" />
 </head>
 <body class="bg-surface text-navy font-sans antialiased">
+<div id="page-progress" class="page-progress" aria-hidden="true"></div>
 <div class="min-h-screen bg-surface text-navy font-sans antialiased"
     x-data="{ drawerOpen: false }">
 
@@ -42,6 +43,13 @@
             $tabs = [
                 ['label' => 'Home', 'href' => url('/dashboard'), 'icon' => 'home', 'match' => 'dashboard'],
                 ['label' => 'Program', 'href' => url('/programs'), 'icon' => 'dumbbell', 'match' => 'programs'],
+                [
+                    'label' => 'Jelajahi',
+                    'href' => url('/jelajahi'),
+                    'icon' => 'compass',
+                    'match' => 'explore',
+                    'matches' => ['explore', 'exercises', 'recommendations', 'nutrition', 'workout-logs'],
+                ],
                 ['label' => 'Progres', 'href' => url('/progress'), 'icon' => 'bar-chart', 'match' => 'progress'],
                 ['label' => 'Profil', 'href' => url('/profile'), 'icon' => 'user', 'match' => 'profile'],
             ];
@@ -50,9 +58,23 @@
 
         $isAdminMode = $mode === 'admin';
         $activePath = preg_replace('#^_preview/#', '', trim(request()->path(), '/'));
-        $isActive = fn (array $item) => $item['match'] === 'admin'
-            ? $activePath === 'admin'
-            : ($activePath === $item['match'] || str_starts_with($activePath, $item['match'] . '/') || str_starts_with($activePath, $item['match']));
+        $isActive = function (array $item) use ($activePath): bool {
+            if ($item['match'] === 'admin') {
+                return $activePath === 'admin';
+            }
+
+            $targets = $item['matches'] ?? [$item['match']];
+
+            foreach ($targets as $target) {
+                if ($activePath === $target
+                    || str_starts_with($activePath, $target . '/')
+                    || str_starts_with($activePath, $target)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
     @endphp
 
     {{-- SIDEBAR DESKTOP (navy) --}}
@@ -142,6 +164,7 @@
                     {{-- Toolbar atas (avatar + tombol keluar) --}}
                     <div class="hidden sm:block text-xs text-muted">{{ $pageTitle ?? '' }}</div>
                     <button type="button" x-on:click="drawerOpen = !drawerOpen"
+                        x-bind:aria-expanded="drawerOpen ? 'true' : 'false'" aria-controls="account-drawer"
                         class="lg:hidden w-11 h-11 rounded-xl flex items-center justify-center text-navy hover:bg-slate-100 transition"
                         aria-label="Info akun">
                         <span class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-headline font-bold text-sm">
@@ -174,7 +197,7 @@
         </header>
 
         {{-- Info akun mobile drawer --}}
-        <div x-cloak x-show="drawerOpen" x-on:click.outside="drawerOpen = false"
+        <div id="account-drawer" x-cloak x-show="drawerOpen" x-on:click.outside="drawerOpen = false"
             class="lg:hidden fixed top-16 inset-x-0 z-20 bg-white border-b border-slate-100 shadow-soft">
             <div class="p-4 space-y-3">
                 <div class="flex items-center gap-3">
@@ -232,7 +255,7 @@
     {{-- BOTTOM TAB BAR MOBILE --}}
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-100 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
         aria-label="{{ $isAdminMode ? 'Navigasi admin mobile' : 'Navigasi utama mobile' }}">
-        <div class="{{ $isAdminMode ? 'grid grid-cols-3 sm:grid-cols-6' : 'grid grid-cols-4 max-w-lg mx-auto' }}">
+        <div class="{{ $isAdminMode ? 'grid grid-cols-3 sm:grid-cols-6' : 'grid grid-cols-5 max-w-lg mx-auto' }}">
             @foreach ($tabs as $tab)
                 <a href="{{ $tab['href'] }}"
                     @class([

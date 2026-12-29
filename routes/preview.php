@@ -251,7 +251,18 @@ $previewExerciseLibrary = function () use ($previewExercise): array {
         ],
     ];
 
-    $all = collect($base)->map(fn ($row) => $previewExercise($row))->values();
+    $categoryById = [
+        3 => 'Keseimbangan',
+        4 => 'Kardio',
+        11 => 'Keseimbangan',
+        14 => 'Kardio',
+    ];
+
+    $all = collect($base)->map(function ($row) use ($previewExercise, $categoryById) {
+        $row['category'] = $categoryById[$row['id']] ?? 'Kekuatan';
+
+        return $previewExercise($row);
+    })->values();
     $safeIds = [1, 2, 3, 4, 5];
     $excludedMeta = [
         6 => ['is_conflict' => true, 'exclude_reason' => 'Hindari: nyeri lutut parah'],
@@ -487,6 +498,7 @@ $previewProgressData = function (bool $empty = false) use ($previewPlans): array
             'streak' => 0,
             'workouts_this_week' => 0,
             'planned_days_count' => 3,
+            'workout_days_this_week' => [],
             'weight_chart' => ['labels' => [], 'data' => [], 'target' => 0.0],
             'workout_chart' => ['labels' => [], 'data' => []],
             'evaluation' => [
@@ -620,6 +632,7 @@ $previewProgressData = function (bool $empty = false) use ($previewPlans): array
         'streak' => 5,
         'workouts_this_week' => $workoutsThisWeek,
         'planned_days_count' => 3,
+        'workout_days_this_week' => ['mon', 'wed', 'sat'],
         'weight_chart' => [
             'labels' => $weightChartLabels,
             'data' => $weightChartData,
@@ -1190,7 +1203,14 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
         return view('progress', compact('user', 'profile', 'progress', 'bodyLogs', 'workoutLogs'));
     })->name('preview.progress');
 
-    // FRONTEND-PREVIEW — Phase 10: dashboard pengguna dengan data dummy.
+    // FRONTEND-PREVIEW - Pusat navigasi Jelajahi (akses cepat fitur pendukung mobile).
+    Route::get('/explore', function () use ($previewLogin) {
+        $previewLogin();
+
+        return view('explore');
+    })->name('preview.explore');
+
+    // FRONTEND-PREVIEW - Phase 10: dashboard pengguna dengan data dummy.
     // Coba ?empty=1 untuk pengguna baru tanpa data, atau ?rest=1 untuk hari tanpa jadwal latihan.
     Route::get('/dashboard', function () use ($previewLogin, $previewProgressData, $previewPlans) {
         $previewLogin();
