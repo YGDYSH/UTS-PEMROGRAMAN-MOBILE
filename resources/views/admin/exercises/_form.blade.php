@@ -22,8 +22,8 @@
     $difficultyOptions = ['beginner' => 'Pemula', 'intermediate' => 'Menengah', 'advanced' => 'Lanjut'];
     $initialDifficulty = old('difficulty', $exercise->difficulty ?? 'beginner');
     $initialActive = (bool) old('is_active', $exercise->is_active ?? true);
-    $existingImageUrl = ($isEdit && ! empty($exercise->image_path))
-        ? asset('storage/' . ltrim((string) $exercise->image_path, '/'))
+    $existingImageUrl = ($isEdit && ! empty($exercise->image_url))
+        ? $exercise->image_url
         : '';
 @endphp
 

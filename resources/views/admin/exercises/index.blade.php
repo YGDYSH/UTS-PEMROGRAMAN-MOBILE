@@ -109,8 +109,8 @@
                                 <tr class="hover:bg-slate-50/60 transition-colors align-top">
                                     <td class="py-3.5 px-4">
                                         <div class="flex items-start gap-3 min-w-0">
-                                            @if (! empty($exercise->image_path))
-                                                <img src="{{ asset('storage/' . ltrim($exercise->image_path, '/')) }}"
+                                            @if ($exercise->image_url)
+                                                <img src="{{ $exercise->image_url }}"
                                                     alt="Gambar gerakan {{ $exercise->name ?? '' }}"
                                                     class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-50">
                                             @else

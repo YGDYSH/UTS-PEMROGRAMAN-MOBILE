@@ -46,8 +46,8 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div class="lg:col-span-8 min-w-0 space-y-5">
                     <section class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden">
-                        @if (! empty($exercise->image_path))
-                            <img src="{{ asset('storage/' . ltrim((string) $exercise->image_path, '/')) }}"
+                        @if ($exercise->image_url)
+                            <img src="{{ $exercise->image_url }}"
                                 alt="Gambar gerakan {{ $exercise->name ?? '' }}"
                                 class="w-full max-h-72 object-cover border-b border-slate-100 bg-slate-50">
                         @else

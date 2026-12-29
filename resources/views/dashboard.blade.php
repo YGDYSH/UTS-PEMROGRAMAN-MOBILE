@@ -335,9 +335,19 @@
                                     @php $exercise = $item->exercise ?? null; @endphp
                                     <li class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
                                         <div class="flex items-start gap-3">
-                                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-primary-dark flex items-center justify-center font-headline font-bold text-xs shrink-0">
-                                                {{ $loop->iteration }}
-                                            </span>
+                                            @if ($exercise?->image_url)
+                                                <div class="relative shrink-0">
+                                                    <img src="{{ $exercise->image_url }}"
+                                                        alt="Gambar gerakan {{ $exercise->name ?? 'Latihan' }}" loading="lazy"
+                                                        class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white">
+                                                    <span class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-bold text-[10px]"
+                                                        aria-hidden="true">{{ $loop->iteration }}</span>
+                                                </div>
+                                            @else
+                                                <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-primary-dark flex items-center justify-center font-headline font-bold text-xs shrink-0">
+                                                    {{ $loop->iteration }}
+                                                </span>
+                                            @endif
                                             <div class="flex-1 min-w-0">
                                                 <div class="flex flex-wrap items-center justify-between gap-1.5">
                                                     <p class="font-semibold text-sm text-navy leading-snug">

@@ -131,6 +131,11 @@ export default function programForm(config = null) {
             return ex ? ex.name : 'Belum ada gerakan dipilih';
         },
 
+        selectedExerciseImage(item) {
+            const ex = this.findExercise(item.exercise_id);
+            return ex?.image_url || '';
+        },
+
         selectedExerciseMeta(item) {
             const ex = this.findExercise(item.exercise_id);
             if (!ex) return 'Cari dan pilih gerakan dari daftar di bawah.';

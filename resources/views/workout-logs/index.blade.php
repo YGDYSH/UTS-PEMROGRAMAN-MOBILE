@@ -174,8 +174,14 @@
                                                         @endif
                                                     </p>
                                                     @if ($log->exercise?->name)
-                                                        <p class="mt-1 text-xs text-slate-600 inline-flex items-center gap-1">
-                                                            <x-icon name="dumbbell" class="w-3.5 h-3.5 text-muted" />
+                                                        <p class="mt-1 text-xs text-slate-600 inline-flex items-center gap-1.5">
+                                                            @if ($log->exercise->image_url)
+                                                                <img src="{{ $log->exercise->image_url }}"
+                                                                    alt="Gambar gerakan {{ $log->exercise->name }}" loading="lazy"
+                                                                    class="w-8 h-8 rounded-lg object-cover border border-slate-200 bg-slate-50">
+                                                            @else
+                                                                <x-icon name="dumbbell" class="w-3.5 h-3.5 text-muted" />
+                                                            @endif
                                                             {{ $log->exercise->name }}
                                                         </p>
                                                     @endif

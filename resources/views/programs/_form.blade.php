@@ -17,6 +17,7 @@
             'id' => $exercise->id,
             'name' => $exercise->name ?? 'Latihan',
             'primary_muscle' => $exercise->primary_muscle ?? 'Full Body',
+            'image_url' => $exercise->image_url ?? null,
             'difficulty' => $exercise->difficulty ?? 'beginner',
             'required_tools' => $requiredTools,
             'contraindicated' => $contraindicated,
@@ -338,6 +339,14 @@
                             </div>
                         </div>
 
+                        <template x-if="selectedExerciseImage(item)">
+                            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                <img :src="selectedExerciseImage(item)"
+                                    :alt="'Gambar gerakan ' + selectedExerciseName(item)"
+                                    class="w-full h-36 sm:h-44 object-cover">
+                            </div>
+                        </template>
+
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-5">
                                 <label :for="'exercise-search-' + item.key" class="block mb-1.5 text-xs font-medium text-navy">Cari Gerakan</label>
@@ -501,14 +510,21 @@
                     $schemeText = $schemeSets . ' set x ' . $schemeReps . ' repetisi';
                 @endphp
                 <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <div class="min-w-0">
-                        <p class="text-sm font-semibold text-navy leading-snug">{{ $exercise['name'] }}</p>
-                        <p class="text-[11px] text-muted mt-0.5">{{ $exercise['primary_muscle'] }}</p>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <x-badge :tone="$difficultyTones[$exercise['difficulty']] ?? 'green'">
-                                {{ $difficultyLabels[$exercise['difficulty']] ?? ucfirst((string) $exercise['difficulty']) }}
-                            </x-badge>
-                            <span class="text-[11px] text-slate-600">{{ $schemeText }}</span>
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        @if (! empty($exercise['image_url']))
+                            <img src="{{ $exercise['image_url'] }}"
+                                alt="Gambar gerakan {{ $exercise['name'] }}" loading="lazy"
+                                class="w-10 h-10 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
+                        @endif
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-navy leading-snug">{{ $exercise['name'] }}</p>
+                            <p class="text-[11px] text-muted mt-0.5">{{ $exercise['primary_muscle'] }}</p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <x-badge :tone="$difficultyTones[$exercise['difficulty']] ?? 'green'">
+                                    {{ $difficultyLabels[$exercise['difficulty']] ?? ucfirst((string) $exercise['difficulty']) }}
+                                </x-badge>
+                                <span class="text-[11px] text-slate-600">{{ $schemeText }}</span>
+                            </div>
                         </div>
                     </div>
                     <button type="button"

@@ -319,9 +319,7 @@
                                     <div class="p-4 sm:p-5 flex-1 flex flex-col">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="flex items-start gap-3 min-w-0">
-                                                <span class="w-11 h-11 rounded-xl bg-primary/10 text-primary-dark flex items-center justify-center shrink-0">
-                                                    <x-icon name="dumbbell" class="w-5 h-5" />
-                                                </span>
+                                                <x-exercise-thumbnail :exercise="$exercise" size="w-14 h-14 sm:w-16 sm:h-16" icon-size="w-5 h-5" />
                                                 <div class="min-w-0">
                                                     <h3 class="font-headline font-bold text-navy text-base leading-snug">
                                                         {{ $exercise->name ?? 'Latihan' }}
@@ -420,10 +418,7 @@
                             <div class="rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5
                                 {{ $isConflict ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200 bg-slate-50/70' }}">
                                 <div class="flex items-start gap-3 min-w-0">
-                                    <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0
-                                        {{ $isConflict ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-600' }}">
-                                        <x-icon :name="$isConflict ? 'shield' : 'dumbbell'" class="w-4 h-4" />
-                                    </span>
+                                    <x-exercise-thumbnail :exercise="$exercise" size="w-10 h-10" rounded="rounded-lg" icon-size="w-4 h-4" />
                                     <div class="min-w-0">
                                         <p class="font-semibold text-sm text-navy leading-snug">{{ $exercise->name ?? 'Latihan' }}</p>
                                         <p class="mt-0.5 text-[11px] text-muted">

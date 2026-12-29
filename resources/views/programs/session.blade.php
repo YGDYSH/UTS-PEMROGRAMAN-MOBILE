@@ -17,6 +17,7 @@
             'instructions' => $exercise?->instructions ?? '',
             'description' => $exercise?->description ?? '',
             'primary_muscle' => $exercise?->primary_muscle ?? 'Full Body',
+            'image_url' => $exercise?->image_url,
             'sets' => (int) ($item->sets ?? 1),
             'reps' => (int) ($item->reps ?? 1),
             'rest_seconds' => (int) ($item->rest_seconds ?? 0),
@@ -152,6 +153,15 @@
                             </x-badge>
                         </div>
                     </div>
+
+                    {{-- GAMBAR GERAKAN --}}
+                    <template x-if="currentExercise?.image_url">
+                        <div class="overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
+                            <img :src="currentExercise.image_url"
+                                :alt="'Gambar gerakan ' + (currentExercise.name || 'latihan')"
+                                class="w-full aspect-[16/9] object-cover">
+                        </div>
+                    </template>
 
                     {{-- PETUNJUK GERAKAN --}}
                     <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 sm:p-5 space-y-2">

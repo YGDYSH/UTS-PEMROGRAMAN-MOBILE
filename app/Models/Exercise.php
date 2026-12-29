@@ -54,4 +54,19 @@ class Exercise extends Model
     {
         return $query->where('is_active', true);
     }
+
+    /**
+     * URL publik gambar gerakan (lewat symlink public/storage).
+     * Null bila gerakan belum punya gambar.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        $path = trim((string) ($this->image_path ?? ''));
+
+        if ($path === '') {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
+    }
 }

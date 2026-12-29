@@ -177,9 +177,19 @@
                         $contraindicated = array_values((array) ($exercise?->contraindicated ?? []));
                     @endphp
                     <article class="bg-white rounded-card border border-slate-100 shadow-card p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
-                        <span class="w-10 h-10 rounded-xl bg-primary/10 text-primary-dark flex items-center justify-center font-headline font-extrabold text-sm shrink-0">
-                            {{ $index + 1 }}
-                        </span>
+                        @if ($exercise?->image_url)
+                            <div class="relative shrink-0">
+                                <img src="{{ $exercise->image_url }}"
+                                    alt="Gambar gerakan {{ $exercise->name ?? 'Latihan' }}" loading="lazy"
+                                    class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-200 bg-slate-50">
+                                <span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-extrabold text-[10px]"
+                                    aria-hidden="true">{{ $index + 1 }}</span>
+                            </div>
+                        @else
+                            <span class="w-10 h-10 rounded-xl bg-primary/10 text-primary-dark flex items-center justify-center font-headline font-extrabold text-sm shrink-0">
+                                {{ $index + 1 }}
+                            </span>
+                        @endif
 
                         <div class="flex-1 min-w-0 space-y-2.5">
                             <div class="flex flex-wrap items-start justify-between gap-2">
