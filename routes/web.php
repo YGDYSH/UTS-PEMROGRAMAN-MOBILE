@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminQuoteController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\BodyLogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\NutritionController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::patch('/conditions', [ProfileController::class, 'updateConditions'])->name('conditions.update');
         Route::patch('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
     });
+
+    // Katalog & Detail Gerakan (bisa diakses semua pengguna aktif)
+    Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
+    Route::get('/exercises/{exercise}', [ExerciseController::class, 'show'])->name('exercises.show');
 });
 
 // ─────────────────────────────────────────────

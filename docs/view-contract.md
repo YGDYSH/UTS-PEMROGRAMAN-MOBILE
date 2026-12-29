@@ -23,6 +23,8 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 | `/_preview/programs/show` | `programs.show` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 7 — detail program. |
 | `/_preview/programs/session` | `programs.session` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 8 — sesi latihan interaktif (termasuk gerakan unit `detik`). |
 | `/_preview/workout-logs` | `workout-logs.index` | `$logs` (paginator dummy), `$plans` (dummy) | FRONTEND-PREVIEW Phase 8 — riwayat latihan; coba `?month=2026-11` untuk filter bulan dan `?month=2020-01` untuk empty state. |
+| `/_preview/exercises` | `exercises.index` | `$exercises` (paginator dummy), `$search`, `$level`, `$muscle`, `$muscleOptions` | Katalog semua gerakan untuk pengguna dengan filter, pencarian, dan pagination. |
+| `/_preview/exercises/show` | `exercises.show` | `$exercise` (dummy dari `$previewExerciseLibrary`) | Detail lengkap satu gerakan (gambar besar, deskripsi, langkah, setelan, alat, kondisi). |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
 
@@ -208,6 +210,17 @@ Catatan Phase 11:
 - Tab menu diimplementasikan dengan `role="tablist"`/`role="tab"`/`role="tabpanel"` + `x-show`, tombol tab tinggi ≥44px (57px di 375px); akordeon tips memakai tombol 56px dan membuka satu tip sekaligus; tidak ada horizontal scroll di 375/768/1280 dan tidak ada error console.
 - `programs/_form.blade.php` mendapat prefill `?add_exercise=`/`?exercise=` (dipakai modal rekomendasi) dan banner status; tidak mengubah kontrak request POST/PUT program yang sudah ada.
 
+### Katalog & detail gerakan pengguna
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /exercises` (`exercises.index`) | `exercises.index` | `$exercises` (`LengthAwarePaginator` 9 `Exercise` + `withQueryString()`), `$search`, `$level`, `$muscle`, `$muscleOptions` (Collection nama otot unik). | Terbuka untuk semua pengguna aktif (middleware `auth,active`, termasuk yang belum onboarding). Filter GET `search` (nama/otot/kategori/deskripsi), `level` (`beginner\|intermediate\|advanced`), `muscle`; urut status aktif lalu nama. Kartu grid dengan cover besar 16:9 terpusat (`x-exercise-cover`), badge level/status/kategori, deskripsi ringkas, alat, estimasi menit, tombol **Lihat Detail**; empty state + reset; pagination. Preview: `/_preview/exercises`. |
+| `GET /exercises/{exercise}` (`exercises.show`) | `exercises.show` | `$exercise` (`Exercise`, tanpa filter status aktif). | Detail lengkap semua gerakan termasuk yang `is_active=false` (badge/peringatan Nonaktif): cover besar 16:9 terpusat, badge level/kategori/status, deskripsi, **Cara Melakukan** bernomor, setelan latihan (durasi, set default, repetisi default, kategori), alat yang dibutuhkan, kondisi yang perlu dihindari, tombol **Tambah ke Program** (`programs.create?exercise={id}`) dan tautan rekomendasi. Preview: `/_preview/exercises/show`. |
+
+- Tautan ke detail gerakan ditambahkan di kartu rekomendasi, daftar "Disembunyikan", daftar gerakan hari ini di dashboard, daftar latihan di detail program, sesi latihan (`detail_url` di config JSON, buka tab baru), form program (`detail_url` di config `programForm`, preview cover + tautan), dan riwayat latihan.
+- Navigasi pengguna: menu **Gerakan** di sidebar desktop dan tautan **Semua Gerakan** di drawer akun mobile; tombol **Semua Gerakan** juga ada di header dashboard dan rekomendasi.
+- Gambar cover besar memakai `resources/views/components/exercise-cover.blade.php` (rasio 16:9 `aspect-video`, `object-cover object-center`, fallback ikon dumbbell); `exercise-thumbnail` tetap dipakai untuk thumbnail kecil (tabel admin dan riwayat latihan).
+
 ## Fase 12 - Admin panel (views)
 
 Belum ada file `/design/admin-*.*` di repo, jadi seluruh halaman admin mengikuti design system BugarKu dan memakai layout `<x-admin-layout :title="...">` (membungkus `<x-app-layout mode="admin">`).
@@ -235,7 +248,7 @@ Catatan Fase 12:
 - Grafik admin memakai modul yang sama `resources/js/charts.js` (`initCharts` membaca `#admin-charts-config` dan membuat grafik garis `createRegistrationChart` dengan tooltip "<n> pengguna baru"); tidak ada PHP di dalam JS.
 - Form tambah/edit seluruh resource memakai `@csrf`, `@method` untuk non-POST, `old()`, error inline `@error`, dan tombol submit `<x-submit-button>` dengan spinner/disabled via Alpine `loading`; semua aksi hapus memakai `<x-confirm-delete>` dan tabel dibungkus `overflow-x-auto`.
 - Semua teks berbahasa Indonesia dan tanggal ditulis manual dengan array bulan/hari Indonesia (tidak bergantung locale).
-- **Gambar gerakan:** `Exercise::image_url` (accessor) mengubah `image_path` disk `public` menjadi URL `asset('storage/...')` dan bernilai `null` bila kosong. Komponen `resources/views/components/exercise-thumbnail.blade.php` menampilkan gambar atau fallback ikon dumbbell; dipakai di halaman admin (index/show/form), rekomendasi, dashboard, detail program, form program, sesi latihan (`image_url` di config JSON), dan riwayat latihan. Server/deploy wajib menjalankan `php artisan storage:link` agar `/storage/...` dapat diakses; `public/storage` tidak dilacak Git.
+- **Gambar gerakan:** `Exercise::image_url` (accessor) mengubah `image_path` disk `public` menjadi URL `asset('storage/...')` dan bernilai `null` bila kosong. Komponen `resources/views/components/exercise-cover.blade.php` menampilkan cover besar 16:9 terpusat (gambar atau fallback ikon dumbbell) untuk kartu nama gerakan di katalog, detail gerakan, rekomendasi, dashboard, detail program, sesi latihan, dan form program; `resources/views/components/exercise-thumbnail.blade.php` tetap dipakai untuk thumbnail kecil di tabel admin dan riwayat latihan. Server/deploy wajib menjalankan `php artisan storage:link` agar `/storage/...` dapat diakses; `public/storage` tidak dilacak Git.
 
 Catatan Fase 13:
 - **Responsive & tap target:** seluruh halaman diaudit otomatis pada 375/768/1280 (49 URL x 3 lebar = 147 pemeriksaan) tanpa horizontal page scroll, tanpa tabel di luar `overflow-x-auto`, dan target sentuh interaktif minimal 44px. Ukuran `x-button` (`xs`/`sm`/`md`/`lg`) dinaikkan ke `min-h-11`/`min-h-12`; tautan navbar/footer/breadcrumb/auth, hamburger, stepper (`h-12`), select unit, slider BMI (`h-11`), file input admin, dan tombol logout dinaikkan ke 44px. Navigasi mobile user tetap bottom tab bar; landing memakai hamburger `w-11 h-11`.

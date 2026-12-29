@@ -82,22 +82,38 @@ class ExerciseImageDisplayTest extends TestCase
             'sort_order' => 1,
         ]);
 
+        $detailUrl = route('exercises.show', $exercise);
+
         $this->actingAs($user)->get(route('recommendations'))
             ->assertOk()
-            ->assertSee($imageUrl, false);
+            ->assertSee($imageUrl, false)
+            ->assertSee($detailUrl, false);
         $this->actingAs($user)->get(route('programs.show', $plan))
             ->assertOk()
-            ->assertSee($imageUrl, false);
+            ->assertSee($imageUrl, false)
+            ->assertSee($detailUrl, false);
         $this->actingAs($user)->get(route('programs.edit', $plan))
             ->assertOk()
-            ->assertSee('contoh-gerakan.jpg', false);
+            ->assertSee('contoh-gerakan.jpg', false)
+            ->assertSee($detailUrl, false);
         $this->actingAs($user)->get(route('programs.session', $plan))
             ->assertOk()
             ->assertSee('image_url', false)
+            ->assertSee('detail_url', false)
             ->assertSee('contoh-gerakan.jpg', false);
         $this->actingAs($user)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee($imageUrl, false);
+            ->assertSee($imageUrl, false)
+            ->assertSee($detailUrl, false);
+
+        $this->actingAs($user)->get(route('exercises.index'))
+            ->assertOk()
+            ->assertSee($imageUrl, false)
+            ->assertSee($detailUrl, false);
+        $this->actingAs($user)->get($detailUrl)
+            ->assertOk()
+            ->assertSee($imageUrl, false)
+            ->assertSee('Cable Tricep Pushdown');
     }
 
     public function test_exercise_without_image_has_null_image_url(): void

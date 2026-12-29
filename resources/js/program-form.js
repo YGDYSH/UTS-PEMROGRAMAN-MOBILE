@@ -136,6 +136,11 @@ export default function programForm(config = null) {
             return ex?.image_url || '';
         },
 
+        selectedExerciseDetailUrl(item) {
+            const ex = this.findExercise(item.exercise_id);
+            return ex?.detail_url || '';
+        },
+
         selectedExerciseMeta(item) {
             const ex = this.findExercise(item.exercise_id);
             if (!ex) return 'Cari dan pilih gerakan dari daftar di bawah.';

@@ -46,6 +46,7 @@ export default function workoutSession(config = null) {
                     description: ex.description || '',
                     primary_muscle: ex.primary_muscle || 'Full Body',
                     image_url: ex.image_url || '',
+                    detail_url: ex.detail_url || '',
                     sets,
                     reps: Math.min(100, Math.max(1, toInt(ex.reps, 12))),
                     rest_seconds: Math.min(300, Math.max(0, toInt(ex.rest_seconds, 0))),

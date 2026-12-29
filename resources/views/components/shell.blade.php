@@ -32,6 +32,7 @@
             $menu = [
                 ['label' => 'Dashboard', 'href' => url('/dashboard'), 'icon' => 'home', 'match' => 'dashboard'],
                 ['label' => 'Program', 'href' => url('/programs'), 'icon' => 'dumbbell', 'match' => 'programs'],
+                ['label' => 'Gerakan', 'href' => url('/exercises'), 'icon' => 'list', 'match' => 'exercises'],
                 ['label' => 'Riwayat', 'href' => url('/workout-logs'), 'icon' => 'activity', 'match' => 'workout-logs'],
                 ['label' => 'Progres', 'href' => url('/progress'), 'icon' => 'bar-chart', 'match' => 'progress'],
                 ['label' => 'Rekomendasi', 'href' => url('/recommendations'), 'icon' => 'target', 'match' => 'recommendations'],
@@ -193,6 +194,13 @@
                         </button>
                     </form>
                 </div>
+                @if ($mode !== 'admin')
+                    <a href="{{ url('/exercises') }}"
+                        class="min-h-11 px-3 rounded-button border border-slate-200 bg-slate-50 text-sm font-semibold text-navy inline-flex items-center gap-2 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <x-icon name="list" class="w-4 h-4" />
+                        Semua Gerakan
+                    </a>
+                @endif
                 @if ($mode !== 'admin' && $isAdminActor)
                     <a href="{{ url('/admin') }}"
                         class="min-h-11 px-3 rounded-button border border-slate-200 bg-slate-50 text-sm font-semibold text-navy inline-flex items-center gap-2 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">

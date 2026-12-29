@@ -174,7 +174,8 @@
                                                         @endif
                                                     </p>
                                                     @if ($log->exercise?->name)
-                                                        <p class="mt-1 text-xs text-slate-600 inline-flex items-center gap-1.5">
+                                                        <a href="{{ route('exercises.show', $log->exercise) }}" target="_blank" rel="noopener"
+                                                            class="mt-1 inline-flex items-center gap-1.5 min-h-11 text-xs text-slate-600 hover:text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg">
                                                             @if ($log->exercise->image_url)
                                                                 <img src="{{ $log->exercise->image_url }}"
                                                                     alt="Gambar gerakan {{ $log->exercise->name }}" loading="lazy"
@@ -182,8 +183,9 @@
                                                             @else
                                                                 <x-icon name="dumbbell" class="w-3.5 h-3.5 text-muted" />
                                                             @endif
-                                                            {{ $log->exercise->name }}
-                                                        </p>
+                                                            <span>{{ $log->exercise->name }}</span>
+                                                            <x-icon name="chevron-right" class="w-3.5 h-3.5 text-muted" />
+                                                        </a>
                                                     @endif
                                                 </div>
                                             </div>

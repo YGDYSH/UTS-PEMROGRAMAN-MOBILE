@@ -52,7 +52,9 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 | Sesi latihan `/_preview/programs/session` | Timer, daftar gerakan, tombol set selesai, timer istirahat, modal `Selesaikan Latihan?`, tombol `Selesai & Simpan Latihan` | Form finish memakai spinner/disabled; peringatan sebelum meninggalkan halaman hanya muncul setelah sesi berjalan; tidak overflow di 375px |
 | Riwayat latihan `/_preview/workout-logs` | Daftar sesi, ringkasan durasi/gerakan, aksi edit/hapus, pagination | Empty state; modal edit/hapus berfungsi dan memakai loading |
 | Progres `/_preview/progress` | Tab berat badan & olahraga, grafik, form catat berat, edit/hapus catatan berat, `x-health-disclaimer` | Empty state; grafik tampil tanpa error console; modal edit/hapus memakai loading |
-| Rekomendasi `/_preview/recommendations` | Filter, daftar gerakan, filter aktif, tombol reset, pagination | `?empty=1` empty state; chip filter target ≥44px |
+| Rekomendasi `/_preview/recommendations` | Filter, daftar gerakan, filter aktif, tombol reset, pagination, kartu bergambar cover besar terpusat, tautan detail di kartu & daftar tersembunyi | `?empty=1` empty state; chip filter target ≥44px; gambar tidak pecah |
+| Semua Gerakan `/_preview/exercises` | Filter pencarian/level/otot, grid kartu cover besar 16:9 terpusat, badge level/status/kategori, tombol detail, pagination | Tidak overflow di 375/768/1280; reset filter berfungsi; empty state saat pencarian kosong |
+| Detail Gerakan `/_preview/exercises/show` | Cover besar terpusat, badge, deskripsi, langkah Cara Melakukan bernomor, setelan latihan, alat, kondisi, tombol Tambah ke Program | Gerakan nonaktif tetap bisa diakses + peringatan; tautan Tambah ke Program mengarah ke form program; tidak overflow di 375px |
 | Nutrisi `/_preview/nutrition` | Panduan nutrisi, target kalori/makro, daftar makanan, `x-health-disclaimer` | `?empty=1` empty state; tabel/daftar tidak overflow di 375px |
 
 ## Alur Admin

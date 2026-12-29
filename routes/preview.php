@@ -1271,6 +1271,46 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
         return view('recommendations', $previewRecommendationData());
     })->name('preview.recommendations');
 
+    // FRONTEND-PREVIEW — Katalog semua gerakan dan halaman detail gerakan untuk pengguna.
+    Route::get('/exercises', function () use ($previewLogin, $previewExerciseLibrary) {
+        $previewLogin();
+        $search = trim((string) request('search', ''));
+        $level = trim((string) request('level', ''));
+        $muscle = trim((string) request('muscle', ''));
+        $all = $previewExerciseLibrary()['all'];
+        $filtered = $all
+            ->when($search !== '', fn ($items) => $items->filter(fn ($exercise) => stripos((string) ($exercise->name ?? ''), $search) !== false
+                || stripos((string) ($exercise->primary_muscle ?? ''), $search) !== false
+                || stripos((string) ($exercise->category ?? ''), $search) !== false))
+            ->when($level !== '', fn ($items) => $items->filter(fn ($exercise) => (string) ($exercise->difficulty ?? '') === $level))
+            ->when($muscle !== '', fn ($items) => $items->filter(fn ($exercise) => (string) ($exercise->primary_muscle ?? '') === $muscle))
+            ->values();
+        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage('page');
+        $perPage = 9;
+        $exercises = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered->forPage($currentPage, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+        $muscleOptions = $all
+            ->map(fn ($exercise) => trim((string) ($exercise->primary_muscle ?? '')))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('exercises.index', compact('exercises', 'search', 'level', 'muscle', 'muscleOptions'));
+    })->name('preview.exercises');
+
+    Route::get('/exercises/show', function () use ($previewLogin, $previewExerciseLibrary) {
+        $previewLogin();
+        $exercise = $previewExerciseLibrary()['all']->first();
+
+        return view('exercises.show', compact('exercise'));
+    })->name('preview.exercises.show');
+
     // FRONTEND-PREVIEW — Phase 11: panduan nutrisi dengan target kalori & makro dari profil dummy.
     // Coba ?empty=1 untuk data profil kosong, atau ?goal=build_muscle|stamina|maintain.
     Route::get('/nutrition', function () use ($previewLogin, $previewNutritionData) {

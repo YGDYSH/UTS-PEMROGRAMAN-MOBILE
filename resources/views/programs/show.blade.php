@@ -175,31 +175,38 @@
                         $exercise = $item->exercise ?? null;
                         $tools = array_values((array) ($exercise?->required_tools ?? []));
                         $contraindicated = array_values((array) ($exercise?->contraindicated ?? []));
+                        $exerciseName = $exercise?->name ?? 'Latihan Kustom';
+                        $detailUrl = $exercise ? route('exercises.show', $exercise) : null;
                     @endphp
-                    <article class="bg-white rounded-card border border-slate-100 shadow-card p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
-                        @if ($exercise?->image_url)
-                            <div class="relative shrink-0">
-                                <img src="{{ $exercise->image_url }}"
-                                    alt="Gambar gerakan {{ $exercise->name ?? 'Latihan' }}" loading="lazy"
-                                    class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-200 bg-slate-50">
-                                <span class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-extrabold text-[10px]"
+                    <article class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden">
+                        <div class="p-4 sm:p-6 pb-0">
+                            <div class="relative w-full max-w-2xl mx-auto">
+                                @if ($detailUrl)
+                                    <a href="{{ $detailUrl }}"
+                                        class="block rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                        aria-label="Lihat detail gerakan {{ $exerciseName }}">
+                                        <x-exercise-cover :exercise="$exercise" ratio="aspect-video"
+                                            class="group-hover:border-primary/50 transition" />
+                                    </a>
+                                @else
+                                    <x-exercise-cover :exercise="$exercise" ratio="aspect-video" />
+                                @endif
+                                <span class="absolute top-3 left-3 w-8 h-8 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-extrabold text-xs shadow-sm"
                                     aria-hidden="true">{{ $index + 1 }}</span>
                             </div>
-                        @else
-                            <span class="w-10 h-10 rounded-xl bg-primary/10 text-primary-dark flex items-center justify-center font-headline font-extrabold text-sm shrink-0">
-                                {{ $index + 1 }}
-                            </span>
-                        @endif
+                        </div>
 
-                        <div class="flex-1 min-w-0 space-y-2.5">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <h3 class="font-headline font-bold text-navy text-base leading-snug">
-                                        {{ $exercise?->name ?? 'Latihan Kustom' }}
-                                    </h3>
-                                    <p class="text-xs text-muted mt-0.5">{{ $exercise?->primary_muscle ?? 'Full Body' }}</p>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5">
+                        <div class="p-4 sm:p-6 pt-4 space-y-3">
+                            <div class="flex flex-col items-center text-center gap-2">
+                                <h3 class="font-headline font-bold text-navy text-base sm:text-lg leading-snug">
+                                    @if ($detailUrl)
+                                        <a href="{{ $detailUrl }}" class="hover:text-primary-dark transition">{{ $exerciseName }}</a>
+                                    @else
+                                        {{ $exerciseName }}
+                                    @endif
+                                </h3>
+                                <p class="text-xs text-muted">{{ $exercise?->primary_muscle ?? 'Full Body' }}</p>
+                                <div class="flex flex-wrap justify-center gap-1.5">
                                     <x-badge tone="navy">
                                         {{ $item->sets }} set &times; {{ $item->reps }} {{ $item->unit }}
                                     </x-badge>
@@ -216,7 +223,7 @@
 
                             @if ($exercise)
                                 @if (! empty($tools) || ! empty($contraindicated))
-                                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <div class="flex flex-wrap justify-center gap-1.5 text-[11px]">
                                         @foreach ($tools as $tool)
                                             <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600">
                                                 <x-icon name="dumbbell" class="w-3 h-3" />
@@ -237,11 +244,18 @@
                                 @endif
 
                                 @if ($exercise->instructions)
-                                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5 text-xs text-slate-600 leading-relaxed">
+                                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5 sm:p-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
                                         <p class="font-semibold text-navy mb-1">Cara melakukan</p>
-                                        <p>{{ $exercise->instructions }}</p>
+                                        <p class="whitespace-pre-line">{{ $exercise->instructions }}</p>
                                     </div>
                                 @endif
+
+                                <div class="flex justify-center pt-1">
+                                    <x-button href="{{ $detailUrl }}" variant="outline" size="sm">
+                                        <x-icon name="eye" class="w-4 h-4" />
+                                        Lihat Detail Lengkap
+                                    </x-button>
+                                </div>
                             @endif
                         </div>
                     </article>

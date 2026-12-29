@@ -18,6 +18,7 @@
             'name' => $exercise->name ?? 'Latihan',
             'primary_muscle' => $exercise->primary_muscle ?? 'Full Body',
             'image_url' => $exercise->image_url ?? null,
+            'detail_url' => $exercise->id !== null ? route('exercises.show', $exercise) : null,
             'difficulty' => $exercise->difficulty ?? 'beginner',
             'required_tools' => $requiredTools,
             'contraindicated' => $contraindicated,
@@ -340,10 +341,21 @@
                         </div>
 
                         <template x-if="selectedExerciseImage(item)">
-                            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                                <img :src="selectedExerciseImage(item)"
-                                    :alt="'Gambar gerakan ' + selectedExerciseName(item)"
-                                    class="w-full h-36 sm:h-44 object-cover">
+                            <div class="mx-auto w-full max-w-md space-y-1.5">
+                                <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    <img :src="selectedExerciseImage(item)"
+                                        :alt="'Gambar gerakan ' + selectedExerciseName(item)"
+                                        class="w-full aspect-video object-cover object-center">
+                                </div>
+                                <template x-if="selectedExerciseDetailUrl(item)">
+                                    <div class="flex justify-center">
+                                        <a :href="selectedExerciseDetailUrl(item)" target="_blank" rel="noopener"
+                                            class="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg text-xs font-semibold text-primary-dark hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                                            <x-icon name="eye" class="w-4 h-4" />
+                                            Lihat detail lengkap
+                                        </a>
+                                    </div>
+                                </template>
                             </div>
                         </template>
 
@@ -517,7 +529,14 @@
                                 class="w-10 h-10 rounded-lg object-cover border border-slate-200 bg-white shrink-0">
                         @endif
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-navy leading-snug">{{ $exercise['name'] }}</p>
+                            <p class="text-sm font-semibold text-navy leading-snug">
+                                @if (! empty($exercise['detail_url']))
+                                    <a href="{{ $exercise['detail_url'] }}" target="_blank" rel="noopener"
+                                        class="hover:text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded">{{ $exercise['name'] }}</a>
+                                @else
+                                    {{ $exercise['name'] }}
+                                @endif
+                            </p>
                             <p class="text-[11px] text-muted mt-0.5">{{ $exercise['primary_muscle'] }}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 <x-badge :tone="$difficultyTones[$exercise['difficulty']] ?? 'green'">

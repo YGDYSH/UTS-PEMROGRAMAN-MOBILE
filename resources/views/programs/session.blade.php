@@ -18,6 +18,7 @@
             'description' => $exercise?->description ?? '',
             'primary_muscle' => $exercise?->primary_muscle ?? 'Full Body',
             'image_url' => $exercise?->image_url,
+            'detail_url' => $exercise ? route('exercises.show', $exercise) : null,
             'sets' => (int) ($item->sets ?? 1),
             'reps' => (int) ($item->reps ?? 1),
             'rest_seconds' => (int) ($item->rest_seconds ?? 0),
@@ -159,7 +160,17 @@
                         <div class="overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
                             <img :src="currentExercise.image_url"
                                 :alt="'Gambar gerakan ' + (currentExercise.name || 'latihan')"
-                                class="w-full aspect-[16/9] object-cover">
+                                class="w-full aspect-video object-cover object-center">
+                        </div>
+                    </template>
+
+                    <template x-if="currentExercise?.detail_url">
+                        <div class="flex justify-center">
+                            <a :href="currentExercise.detail_url" target="_blank" rel="noopener"
+                                class="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-button text-xs sm:text-sm font-semibold text-primary-dark hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                                <x-icon name="eye" class="w-4 h-4" />
+                                Lihat detail lengkap gerakan
+                            </a>
                         </div>
                     </template>
 

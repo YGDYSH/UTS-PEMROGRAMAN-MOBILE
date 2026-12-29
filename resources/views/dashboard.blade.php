@@ -227,6 +227,10 @@
                         <x-icon name="flame" class="w-4 h-4" />
                         Streak {{ $streak }} hari
                     </span>
+                    <x-button href="{{ route('exercises.index') }}" variant="outline" size="md">
+                        <x-icon name="list" class="w-4 h-4" />
+                        Semua Gerakan
+                    </x-button>
                     <x-button href="{{ url('/progress?tab=berat') }}" variant="outline" size="md">
                         <x-icon name="plus" class="w-4 h-4" />
                         Catat Berat
@@ -330,40 +334,53 @@
                                 </div>
                             </div>
 
-                            <ul class="mt-3.5 space-y-2.5" aria-label="Daftar gerakan hari ini">
+                            <ul class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="Daftar gerakan hari ini">
                                 @foreach ($planItems as $item)
-                                    @php $exercise = $item->exercise ?? null; @endphp
-                                    <li class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                                        <div class="flex items-start gap-3">
-                                            @if ($exercise?->image_url)
-                                                <div class="relative shrink-0">
-                                                    <img src="{{ $exercise->image_url }}"
-                                                        alt="Gambar gerakan {{ $exercise->name ?? 'Latihan' }}" loading="lazy"
-                                                        class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white">
-                                                    <span class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-bold text-[10px]"
-                                                        aria-hidden="true">{{ $loop->iteration }}</span>
-                                                </div>
+                                    @php
+                                        $exercise = $item->exercise ?? null;
+                                        $exerciseName = $exercise?->name ?? 'Latihan Kustom';
+                                        $detailUrl = $exercise ? route('exercises.show', $exercise) : null;
+                                    @endphp
+                                    <li class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 flex flex-col">
+                                        <div class="relative w-full max-w-sm mx-auto">
+                                            @if ($detailUrl)
+                                                <a href="{{ $detailUrl }}"
+                                                    class="block rounded-xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                                    aria-label="Lihat detail gerakan {{ $exerciseName }}">
+                                                    <x-exercise-cover :exercise="$exercise" ratio="aspect-video" rounded="rounded-xl"
+                                                        icon-size="w-7 h-7" class="bg-white group-hover:border-primary/50 transition" />
+                                                </a>
                                             @else
-                                                <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-primary-dark flex items-center justify-center font-headline font-bold text-xs shrink-0">
-                                                    {{ $loop->iteration }}
-                                                </span>
+                                                <x-exercise-cover :exercise="$exercise" ratio="aspect-video" rounded="rounded-xl"
+                                                    icon-size="w-7 h-7" class="bg-white" />
                                             @endif
-                                            <div class="flex-1 min-w-0">
-                                                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                                                    <p class="font-semibold text-sm text-navy leading-snug">
-                                                        {{ $exercise?->name ?? 'Latihan Kustom' }}
-                                                    </p>
-                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-primary/20 text-[11px] font-bold text-primary-dark whitespace-nowrap">
-                                                        {{ (int) ($item->sets ?? 1) }} set × {{ (int) ($item->reps ?? 0) }} {{ $item->unit ?? 'repetisi' }}
-                                                    </span>
-                                                </div>
-                                                <p class="mt-1 text-[11px] text-muted">
-                                                    {{ $exercise?->primary_muscle ?? 'Latihan umum' }}
-                                                    @if (! empty($item->rest_seconds))
-                                                        · Istirahat {{ (int) $item->rest_seconds }} detik
-                                                    @endif
-                                                </p>
-                                            </div>
+                                            <span class="absolute top-2 left-2 w-6 h-6 rounded-full bg-primary text-white border-2 border-white flex items-center justify-center font-headline font-bold text-[10px]"
+                                                aria-hidden="true">{{ $loop->iteration }}</span>
+                                        </div>
+                                        <div class="mt-2.5 flex-1 flex flex-col items-center text-center">
+                                            <p class="font-semibold text-sm text-navy leading-snug">
+                                                @if ($detailUrl)
+                                                    <a href="{{ $detailUrl }}" class="hover:text-primary-dark transition">{{ $exerciseName }}</a>
+                                                @else
+                                                    {{ $exerciseName }}
+                                                @endif
+                                            </p>
+                                            <p class="mt-0.5 text-[11px] text-muted">
+                                                {{ $exercise?->primary_muscle ?? 'Latihan umum' }}
+                                                @if (! empty($item->rest_seconds))
+                                                    &middot; Istirahat {{ (int) $item->rest_seconds }} detik
+                                                @endif
+                                            </p>
+                                            <span class="mt-2 inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-primary/20 text-[11px] font-bold text-primary-dark whitespace-nowrap">
+                                                {{ (int) ($item->sets ?? 1) }} set × {{ (int) ($item->reps ?? 0) }} {{ $item->unit ?? 'repetisi' }}
+                                            </span>
+                                            @if ($detailUrl)
+                                                <a href="{{ $detailUrl }}"
+                                                    class="mt-1 inline-flex items-center gap-1 min-h-11 px-2 rounded-lg text-[11px] font-semibold text-primary-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                                                    <x-icon name="eye" class="w-3.5 h-3.5" />
+                                                    Lihat detail
+                                                </a>
+                                            @endif
                                         </div>
                                     </li>
                                 @endforeach
