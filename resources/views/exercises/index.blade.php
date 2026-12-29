@@ -197,7 +197,7 @@
                     <article class="relative bg-white rounded-card border border-slate-100 shadow-card overflow-hidden flex flex-col">
                         <x-favorite-button :exercise="$exercise"
                             :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)"
-                            class="absolute top-3 right-3 z-10 shadow-sm" />
+                            class="absolute top-3 right-3 z-20 shadow-sm" />
 
                         <div class="p-4 sm:p-5 flex-1 flex flex-col items-center text-center">
                             <a href="{{ $catalogUrl }}"
