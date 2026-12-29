@@ -385,6 +385,7 @@ $previewLogs = function () use ($previewPlans) {
             'exercise_id' => $data['exercise_id'] ?? null,
             'duration_minutes' => $data['duration_minutes'],
             'notes' => $data['notes'] ?? null,
+            'set_logs' => $data['set_logs'] ?? null,
             'completed' => $data['completed'] ?? true,
             'completed_at' => $date,
             'created_at' => $data['created_at'] ?? $date,
@@ -421,6 +422,28 @@ $previewLogs = function () use ($previewPlans) {
             'duration_minutes' => 32,
             'completed_at' => '2026-12-15 07:35:00',
             'notes' => 'Latihan pagi terasa ringan. Fokus menjaga punggung tetap netral saat wall push-up.',
+            'set_logs' => [
+                [
+                    'exercise_id' => 1,
+                    'name' => 'Wall Push-up',
+                    'unit' => 'repetisi',
+                    'sets' => [
+                        ['set' => 1, 'weight_kg' => null, 'reps' => 12],
+                        ['set' => 2, 'weight_kg' => null, 'reps' => 12],
+                        ['set' => 3, 'weight_kg' => null, 'reps' => 10],
+                    ],
+                ],
+                [
+                    'exercise_id' => 3,
+                    'name' => 'Bird-Dog',
+                    'unit' => 'detik',
+                    'sets' => [
+                        ['set' => 1, 'weight_kg' => null, 'reps' => 30],
+                        ['set' => 2, 'weight_kg' => null, 'reps' => 30],
+                        ['set' => 3, 'weight_kg' => null, 'reps' => 25],
+                    ],
+                ],
+            ],
         ]),
         $makeLog([
             'id' => 2,
@@ -428,6 +451,27 @@ $previewLogs = function () use ($previewPlans) {
             'duration_minutes' => 40,
             'completed_at' => '2026-12-12 18:10:00',
             'notes' => 'Beban dumbbell ringan, tambah 1 repetisi di set terakhir.',
+            'set_logs' => [
+                [
+                    'exercise_id' => 5,
+                    'name' => 'Dumbbell Shoulder Press',
+                    'unit' => 'repetisi',
+                    'sets' => [
+                        ['set' => 1, 'weight_kg' => 2, 'reps' => 10],
+                        ['set' => 2, 'weight_kg' => 2, 'reps' => 9],
+                        ['set' => 3, 'weight_kg' => 2.5, 'reps' => 8],
+                    ],
+                ],
+                [
+                    'exercise_id' => 2,
+                    'name' => 'Glute Bridge',
+                    'unit' => 'repetisi',
+                    'sets' => [
+                        ['set' => 1, 'weight_kg' => 0, 'reps' => 15],
+                        ['set' => 2, 'weight_kg' => 0, 'reps' => 15],
+                    ],
+                ],
+            ],
         ]),
         $makeLog([
             'id' => 3,

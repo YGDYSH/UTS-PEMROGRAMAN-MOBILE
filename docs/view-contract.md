@@ -236,6 +236,20 @@ Catatan Tahap 1:
 - **Konsistensi kartu**: `x-card` dan `x-page-header` memakai `min-w-0` pada judul agar judul panjang tidak mendorong layout di layar sempit.
 - Seluruh alur lama (mulai sesi, catat berat, filter, pagination) tetap sama; tidak ada fitur baru seperti pencatatan beban per set, favorit, atau pengingat jadwal.
 
+### Penyempurnaan Tahap 2 — catat beban/reps per set (opsional & ringkas)
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /programs/{plan}/session` (`programs.session`) | `programs.session` | `$plan` (sama seperti Phase 8) | Di bawah tombol set ada lipatan tertutup default **"Catat beban & reps (opsional)"** (atribut `aria-expanded`, target `#set-log-panel`). Tiap set punya input `Beban (kg)` dan `Reps`/`Detik` (44px), boleh dikosongkan. Set tetap bisa ditandai selesai tanpa mengisi apa pun; label tombol set yang selesai menampilkan ringkasan seperti `5 kg × 12 rep` bila diisi. |
+| `POST /workout-logs` (`workout-logs.store`) | redirect `progress` | — | Tambahan field opsional `set_logs` (JSON string dari hidden input di modal selesai): array grup `{exercise_id, name, unit: repetisi|detik, sets: [{set, weight_kg, reps}]}`. Nilai di luar batas dirapikan di `WorkoutLogStoreRequest::prepareForValidation` (maks 20 grup × 10 set, nama 120 karakter, `weight_kg` 0–500, `reps` 0–100); JSON rusak/kosong disimpan sebagai `null` tanpa menggagalkan simpan sesi. Form manual tidak mengirim `set_logs`. |
+| `PUT /workout-logs/{workout_log}` (`workout-logs.update`) | redirect `workout-logs.index` | — | Edit manual tidak menghapus `set_logs` yang sudah tersimpan (hanya diperbarui bila field dikirim). |
+| `GET /workout-logs` (`workout-logs.index`) | `workout-logs.index` | `$logs` (sama seperti Phase 8) | Bila log punya `set_logs`, tampil panel lipat `<details>` **"Catatan beban & reps (N set)"** berisi badge per set (`Set 1: 5 kg × 12 rep`, `30 dtk`, atau `Tanpa beban`). Log lama tanpa `set_logs` tampil seperti sebelumnya. |
+
+Catatan Tahap 2:
+- Kolom baru `workout_logs.set_logs` (JSON nullable) lewat migrasi `2026_12_29_000010_add_set_logs_to_workout_logs_table.php`; model `WorkoutLog` meng-cast `array` dan menyediakan `setLogGroups()` (defensif terhadap data lama) serta `formatSetEntry()`.
+- Data dummy preview `/_preview/workout-logs` menyertakan contoh 2 log dengan `set_logs` (repetisi dan detik, termasuk beban 0 dan desimal) dan 1 log tanpa `set_logs`.
+- Tidak ada menu/tab baru; seluruh fitur berada di alur sesi dan panel lipat di riwayat.
+
 ## Fase 12 - Admin panel (views)
 
 Belum ada file `/design/admin-*.*` di repo, jadi seluruh halaman admin mengikuti design system BugarKu dan memakai layout `<x-admin-layout :title="...">` (membungkus `<x-app-layout mode="admin">`).

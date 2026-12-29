@@ -52,6 +52,13 @@ export default function workoutSession(config = null) {
                     rest_seconds: Math.min(300, Math.max(0, toInt(ex.rest_seconds, 0))),
                     unit,
                     completedSets: Array.from({ length: sets }, () => false),
+                    // Catatan beban/reps per set (opsional, dibuka lewat tombol lipat).
+                    setEntries: Array.from({ length: sets }, (_, idx) => ({
+                        set: idx + 1,
+                        weight_kg: '',
+                        reps: '',
+                    })),
+                    logOpen: false,
                 };
             });
 
@@ -124,6 +131,84 @@ export default function workoutSession(config = null) {
 
         get isTimedExercise() {
             return !!this.currentExercise && this.currentExercise.unit === 'detik';
+        },
+
+        get hasSetLogs() {
+            return this.setLogsPayload.length > 0;
+        },
+
+        get loggedSetCount() {
+            return this.setLogsPayload.reduce((sum, group) => sum + group.sets.length, 0);
+        },
+
+        get setLogsPayload() {
+            return this.exercises
+                .map((ex) => ({
+                    exercise_id: ex.id ?? null,
+                    name: ex.name,
+                    unit: ex.unit,
+                    sets: ex.setEntries
+                        .map((entry, idx) => {
+                            const weight = entry.weight_kg === '' || entry.weight_kg === null || entry.weight_kg === undefined
+                                ? null
+                                : Number(entry.weight_kg);
+                            const reps = entry.reps === '' || entry.reps === null || entry.reps === undefined
+                                ? null
+                                : Math.round(Number(entry.reps));
+
+                            return {
+                                set: idx + 1,
+                                weight_kg: Number.isFinite(weight) && weight >= 0 ? Math.min(500, weight) : null,
+                                reps: Number.isFinite(reps) && reps >= 0 ? Math.min(100, reps) : null,
+                            };
+                        })
+                        .filter((entry) => entry.weight_kg !== null || entry.reps !== null),
+                }))
+                .filter((group) => group.sets.length > 0);
+        },
+
+        get setLogsJson() {
+            return JSON.stringify(this.setLogsPayload);
+        },
+
+        exerciseLogCount(ex) {
+            if (!ex) return 0;
+            return ex.setEntries.filter((entry) => {
+                const weight = entry.weight_kg === '' || entry.weight_kg === null ? null : Number(entry.weight_kg);
+                const reps = entry.reps === '' || entry.reps === null ? null : Number(entry.reps);
+                return (weight !== null && Number.isFinite(weight) && weight >= 0)
+                    || (reps !== null && Number.isFinite(reps) && reps >= 0);
+            }).length;
+        },
+
+        get currentExerciseLogCount() {
+            return this.exerciseLogCount(this.currentExercise);
+        },
+
+        formatWeight(value) {
+            return Number.isInteger(value) ? String(value) : value.toFixed(1).replace(/\.0$/, '');
+        },
+
+        setSummary(ex, setIndex) {
+            const entry = ex?.setEntries?.[setIndex];
+            if (!entry) return '';
+            const parts = [];
+            const rawWeight = entry.weight_kg;
+            const rawReps = entry.reps;
+            const weight = rawWeight === '' || rawWeight === null || rawWeight === undefined ? null : Number(rawWeight);
+            const reps = rawReps === '' || rawReps === null || rawReps === undefined ? null : Math.round(Number(rawReps));
+
+            if (weight !== null && Number.isFinite(weight) && weight > 0) {
+                parts.push(this.formatWeight(weight) + ' kg');
+            }
+            if (reps !== null && Number.isFinite(reps) && reps >= 0) {
+                parts.push(reps + (ex.unit === 'detik' ? ' dtk' : ' rep'));
+            }
+            if (!parts.length && weight !== null && Number.isFinite(weight) && weight === 0) {
+                return 'Tanpa beban';
+            }
+
+            return parts.join(' × ');
         },
 
         get elapsedLabel() {

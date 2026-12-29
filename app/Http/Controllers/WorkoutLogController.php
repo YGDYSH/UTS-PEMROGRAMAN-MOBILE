@@ -47,6 +47,7 @@ class WorkoutLogController extends Controller
             'exercise_id' => $validated['exercise_id'] ?? null,
             'duration_minutes' => $validated['duration_minutes'],
             'notes' => $validated['notes'] ?? null,
+            'set_logs' => $validated['set_logs'] ?? null,
             'completed' => $validated['completed'] ?? true,
             'completed_at' => now(),
         ]);
@@ -79,12 +80,19 @@ class WorkoutLogController extends Controller
 
         $validated = $request->validated();
 
-        $workoutLog->update([
+        $data = [
             'workout_plan_id' => $validated['workout_plan_id'] ?? null,
             'duration_minutes' => $validated['duration_minutes'],
             'notes' => $validated['notes'] ?? null,
             'completed' => $validated['completed'] ?? $workoutLog->completed,
-        ]);
+        ];
+
+        // Form edit manual tidak mengirim set_logs; pertahankan catatan beban/reps yang sudah ada.
+        if (array_key_exists('set_logs', $validated)) {
+            $data['set_logs'] = $validated['set_logs'];
+        }
+
+        $workoutLog->update($data);
 
         return redirect()->route('workout-logs.index')
             ->with('success', 'Catatan latihan berhasil diperbarui.');

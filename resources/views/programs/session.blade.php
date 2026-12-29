@@ -227,7 +227,7 @@
                         <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                             <template x-for="(done, setIndex) in (currentExercise?.completedSets ?? [])" :key="currentIndex + '-' + setIndex">
                                 <button type="button" x-on:click="completeSet(setIndex)" x-bind:disabled="done"
-                                    x-bind:aria-label="done ? 'Set ' + (setIndex + 1) + ' selesai' : 'Tandai set ' + (setIndex + 1) + ' selesai'"
+                                    x-bind:aria-label="done ? ('Set ' + (setIndex + 1) + ' selesai' + (setSummary(currentExercise, setIndex) ? ', ' + setSummary(currentExercise, setIndex) : '')) : 'Tandai set ' + (setIndex + 1) + ' selesai'"
                                     x-bind:class="done
                                         ? 'bg-primary border-primary text-white shadow-sm'
                                         : 'bg-white border-slate-200 text-navy hover:border-primary/60 hover:bg-primary/5'"
@@ -236,9 +236,56 @@
                                     <span class="w-5 h-5" x-show="done" x-cloak>
                                         <x-icon name="check" class="w-5 h-5" />
                                     </span>
-                                    <span class="text-[10px] font-semibold" x-text="done ? 'Selesai' : 'Set ' + (setIndex + 1)"></span>
+                                    <span class="text-[10px] font-semibold leading-tight text-center"
+                                        x-text="done ? (setSummary(currentExercise, setIndex) || 'Selesai') : 'Set ' + (setIndex + 1)"></span>
                                 </button>
                             </template>
+                        </div>
+
+                        {{-- CATAT BEBAN & REPS PER SET (OPSIONAL, LIPAT) --}}
+                        <div class="mt-3 rounded-xl border border-slate-200 bg-white">
+                            <button type="button" x-on:click="currentExercise.logOpen = !currentExercise.logOpen"
+                                x-bind:aria-expanded="currentExercise.logOpen ? 'true' : 'false'"
+                                aria-controls="set-log-panel"
+                                class="w-full min-h-11 px-3.5 py-2 flex items-center justify-between gap-2 text-left rounded-xl hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                                <span class="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-semibold text-navy">
+                                    <x-icon name="pencil" class="w-4 h-4 shrink-0 text-primary-dark" />
+                                    <span class="truncate">Catat beban &amp; reps <span x-show="currentExerciseLogCount === 0" class="font-normal text-muted">(opsional)</span></span>
+                                </span>
+                                <span class="flex items-center gap-2 shrink-0">
+                                    <span x-show="currentExerciseLogCount > 0" x-cloak
+                                        class="text-[11px] font-semibold text-primary-dark"
+                                        x-text="currentExerciseLogCount + ' terisi'"></span>
+                                    <x-icon name="chevron-down" class="w-4 h-4 text-muted transition-transform duration-200"
+                                        x-bind:class="currentExercise.logOpen ? 'rotate-180' : ''" />
+                                </span>
+                            </button>
+
+                            <div id="set-log-panel" x-show="currentExercise.logOpen" x-cloak
+                                class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-2.5">
+                                <p class="text-[11px] text-muted leading-relaxed">
+                                    Isi sesuai yang kamu lakukan. Boleh dikosongkan; set tetap tercatat selesai tanpa angka.
+                                </p>
+
+                                <template x-for="(entry, setIndex) in (currentExercise?.setEntries ?? [])" :key="currentIndex + '-entry-' + setIndex">
+                                    <div class="grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
+                                        <span class="text-xs font-bold text-navy">Set <span x-text="setIndex + 1"></span></span>
+                                        <label class="block min-w-0">
+                                            <span class="sr-only" x-text="'Beban dalam kg untuk set ' + (setIndex + 1)"></span>
+                                            <input type="number" inputmode="decimal" min="0" max="500" step="0.5"
+                                                x-model="entry.weight_kg" placeholder="Beban (kg)"
+                                                class="w-full h-11 px-3 text-sm text-navy rounded-lg bg-white border border-slate-300 transition placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                        </label>
+                                        <label class="block min-w-0">
+                                            <span class="sr-only" x-text="(currentExercise?.unit === 'detik' ? 'Detik' : 'Reps') + ' untuk set ' + (setIndex + 1)"></span>
+                                            <input type="number" inputmode="numeric" min="0" max="100" step="1"
+                                                x-model="entry.reps"
+                                                x-bind:placeholder="currentExercise?.unit === 'detik' ? 'Detik' : 'Reps'"
+                                                class="w-full h-11 px-3 text-sm text-navy rounded-lg bg-white border border-slate-300 transition placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                        </label>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
                         <p class="mt-3 text-[11px] sm:text-xs text-muted flex items-start gap-1.5 leading-relaxed">
@@ -322,6 +369,7 @@
                 <input type="hidden" name="workout_plan_id" value="{{ $plan->id }}">
                 <input type="hidden" name="duration_minutes" x-bind:value="durationMinutes">
                 <input type="hidden" name="completed" value="1">
+                <input type="hidden" name="set_logs" x-bind:value="setLogsJson">
 
                 @if ($errors->any())
                     <div class="rounded-xl border border-danger/30 bg-rose-50 px-3.5 py-3 text-xs text-rose-800" role="alert">
@@ -358,6 +406,12 @@
                         </p>
                     </div>
                 </div>
+
+                <p x-show="hasSetLogs" x-cloak
+                    class="flex items-start gap-2 rounded-xl bg-primary/5 border border-primary/15 px-3.5 py-2.5 text-xs text-primary-dark leading-relaxed">
+                    <x-icon name="check-circle" class="w-4 h-4 mt-0.5 shrink-0" />
+                    <span><span class="font-semibold" x-text="loggedSetCount"></span> set dengan beban/reps akan ikut tersimpan di riwayat latihan.</span>
+                </p>
 
                 <x-textarea name="notes" label="Catatan Latihan (opsional)" rows="3"
                     placeholder="Contoh: fokus pada teknik, napas stabil, energi cukup."
