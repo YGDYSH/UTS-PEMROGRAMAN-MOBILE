@@ -10,6 +10,7 @@ use App\Http\Controllers\BodyLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\ExploreController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\NutritionController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
@@ -54,6 +55,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Katalog & Detail Gerakan (bisa diakses semua pengguna aktif)
     Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
     Route::get('/exercises/{exercise}', [ExerciseController::class, 'show'])->name('exercises.show');
+    Route::post('/exercises/{exercise}/favorite', [FavoriteController::class, 'toggle'])->name('exercises.favorite');
 
     // Pusat navigasi "Jelajahi" untuk akses cepat fitur pendukung di mobile
     Route::get('/jelajahi', [ExploreController::class, 'index'])->name('explore');

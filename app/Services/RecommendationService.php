@@ -23,12 +23,7 @@ class RecommendationService
     {
         $exercisesCollection = $exercises instanceof Collection ? $exercises : collect($exercises);
 
-        $normalizedTools = collect($userTools)
-            ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
-            ->map(fn ($tool) => $this->normalizeToolName($tool))
-            ->values()
-            ->all();
-        $hasFullGym = in_array('gym lengkap', $normalizedTools) || in_array('gym', $normalizedTools);
+        [$normalizedTools, $hasFullGym] = $this->normalizeUserTools($userTools);
         $normalizedConditions = collect($userConditions)
             ->filter(fn ($condition) => is_string($condition) && trim($condition) !== '')
             ->map(fn ($condition) => strtolower(trim($condition)))
@@ -42,9 +37,6 @@ class RecommendationService
             $contraindications = collect($exercise->contraindicated ?? [])
                 ->filter(fn ($condition) => is_string($condition) && trim($condition) !== '')
                 ->map(fn ($condition) => strtolower(trim($condition)));
-            $requiredTools = collect($exercise->required_tools ?? [])
-                ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
-                ->map(fn ($tool) => strtolower(trim($tool)));
 
             // 1. Cek benturan kondisi sendi / cedera
             $conflictingConditions = $contraindications->filter(function ($cond) use ($normalizedConditions) {
@@ -60,21 +52,13 @@ class RecommendationService
             }
 
             // 2. Cek ketersediaan alat (mendukung alias/variasi penamaan, mis. "Dumbbell Ringan" vs "Dumbbell Ringan (1-3 kg)")
-            $missingTools = $requiredTools->reject(function ($tool) use ($normalizedTools, $hasFullGym) {
-                $baseTool = $this->normalizeToolName($tool);
-                if (in_array($baseTool, ['tanpa alat', 'bodyweight', 'none', ''])) {
-                    return true;
-                }
-                if ($hasFullGym) {
-                    return true;
-                }
-                foreach ($normalizedTools as $userTool) {
-                    if ($userTool === $baseTool || str_starts_with($userTool, $baseTool) || str_starts_with($baseTool, $userTool)) {
-                        return true;
-                    }
-                }
-                return false;
-            });
+            $missingTools = $this->missingToolsFor(
+                collect($exercise->required_tools ?? [])
+                    ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
+                    ->map(fn ($tool) => strtolower(trim($tool))),
+                $normalizedTools,
+                $hasFullGym
+            );
 
             if ($missingTools->isNotEmpty()) {
                 $excludedItem = clone $exercise;
@@ -93,6 +77,67 @@ class RecommendationService
             'safe' => $safe,
             'excluded' => $excluded,
         ];
+    }
+
+    /**
+     * Saring gerakan yang hanya membutuhkan alat milik pengguna (gerakan tanpa alat selalu lolos).
+     *
+     * @param iterable<Exercise>|Collection $exercises
+     * @param array<string> $userTools
+     */
+    public function filterByTools(iterable|Collection $exercises, array $userTools = []): Collection
+    {
+        $exercisesCollection = $exercises instanceof Collection ? $exercises : collect($exercises);
+        [$normalizedTools, $hasFullGym] = $this->normalizeUserTools($userTools);
+
+        return $exercisesCollection
+            ->filter(function ($exercise) use ($normalizedTools, $hasFullGym) {
+                $requiredTools = collect($exercise->required_tools ?? [])
+                    ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
+                    ->map(fn ($tool) => strtolower(trim($tool)));
+
+                return $this->missingToolsFor($requiredTools, $normalizedTools, $hasFullGym)->isEmpty();
+            })
+            ->values();
+    }
+
+    /**
+     * @param array<string> $userTools
+     * @return array{0: array<int, string>, 1: bool}
+     */
+    private function normalizeUserTools(array $userTools): array
+    {
+        $normalizedTools = collect($userTools)
+            ->filter(fn ($tool) => is_string($tool) && trim($tool) !== '')
+            ->map(fn ($tool) => $this->normalizeToolName($tool))
+            ->values()
+            ->all();
+        $hasFullGym = in_array('gym lengkap', $normalizedTools) || in_array('gym', $normalizedTools);
+
+        return [$normalizedTools, $hasFullGym];
+    }
+
+    /**
+     * @param Collection<int, string> $requiredTools
+     * @param array<int, string> $normalizedTools
+     */
+    private function missingToolsFor(Collection $requiredTools, array $normalizedTools, bool $hasFullGym): Collection
+    {
+        return $requiredTools->reject(function ($tool) use ($normalizedTools, $hasFullGym) {
+            $baseTool = $this->normalizeToolName($tool);
+            if (in_array($baseTool, ['tanpa alat', 'bodyweight', 'none', ''])) {
+                return true;
+            }
+            if ($hasFullGym) {
+                return true;
+            }
+            foreach ($normalizedTools as $userTool) {
+                if ($userTool === $baseTool || str_starts_with($userTool, $baseTool) || str_starts_with($baseTool, $userTool)) {
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     /**

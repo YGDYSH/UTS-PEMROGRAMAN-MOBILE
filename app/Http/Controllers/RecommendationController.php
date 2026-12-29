@@ -74,6 +74,7 @@ class RecommendationController extends Controller
         } catch (\Throwable $e) {}
 
         $userPlans = WorkoutPlan::where('user_id', $user->id)->get();
+        $favoriteIds = $user->favoriteExercises()->pluck('exercises.id')->map(fn ($id) => (int) $id)->all();
 
         $viewName = view()->exists('recommendations') ? 'recommendations' : 'dashboard';
         return view($viewName, [
@@ -84,6 +85,7 @@ class RecommendationController extends Controller
             'equipmentList' => $equipmentList,
             'conditionsList' => $conditionsList,
             'userPlans' => $userPlans,
+            'favoriteIds' => $favoriteIds,
         ]);
     }
 }

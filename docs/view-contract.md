@@ -23,8 +23,8 @@ Aturan: jika nama variabel dari controller berbeda dengan daftar di bawah,
 | `/_preview/programs/show` | `programs.show` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 7 — detail program. |
 | `/_preview/programs/session` | `programs.session` | `$plan` (dummy dengan `items.exercise`) | FRONTEND-PREVIEW Phase 8 — sesi latihan interaktif (termasuk gerakan unit `detik`). |
 | `/_preview/workout-logs` | `workout-logs.index` | `$logs` (paginator dummy), `$plans` (dummy) | FRONTEND-PREVIEW Phase 8 — riwayat latihan; coba `?month=2026-11` untuk filter bulan dan `?month=2020-01` untuk empty state. |
-| `/_preview/exercises` | `exercises.index` | `$exercises` (paginator dummy), `$search`, `$level`, `$muscle`, `$muscleOptions` | Katalog semua gerakan untuk pengguna dengan filter, pencarian, dan pagination. |
-| `/_preview/exercises/show` | `exercises.show` | `$exercise` (dummy dari `$previewExerciseLibrary`) | Detail lengkap satu gerakan (gambar besar, deskripsi, langkah, setelan, alat, kondisi). |
+| `/_preview/exercises` | `exercises.index` | `$exercises` (paginator dummy), `$search`, `$level`, `$muscle`, `$muscleOptions`, dummy favorit `[1, 3, 5]` & alat dummy | Katalog semua gerakan untuk pengguna dengan filter, pencarian, dan pagination; coba `?favorite=1` dan `?suitable=1` (Tahap 3). |
+| `/_preview/exercises/show` | `exercises.show` | `$exercise` (dummy dari `$previewExerciseLibrary`), `$isFavorited` (dummy `true`) | Detail lengkap satu gerakan (gambar besar, deskripsi, langkah, setelan, alat, kondisi) + tombol favorit. |
 | `/_preview/explore` | `explore` | tidak ada | Hub **Jelajahi** berisi pintasan Rekomendasi Latihan, Semua Gerakan, Panduan Nutrisi, dan Riwayat Latihan. |
 
 ### Layout (anonymous blade components, dipakai via tag `x-`)
@@ -215,8 +215,9 @@ Catatan Phase 11:
 
 | URL (nama route) | View | Variabel dari controller | Catatan |
 |---|---|---|---|
-| `GET /exercises` (`exercises.index`) | `exercises.index` | `$exercises` (`LengthAwarePaginator` 9 `Exercise` + `withQueryString()`), `$search`, `$level`, `$muscle`, `$muscleOptions` (Collection nama otot unik). | Terbuka untuk semua pengguna aktif (middleware `auth,active`, termasuk yang belum onboarding). Filter GET `search` (nama/otot/kategori/deskripsi), `level` (`beginner\|intermediate\|advanced`), `muscle`; urut status aktif lalu nama. Kartu grid dengan cover besar 16:9 terpusat (`x-exercise-cover`), badge level/status/kategori, deskripsi ringkas, alat, estimasi menit, tombol **Lihat Detail**; empty state + reset; pagination. Preview: `/_preview/exercises`. |
-| `GET /exercises/{exercise}` (`exercises.show`) | `exercises.show` | `$exercise` (`Exercise`, tanpa filter status aktif). | Detail lengkap semua gerakan termasuk yang `is_active=false` (badge/peringatan Nonaktif): cover besar 16:9 terpusat, badge level/kategori/status, deskripsi, **Cara Melakukan** bernomor, setelan latihan (durasi, set default, repetisi default, kategori), alat yang dibutuhkan, kondisi yang perlu dihindari, tombol **Tambah ke Program** (`programs.create?exercise={id}`) dan tautan rekomendasi. Preview: `/_preview/exercises/show`. |
+| `GET /exercises` (`exercises.index`) | `exercises.index` | `$exercises` (`LengthAwarePaginator` 9 `Exercise`), `$search`, `$level`, `$muscle`, `$muscleOptions` (Collection nama otot unik), `$favorite`, `$suitable`, `$favoriteIds`, `$favoriteCount`, `$userTools`, `$formAction` (opsional, dipakai preview). | Terbuka untuk semua pengguna aktif (middleware `auth,active`, termasuk yang belum onboarding). Filter GET `search` (nama/otot/kategori/deskripsi), `level` (`beginner\|intermediate\|advanced`), `muscle`, `suitable=1` (hanya gerakan yang alatnya tersedia di profil, memakai `RecommendationService::filterByTools`; default `Tanpa Alat (Bodyweight)` bila profil belum ada), `favorite=1` (hanya favorit pengguna); urut status aktif lalu nama. Kartu grid dengan cover besar 16:9 terpusat (`x-exercise-cover`), tombol favorit hati 44px, badge level/status/kategori, deskripsi ringkas, alat, estimasi menit, tombol **Lihat Detail**; empty state kontekstual + reset; pagination. Preview: `/_preview/exercises` (+ `?favorite=1`, `?suitable=1`). |
+| `GET /exercises/{exercise}` (`exercises.show`) | `exercises.show` | `$exercise` (`Exercise`, tanpa filter status aktif), `$isFavorited` (bool). | Detail lengkap semua gerakan termasuk yang `is_active=false` (badge/peringatan Nonaktif): cover besar 16:9 terpusat, badge level/kategori/status, deskripsi, **Cara Melakukan** bernomor, setelan latihan (durasi, set default, repetisi default, kategori), alat yang dibutuhkan, kondisi yang perlu dihindari, tombol favorit (`x-favorite-button` dengan label), tombol **Tambah ke Program** (`programs.create?exercise={id}`) dan tautan rekomendasi. Preview: `/_preview/exercises/show`. |
+| `POST /exercises/{exercise}/favorite` (`exercises.favorite`) | redirect `back()` (fallback `exercises.index`) + flash `success` | — | Toggle favorit untuk pengguna login (grup `auth,active`). `@csrf`; tanpa field body. Flash: `Gerakan ditambahkan ke favorit.` / `Gerakan dihapus dari favorit.` Disimpan di tabel `favorites` (unik `user_id` + `exercise_id`). |
 
 - Tautan ke detail gerakan ditambahkan di kartu rekomendasi, daftar "Disembunyikan", daftar gerakan hari ini di dashboard, daftar latihan di detail program, sesi latihan (`detail_url` di config JSON, buka tab baru), form program (`detail_url` di config `programForm`, preview cover + tautan), dan riwayat latihan.
 - Navigasi pengguna: menu **Gerakan** di sidebar desktop, tautan **Semua Gerakan** di drawer akun mobile, dan tab **Jelajahi** di bottom nav mobile; tombol **Semua Gerakan** juga ada di header dashboard dan rekomendasi.
@@ -249,6 +250,22 @@ Catatan Tahap 2:
 - Kolom baru `workout_logs.set_logs` (JSON nullable) lewat migrasi `2026_12_29_000010_add_set_logs_to_workout_logs_table.php`; model `WorkoutLog` meng-cast `array` dan menyediakan `setLogGroups()` (defensif terhadap data lama) serta `formatSetEntry()`.
 - Data dummy preview `/_preview/workout-logs` menyertakan contoh 2 log dengan `set_logs` (repetisi dan detik, termasuk beban 0 dan desimal) dan 1 log tanpa `set_logs`.
 - Tidak ada menu/tab baru; seluruh fitur berada di alur sesi dan panel lipat di riwayat.
+
+### Penyempurnaan Tahap 3 — favorit & filter "Sesuai Alat Saya"
+
+| URL (nama route) | View | Variabel dari controller | Catatan |
+|---|---|---|---|
+| `GET /exercises` (`exercises.index`) | `exercises.index` | sama seperti di atas + `$favorite`, `$suitable`, `$favoriteIds`, `$favoriteCount`, `$userTools` | Di bawah tombol **Terapkan** ada dua centang filter cepat (target 44px): **Sesuai Alat Saya** (`suitable=1`) dan **Favorit Saya** (`favorite=1`, menampilkan jumlah favorit) plus teks kecil "Alat saya: ...". Bisa digabung dengan pencarian/level/otot dan satu sama lain. Saat `favorite=1` tanpa favorit sama sekali, empty state berbunyi "Belum ada gerakan favorit"; saat `suitable=1` tanpa hasil, tersedia tombol **Atur Alat di Profil**. |
+| `GET /exercises/{exercise}` (`exercises.show`) | `exercises.show` | `$exercise`, `$isFavorited` | Tombol favorit berlabel di panel aksi samping (`Tersimpan di Favorit` / `Favorit`, `aria-pressed`). |
+| `POST /exercises/{exercise}/favorite` (`exercises.favorite`) | redirect `back()` + flash `success` | — | `FavoriteController@toggle` memakai relasi many-to-many `User::favoriteExercises()` ↔ `Exercise::favoritedBy()` (tabel `favorites`, unik per user+gerakan). |
+| `GET /recommendations` (`recommendations`) | `recommendations` | `$favoriteIds` (array id gerakan favorit pengguna) | Kartu "Latihan Aman untukmu" mendapat tombol hati 44px di pojok kanan atas; badge alat/kondisi panjang di banner kini membungkus baris (`x-badge` prop `wrap`) agar tidak terpotong di 360px. |
+
+Catatan Tahap 3:
+- Tabel baru `favorites` lewat migrasi `2026_12_29_000011_create_favorites_table.php`; tidak mengubah tabel `exercises`.
+- Komponen baru `resources/views/components/favorite-button.blade.php` (form POST + `@csrf` + state `submitting` + `aria-pressed`/`aria-label`) dan ikon `heart-filled` di `x-icon`.
+- `RecommendationService::filterByTools()` mengekstrak logika kecocokan alat (alias "Dumbbell Ringan" vs "Dumbbell Ringan (1-3 kg)", "Gym Lengkap" melonggarkan semua, gerakan tanpa alat selalu lolos) dan dipakai ulang oleh katalog; `filterSafeExercises()` tetap berperilaku sama.
+- Preview `/_preview/exercises` memakai alat dummy `Matras Olahraga` + `Dumbbell Ringan (1-3 kg)` dan favorit dummy id `1, 3, 5`; `formAction` diarahkan ke URL preview agar submit filter tetap di halaman preview.
+- Tidak ada menu/tab baru; favorit diakses dari tombol hati di kartu/detail dan filter di katalog.
 
 ## Fase 12 - Admin panel (views)
 

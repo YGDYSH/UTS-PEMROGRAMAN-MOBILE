@@ -15,8 +15,13 @@
     $search = $search ?? '';
     $level = $level ?? '';
     $muscle = $muscle ?? '';
+    $suitable = (bool) ($suitable ?? false);
+    $favorite = (bool) ($favorite ?? false);
+    $favoriteIds = array_map('intval', (array) ($favoriteIds ?? []));
+    $favoriteCount = $favoriteCount ?? count($favoriteIds);
+    $userTools = array_values(array_filter((array) ($userTools ?? []), fn ($tool) => is_string($tool) && trim($tool) !== ''));
     $muscleOptions = collect($muscleOptions ?? []);
-    $hasFilter = $search !== '' || $level !== '' || $muscle !== '';
+    $hasFilter = $search !== '' || $level !== '' || $muscle !== '' || $suitable || $favorite;
 
     $difficultyLabels = [
         'beginner' => 'Pemula',
@@ -53,7 +58,7 @@
         </x-page-header>
 
         {{-- FILTER PENCARIAN --}}
-        <form method="GET" action="{{ route('exercises.index') }}"
+        <form method="GET" action="{{ $formAction ?? route('exercises.index') }}"
             class="bg-white rounded-card border border-slate-100 shadow-card p-4 sm:p-5"
             role="search" aria-label="Cari dan filter gerakan">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:items-end">
@@ -108,6 +113,34 @@
                     @endif
                 </div>
             </div>
+
+            {{-- FILTER CEPAT: SESUAI ALAT SAYA & FAVORIT --}}
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <label for="exercise-suitable"
+                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-xs sm:text-sm font-semibold transition {{ $suitable ? 'border-primary bg-primary/5 text-primary-dark' : 'border-slate-200 bg-white text-navy hover:border-primary/50' }}">
+                    <input id="exercise-suitable" type="checkbox" name="suitable" value="1" @checked($suitable)
+                        class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
+                    <x-icon name="dumbbell" class="w-4 h-4 shrink-0" />
+                    Sesuai Alat Saya
+                </label>
+
+                <label for="exercise-favorite"
+                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-xs sm:text-sm font-semibold transition {{ $favorite ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-navy hover:border-rose-200' }}">
+                    <input id="exercise-favorite" type="checkbox" name="favorite" value="1" @checked($favorite)
+                        class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
+                    <x-icon :name="$favorite ? 'heart-filled' : 'heart'" class="w-4 h-4 shrink-0" />
+                    Favorit Saya
+                    @if ($favoriteCount > 0)
+                        <span class="font-normal text-muted">({{ $favoriteCount }})</span>
+                    @endif
+                </label>
+
+                @if (! empty($userTools))
+                    <p class="text-[11px] text-muted leading-snug sm:ml-auto">
+                        Alat saya: <span class="font-medium text-slate-600">{{ implode(', ', $userTools) }}</span>
+                    </p>
+                @endif
+            </div>
         </form>
 
         @if ($hasFilter)
@@ -129,13 +162,22 @@
         @endif
 
         @if ($exerciseItems->isEmpty())
-            <x-empty-state icon="dumbbell" title="Gerakan tidak ditemukan"
-                text="Coba kata kunci lain atau reset filter untuk melihat semua gerakan yang tersedia.">
+            <x-empty-state icon="dumbbell"
+                :title="$favorite && $favoriteCount === 0 ? 'Belum ada gerakan favorit' : 'Gerakan tidak ditemukan'"
+                :text="$favorite && $favoriteCount === 0
+                    ? 'Ketuk ikon hati pada gerakan yang kamu sukai agar mudah ditemukan lagi di sini.'
+                    : 'Coba kata kunci lain atau reset filter untuk melihat semua gerakan yang tersedia.'">
                 <x-slot:actions>
                     <x-button href="{{ route('exercises.index') }}" variant="primary" size="md">
                         <x-icon name="rotate-ccw" class="w-4 h-4" />
                         Tampilkan Semua Gerakan
                     </x-button>
+                    @if ($suitable)
+                        <x-button href="{{ route('profile.edit', ['tab' => 'alat']) }}" variant="outline" size="md">
+                            <x-icon name="settings" class="w-4 h-4" />
+                            Atur Alat di Profil
+                        </x-button>
+                    @endif
                 </x-slot:actions>
             </x-empty-state>
         @else
@@ -152,7 +194,11 @@
                         $toolLabel = $tools !== [] ? implode(', ', $tools) : 'Tanpa Alat';
                         $catalogUrl = route('exercises.show', $exercise);
                     @endphp
-                    <article class="bg-white rounded-card border border-slate-100 shadow-card overflow-hidden flex flex-col">
+                    <article class="relative bg-white rounded-card border border-slate-100 shadow-card overflow-hidden flex flex-col">
+                        <x-favorite-button :exercise="$exercise"
+                            :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)"
+                            class="absolute top-3 right-3 z-10 shadow-sm" />
+
                         <div class="p-4 sm:p-5 flex-1 flex flex-col items-center text-center">
                             <a href="{{ $catalogUrl }}"
                                 class="block w-full max-w-sm mx-auto rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"

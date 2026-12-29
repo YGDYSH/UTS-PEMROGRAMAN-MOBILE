@@ -148,6 +148,7 @@
             </section>
 
             <section class="bg-white rounded-card border border-slate-100 shadow-card p-5 space-y-2.5">
+                <x-favorite-button :exercise="$exercise" :favorited="$isFavorited ?? false" with-label full-width />
                 <x-button href="{{ $addToProgramUrl }}" variant="primary" size="md" class="w-full">
                     <x-icon name="plus" class="w-4 h-4" />
                     Tambah ke Program

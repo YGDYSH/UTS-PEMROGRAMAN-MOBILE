@@ -1,6 +1,7 @@
 @props([
     'tone' => 'blue',
     'dot' => false,
+    'wrap' => false,
 ])
 
 @php
@@ -24,7 +25,7 @@ $dots = [
 ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ' . ($tones[$tone] ?? $tones['gray'])]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ' . ($wrap ? 'whitespace-normal text-left max-w-full ' : 'whitespace-nowrap ') . ($tones[$tone] ?? $tones['gray'])]) }}>
     @if ($dot)
         <span class="w-2 h-2 rounded-full {{ $dots[$tone] ?? $dots['gray'] }}"></span>
     @endif

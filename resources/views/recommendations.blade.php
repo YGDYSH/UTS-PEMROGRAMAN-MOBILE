@@ -26,6 +26,7 @@
     $safeExercises = $toCollection($safeExercises ?? []);
     $excludedExercises = $toCollection($excludedExercises ?? []);
     $userPlans = $toCollection($userPlans);
+    $favoriteIds = array_map('intval', (array) ($favoriteIds ?? []));
 
     $userTools = array_values(array_filter(array_map(
         fn ($tool) => is_string($tool) ? trim($tool) : '',
@@ -212,9 +213,9 @@
                         </p>
                         <div class="mt-3 flex flex-wrap gap-1.5">
                             @forelse ($userTools as $tool)
-                                <x-badge tone="gray">
-                                    <x-icon name="dumbbell" class="w-3.5 h-3.5" />
-                                    {{ $tool }}
+                                <x-badge tone="gray" wrap>
+                                    <x-icon name="dumbbell" class="w-3.5 h-3.5 shrink-0" />
+                                    <span class="min-w-0 break-words">{{ $tool }}</span>
                                 </x-badge>
                             @empty
                                 <x-badge tone="gray">
@@ -223,9 +224,9 @@
                                 </x-badge>
                             @endforelse
                             @foreach ($userConditions as $condition)
-                                <x-badge tone="green">
-                                    <x-icon name="shield" class="w-3.5 h-3.5" />
-                                    {{ $condition }}
+                                <x-badge tone="green" wrap>
+                                    <x-icon name="shield" class="w-3.5 h-3.5 shrink-0" />
+                                    <span class="min-w-0 break-words">{{ $condition }}</span>
                                 </x-badge>
                             @endforeach
                         </div>
@@ -321,7 +322,10 @@
                                     $exerciseName = $exercise->name ?? 'Latihan';
                                     $detailUrl = route('exercises.show', $exercise);
                                 @endphp
-                                <article class="bg-white rounded-card border border-slate-100 shadow-card flex flex-col overflow-hidden">
+                                <article class="relative bg-white rounded-card border border-slate-100 shadow-card flex flex-col overflow-hidden">
+                                    <x-favorite-button :exercise="$exercise"
+                                        :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)"
+                                        class="absolute top-3 right-3 z-10 shadow-sm" />
                                     <div class="p-4 sm:p-5 flex-1 flex flex-col items-center text-center">
                                         <a href="{{ $detailUrl }}"
                                             class="block w-full max-w-sm mx-auto rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"

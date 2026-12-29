@@ -785,6 +785,7 @@ $previewRecommendationData = function () use ($previewExerciseLibrary, $previewP
         'equipmentList' => $equipmentNames,
         'conditionsList' => $conditionNames,
         'userPlans' => $previewPlans(),
+        'favoriteIds' => [1, 3, 5],
     ];
 };
 
@@ -1336,11 +1337,16 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
     })->name('preview.recommendations');
 
     // FRONTEND-PREVIEW — Katalog semua gerakan dan halaman detail gerakan untuk pengguna.
+    // Coba ?favorite=1 (Favorit Saya) dan ?suitable=1 (Sesuai Alat Saya) untuk filter Tahap 3.
     Route::get('/exercises', function () use ($previewLogin, $previewExerciseLibrary) {
         $previewLogin();
         $search = trim((string) request('search', ''));
         $level = trim((string) request('level', ''));
         $muscle = trim((string) request('muscle', ''));
+        $suitable = request('suitable') === '1';
+        $favorite = request('favorite') === '1';
+        $favoriteIds = [1, 3, 5];
+        $userTools = ['Matras Olahraga', 'Dumbbell Ringan (1-3 kg)'];
         $all = $previewExerciseLibrary()['all'];
         $filtered = $all
             ->when($search !== '', fn ($items) => $items->filter(fn ($exercise) => stripos((string) ($exercise->name ?? ''), $search) !== false
@@ -1348,6 +1354,8 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
                 || stripos((string) ($exercise->category ?? ''), $search) !== false))
             ->when($level !== '', fn ($items) => $items->filter(fn ($exercise) => (string) ($exercise->difficulty ?? '') === $level))
             ->when($muscle !== '', fn ($items) => $items->filter(fn ($exercise) => (string) ($exercise->primary_muscle ?? '') === $muscle))
+            ->when($suitable, fn ($items) => app(\App\Services\RecommendationService::class)->filterByTools($items, $userTools))
+            ->when($favorite, fn ($items) => $items->filter(fn ($exercise) => in_array((int) ($exercise->id ?? 0), $favoriteIds, true))->values())
             ->values();
         $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage('page');
         $perPage = 9;
@@ -1365,14 +1373,20 @@ Route::prefix('_preview')->group(function () use ($previewLogin, $previewExercis
             ->sort()
             ->values();
 
-        return view('exercises.index', compact('exercises', 'search', 'level', 'muscle', 'muscleOptions'));
+        $favoriteCount = count($favoriteIds);
+
+        return view('exercises.index', array_merge(compact(
+            'exercises', 'search', 'level', 'muscle', 'muscleOptions',
+            'suitable', 'favorite', 'favoriteIds', 'favoriteCount', 'userTools'
+        ), ['formAction' => request()->url()]));
     })->name('preview.exercises');
 
     Route::get('/exercises/show', function () use ($previewLogin, $previewExerciseLibrary) {
         $previewLogin();
         $exercise = $previewExerciseLibrary()['all']->first();
+        $isFavorited = true;
 
-        return view('exercises.show', compact('exercise'));
+        return view('exercises.show', compact('exercise', 'isFavorited'));
     })->name('preview.exercises.show');
 
     // FRONTEND-PREVIEW — Phase 11: panduan nutrisi dengan target kalori & makro dari profil dummy.
