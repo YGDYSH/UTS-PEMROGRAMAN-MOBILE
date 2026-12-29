@@ -383,7 +383,7 @@
                                 <label :for="'exercise-search-' + item.key" class="block mb-1.5 text-xs font-medium text-navy">Cari Gerakan</label>
                                 <div class="relative">
                                     <input :id="'exercise-search-' + item.key" type="search" x-model="item.query"
-                                        placeholder="Contoh: push-up, plank..."
+                                        placeholder="Cari semua gerakan, mis. squat, plank..."
                                         class="w-full h-11 pl-9 pr-3 text-sm text-navy rounded-button bg-white border border-slate-300 transition placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                                     <x-icon name="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                                 </div>
@@ -398,9 +398,13 @@
                                         x-on:change="selectExercise(item, $event.target.value)"
                                         class="w-full h-11 px-3 pr-9 text-sm text-navy bg-white border border-slate-300 rounded-button appearance-none cursor-pointer transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                                         <option value="">Pilih gerakan...</option>
-                                        <template x-for="ex in exercisePool(item)" :key="ex.id">
-                                            <option :value="ex.id" :selected="String(item.exercise_id ?? '') === String(ex.id)"
-                                                x-text="optionLabel(ex)"></option>
+                                        <template x-for="group in exerciseGroups(item)" :key="group.key">
+                                            <optgroup :label="group.label">
+                                                <template x-for="ex in group.items" :key="ex.id">
+                                                    <option :value="ex.id" :selected="String(item.exercise_id ?? '') === String(ex.id)"
+                                                        x-text="optionLabel(ex)"></option>
+                                                </template>
+                                            </optgroup>
                                         </template>
                                     </select>
                                     <x-icon name="chevron-down" class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
@@ -408,16 +412,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                            <label class="inline-flex items-center gap-2 min-h-11 text-xs font-medium text-slate-600 cursor-pointer">
-                                <input type="checkbox" x-model="item.showAll"
-                                    class="w-4 h-4 rounded border-slate-300 accent-emerald-600 focus:ring-primary/40">
-                                Tampilkan semua gerakan aktif
-                            </label>
-                            <span class="text-[11px] text-muted" x-show="!item.showAll" x-cloak>
-                                Gerakan yang direkomendasikan tampil paling atas.
-                            </span>
-                        </div>
+                        <p class="text-[11px] text-muted leading-relaxed" x-show="item.query && exerciseGroups(item).length === 0" x-cloak>
+                            Tidak ada gerakan yang cocok dengan pencarian itu. Coba kata kunci lain.
+                        </p>
+                        <p class="text-[11px] text-muted leading-relaxed" x-show="!item.query || exerciseGroups(item).length > 0" x-cloak>
+                            Semua gerakan aktif bisa dipilih. Yang sesuai profilmu ada di bagian atas daftar; gerakan lain tetap bisa dipilih dengan catatan bila perlu perhatian.
+                        </p>
 
                         <div x-show="isConflict(item.exercise_id)" x-cloak
                             class="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-amber-50 px-3.5 py-3 text-xs text-amber-900" role="status">
@@ -530,11 +530,11 @@
                 </span>
                 <div>
                     <h2 class="font-headline font-bold text-navy text-base">Rekomendasi untukmu</h2>
-                    <p class="text-xs text-muted mt-0.5">Gerakan aman sesuai alat dan kondisi tubuh di profilmu.</p>
+                    <p class="text-xs text-muted mt-0.5">{{ $safeNormalized->count() }} gerakan aman sesuai alat dan kondisi tubuh di profilmu.</p>
                 </div>
             </div>
 
-            @forelse ($safeNormalized->take(6) as $exercise)
+            @forelse ($safeNormalized as $exercise)
                 @php
                     $schemeSets = (int) ($exercise['sets_default'] ?? 3);
                     $schemeReps = (int) ($exercise['reps_default'] ?? 12);
@@ -576,13 +576,13 @@
                 </div>
             @empty
                 <div class="rounded-xl border border-dashed border-slate-300 p-4 text-center">
-                    <p class="text-xs text-muted">Belum ada gerakan yang cocok dengan profilmu. Tampilkan semua gerakan di form untuk memilih manual.</p>
+                    <p class="text-xs text-muted">Belum ada gerakan yang cocok dengan profilmu. Semua gerakan tetap bisa kamu pilih manual lewat daftar gerakan di form.</p>
                 </div>
             @endforelse
 
             @if ($excluded->isNotEmpty())
                 <p class="text-[11px] text-muted leading-relaxed">
-                    {{ $excluded->count() }} gerakan lain disembunyikan dari rekomendasi karena kondisi tubuh atau alat yang belum tersedia.
+                    {{ $excluded->count() }} gerakan lain tidak masuk rekomendasi karena kondisi tubuh atau alat yang belum tersedia, tetapi tetap bisa kamu pilih lewat daftar gerakan di form.
                 </p>
             @endif
         </div>

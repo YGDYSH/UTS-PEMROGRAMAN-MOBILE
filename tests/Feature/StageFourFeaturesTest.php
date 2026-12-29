@@ -41,7 +41,7 @@ class StageFourFeaturesTest extends TestCase
         return $user;
     }
 
-    private function makeExercise(string $name): Exercise
+    private function makeExercise(string $name, array $tools = ['Tanpa Alat (Bodyweight)']): Exercise
     {
         return Exercise::create([
             'name' => $name,
@@ -50,7 +50,7 @@ class StageFourFeaturesTest extends TestCase
             'primary_muscle' => 'Full Body',
             'difficulty' => 'beginner',
             'category' => 'Kekuatan',
-            'required_tools' => ['Tanpa Alat (Bodyweight)'],
+            'required_tools' => $tools,
             'contraindicated' => [],
             'duration_seconds' => 45,
             'reps_default' => 12,
@@ -277,6 +277,37 @@ class StageFourFeaturesTest extends TestCase
             ->assertDontSee('Oatmeal pisang');
     }
 
+    public function test_program_form_shows_all_safe_recommendations_and_allows_any_active_exercise(): void
+    {
+        $user = $this->createOnboardedUser();
+
+        $safeNames = [];
+        for ($i = 1; $i <= 8; $i++) {
+            $name = "Gerakan Aman {$i}";
+            $safeNames[] = $name;
+            $this->makeExercise($name);
+        }
+        $otherExercise = $this->makeExercise('Dumbbell Shoulder Press', ['Dumbbell Ringan (1-3 kg)']);
+
+        $plan = $this->makePlan($user, ['mon'], Exercise::first());
+
+        foreach ([route('programs.edit', $plan), route('programs.create')] as $url) {
+            $response = $this->actingAs($user)->get($url);
+
+            $response->assertOk()
+                ->assertViewHas('safeExercises', fn ($safe) => $safe->count() === 8)
+                ->assertSee('8 gerakan aman')
+                ->assertDontSee('Tampilkan semua gerakan aktif')
+                ->assertSee('exerciseGroups(item)', false)
+                ->assertSee('<optgroup', false)
+                ->assertSee($otherExercise->name, false);
+
+            foreach ($safeNames as $name) {
+                $response->assertSee($name);
+            }
+        }
+    }
+
     public function test_preview_pages_expose_stage_four_features(): void
     {
         $this->app['env'] = 'local';
@@ -297,6 +328,16 @@ class StageFourFeaturesTest extends TestCase
             ->assertSee('Latihan Rumah Pemula')
             ->assertSee('sudah dimuat', false)
             ->assertSee('data-template-notice', false);
+
+        $previewEdit = $this->get('/_preview/programs/edit');
+        $previewEdit->assertOk()
+            ->assertSee('exerciseGroups(item)', false)
+            ->assertSee('<optgroup', false);
+        $previewSafeNames = collect($previewEdit->viewData('safeExercises'))->pluck('name')->all();
+        $this->assertNotEmpty($previewSafeNames);
+        foreach ($previewSafeNames as $name) {
+            $previewEdit->assertSee($name);
+        }
 
         $this->get('/_preview/programs/show')
             ->assertOk()

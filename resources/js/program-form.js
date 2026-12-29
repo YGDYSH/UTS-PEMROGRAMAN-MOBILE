@@ -47,7 +47,6 @@ export default function programForm(config = null) {
                 key: `row-${this.rowCounter}-${Date.now()}`,
                 exercise_id: exerciseId,
                 query: '',
-                showAll: false,
                 sets: Math.min(10, Math.max(1, toNumber(data.sets, 3))),
                 reps: Math.min(100, Math.max(1, toNumber(data.reps, 12))),
                 rest_seconds: Math.min(300, Math.max(0, toNumber(data.rest_seconds, 45))),
@@ -71,36 +70,44 @@ export default function programForm(config = null) {
             );
         },
 
-        exercisePool(item) {
+        exerciseGroups(item) {
             const safe = this.safeExercises.filter((ex) => !ex.is_conflict);
-            const others = this.allExercises.filter(
-                (ex) => !safe.some((s) => String(s.id) === String(ex.id))
-            );
-            let pool = item.showAll ? [...safe, ...others] : safe;
+            const safeIds = new Set(safe.map((ex) => String(ex.id)));
+            const others = this.allExercises.filter((ex) => !safeIds.has(String(ex.id)));
 
             const q = (item.query || '').trim().toLowerCase();
-            if (q) {
-                pool = pool.filter((ex) => {
-                    const haystack = [
-                        ex.name,
-                        ex.primary_muscle,
-                        ex.difficulty,
-                        ...(ex.required_tools || []),
-                        ...(ex.contraindicated || []),
-                    ]
-                        .filter(Boolean)
-                        .join(' ')
-                        .toLowerCase();
-                    return haystack.includes(q);
-                });
-            }
+            const matches = (ex) => {
+                if (!q) return true;
+                const haystack = [
+                    ex.name,
+                    ex.primary_muscle,
+                    ex.difficulty,
+                    ...(ex.required_tools || []),
+                    ...(ex.contraindicated || []),
+                ]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                return haystack.includes(q);
+            };
 
             const selected = this.findExercise(item.exercise_id);
-            if (selected && !pool.some((ex) => String(ex.id) === String(selected.id))) {
-                pool = [selected, ...pool];
-            }
+            const keepSelected = (ex) => selected && String(selected.id) === String(ex.id);
+            const recommended = safe
+                .filter((ex) => matches(ex) || keepSelected(ex))
+                .map((ex) => ({ ...ex, recommended: true }));
+            const rest = others
+                .filter((ex) => matches(ex) || keepSelected(ex))
+                .map((ex) => ({ ...ex, recommended: false }));
 
-            return pool.map((ex) => ({ ...ex, recommended: this.isSafeExercise(ex.id) }));
+            const groups = [];
+            if (recommended.length) {
+                groups.push({ key: 'recommended', label: 'Direkomendasikan untukmu', items: recommended });
+            }
+            if (rest.length) {
+                groups.push({ key: 'other', label: 'Gerakan lain (tetap bisa dipilih)', items: rest });
+            }
+            return groups;
         },
 
         optionLabel(ex) {
