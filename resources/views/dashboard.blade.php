@@ -279,9 +279,10 @@
             <div class="min-w-0">
                 <p class="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
                     <x-icon name="calendar" class="w-4 h-4 text-primary-dark" />
-                    {{ $todayIndonesian }}
+                    <span data-dashboard-date>{{ $todayIndonesian }}</span>
                 </p>
-                <h1 class="mt-2 font-headline text-2xl sm:text-3xl font-bold text-navy leading-tight">
+                <h1 class="mt-2 font-headline text-2xl sm:text-3xl font-bold text-navy leading-tight"
+                    data-dashboard-greeting data-first-name="{{ $firstName }}">
                     {{ $greeting }}, {{ $firstName }}
                 </h1>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
@@ -853,4 +854,28 @@
     </div>
 
     <script type="application/json" id="progress-charts-config">{!! json_encode($chartConfig, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+    <script>
+        (function () {
+            var now = new Date();
+            var hour = now.getHours();
+            var greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+
+            var greetingEl = document.querySelector('[data-dashboard-greeting]');
+            if (greetingEl) {
+                greetingEl.textContent = greeting + ', ' + (greetingEl.dataset.firstName || '');
+            }
+
+            var dateEl = document.querySelector('[data-dashboard-date]');
+            if (dateEl && typeof Intl !== 'undefined') {
+                try {
+                    dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    }).format(now);
+                } catch (error) {}
+            }
+        })();
+    </script>
 </x-app-layout>
