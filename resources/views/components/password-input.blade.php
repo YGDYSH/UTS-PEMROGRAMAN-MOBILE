@@ -78,7 +78,7 @@ $describedBy = implode(' ', $describedBy);
             @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
             {{ $attributes->except(['type', 'autocomplete', 'id'])->merge(['class' => 'w-full h-11 pl-4 pr-11 text-sm text-navy rounded-button bg-white border transition-colors duration-150 '
                 . ($invalid ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20' : 'border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20')
-                . ' placeholder:text-muted/70 focus:outline-none']) }}>
+                . ' placeholder:text-muted focus:outline-none']) }}>
         <button type="button" x-on:click="show = !show"
             x-bind:aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
             x-bind:aria-pressed="show ? 'true' : 'false'"
@@ -91,7 +91,7 @@ $describedBy = implode(' ', $describedBy);
     </div>
 
     @if ($invalid)
-        <p id="{{ $errorId }}" class="mt-1.5 flex items-center gap-1 text-xs text-danger">
+        <p id="{{ $errorId }}" class="mt-1.5 flex items-center gap-1 text-sm text-danger">
             <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
             {{ $error }}
         </p>
@@ -99,7 +99,7 @@ $describedBy = implode(' ', $describedBy);
 
     @if ($strength)
         <div id="{{ $strengthId }}" class="mt-2 space-y-1.5" x-show="value.length > 0" x-cloak aria-live="polite" aria-atomic="true">
-            <div class="flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center justify-between gap-3 text-sm">
                 <span class="font-medium text-muted">Kekuatan kata sandi</span>
                 <span class="font-semibold" :class="strengthTextClass" x-text="strengthLabel"></span>
             </div>
@@ -113,6 +113,6 @@ $describedBy = implode(' ', $describedBy);
     @endif
 
     @if (! $invalid && $hint)
-        <p id="{{ $hintId }}" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+        <p id="{{ $hintId }}" class="mt-1.5 text-sm text-muted">{{ $hint }}</p>
     @endif
 </div>

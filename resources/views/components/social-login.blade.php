@@ -23,7 +23,7 @@ $providerText = implode(' atau ', array_map(fn ($provider) => $provider['label']
                     x-bind:aria-busy="loading === '{{ $key }}' ? 'true' : 'false'"
                     x-bind:aria-disabled="loading && loading !== '{{ $key }}' ? 'true' : 'false'"
                     x-bind:class="loading && loading !== '{{ $key }}' ? 'pointer-events-none opacity-60' : ''"
-                    class="relative inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-button border border-slate-300 bg-white px-12 py-3 text-sm font-headline font-semibold text-navy shadow-sm transition-all duration-150 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 active:scale-[0.99]">
+                    class="relative inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-button border border-slate-300 bg-white px-12 py-3 text-sm font-headline font-semibold text-navy transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2">
                     <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center" aria-hidden="true">
                         @if ($key === 'google')
                             <svg class="h-5 w-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -49,7 +49,7 @@ $providerText = implode(' atau ', array_map(fn ($provider) => $provider['label']
                 </a>
             @endforeach
 
-            <p class="text-center text-xs leading-relaxed text-muted">
+            <p class="text-center text-sm leading-relaxed text-slate-600">
                 Dengan melanjutkan login menggunakan {{ $providerText }}, kamu menyetujui
                 <span class="font-medium text-slate-600">Syarat &amp; Ketentuan</span> serta
                 <span class="font-medium text-slate-600">Kebijakan Privasi</span> BugarKu.
@@ -62,7 +62,7 @@ $providerText = implode(' atau ', array_map(fn ($provider) => $provider['label']
                     <span class="w-full border-t border-slate-200"></span>
                 </div>
                 <div class="relative flex justify-center">
-                    <span class="bg-white px-3 text-xs font-medium text-muted">atau lanjutkan dengan email</span>
+                    <span class="bg-white px-3 text-sm font-medium text-slate-600">atau lanjutkan dengan email</span>
                 </div>
             </div>
         @endif

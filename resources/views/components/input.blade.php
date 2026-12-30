@@ -31,15 +31,15 @@ $invalid = $error !== null;
             @if ($invalid) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
             {{ $attributes->except(['id'])->merge(['class' => 'w-full h-11 px-4 text-sm text-navy rounded-button bg-white border transition-colors duration-150
                 ' . ($invalid ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20' : 'border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20')
-                . ' placeholder:text-muted/70 focus:outline-none']) }}>
+                . ' placeholder:text-muted focus:outline-none']) }}>
     </div>
 
     @if ($invalid)
-        <p id="{{ $errorId }}" class="mt-1.5 flex items-center gap-1 text-xs text-danger">
+        <p id="{{ $errorId }}" class="mt-1.5 flex items-center gap-1 text-sm text-danger">
             <x-icon name="info" class="w-3.5 h-3.5 shrink-0" />
             {{ $error }}
         </p>
     @elseif ($hint)
-        <p class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+        <p class="mt-1.5 text-sm text-muted">{{ $hint }}</p>
     @endif
 </div>
