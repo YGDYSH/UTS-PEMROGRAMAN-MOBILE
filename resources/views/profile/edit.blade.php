@@ -96,11 +96,11 @@
     ];
 
     $tabs = [
-        ['key' => 'data-diri', 'label' => 'Data Diri', 'sub' => 'Profil fisik & BMI', 'icon' => 'user'],
-        ['key' => 'tujuan', 'label' => 'Tujuan & Target', 'sub' => 'Fokus latihanmu', 'icon' => 'target'],
-        ['key' => 'alat', 'label' => 'Alat', 'sub' => 'Peralatan di rumah', 'icon' => 'dumbbell'],
-        ['key' => 'kondisi', 'label' => 'Kondisi', 'sub' => 'Keamanan sendi', 'icon' => 'stethoscope'],
-        ['key' => 'akun', 'label' => 'Akun', 'sub' => 'Keamanan & login', 'icon' => 'settings'],
+        ['key' => 'data-diri', 'label' => 'Data Diri', 'short' => 'Data Diri', 'sub' => 'Profil fisik & BMI', 'icon' => 'user'],
+        ['key' => 'tujuan', 'label' => 'Tujuan & Target', 'short' => 'Tujuan', 'sub' => 'Fokus latihanmu', 'icon' => 'target'],
+        ['key' => 'alat', 'label' => 'Alat', 'short' => 'Alat', 'sub' => 'Peralatan di rumah', 'icon' => 'dumbbell'],
+        ['key' => 'kondisi', 'label' => 'Kondisi', 'short' => 'Kondisi', 'sub' => 'Keamanan sendi', 'icon' => 'stethoscope'],
+        ['key' => 'akun', 'label' => 'Akun', 'short' => 'Akun', 'sub' => 'Keamanan & login', 'icon' => 'settings'],
     ];
 
     $profileGoal = old('goal_type', $profile?->goal_type ?? 'lose_weight');
@@ -186,18 +186,18 @@
             <div class="lg:col-span-9 min-w-0 space-y-5">
 
                 {{-- TAB MENU MOBILE --}}
-                <div class="lg:hidden overflow-x-auto -mx-4 px-4">
-                    <div class="flex gap-2 min-w-max pb-1" role="tablist" aria-label="Menu profil mobile">
-                        @foreach ($tabs as $tabItem)
-                            <button type="button" x-on:click="tab = '{{ $tabItem['key'] }}'"
-                                x-bind:class="tab === '{{ $tabItem['key'] }}' ? 'bg-primary text-white border-primary shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-primary/50'"
-                                x-bind:aria-selected="tab === '{{ $tabItem['key'] }}' ? 'true' : 'false'"
-                                class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
-                                <x-icon :name="$tabItem['icon']" class="w-3.5 h-3.5" />
-                                {{ $tabItem['label'] }}
-                            </button>
-                        @endforeach
-                    </div>
+                <div role="tablist" aria-label="Menu profil mobile"
+                    class="lg:hidden bg-white rounded-card border border-slate-100 shadow-card p-1.5 grid grid-cols-5 gap-1">
+                    @foreach ($tabs as $tabItem)
+                        <button type="button" x-on:click="tab = '{{ $tabItem['key'] }}'"
+                            x-bind:class="tab === '{{ $tabItem['key'] }}' ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-navy'"
+                            x-bind:aria-selected="tab === '{{ $tabItem['key'] }}' ? 'true' : 'false'"
+                            aria-label="{{ $tabItem['label'] }}"
+                            class="min-h-14 px-1 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-headline font-semibold leading-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                            <x-icon :name="$tabItem['icon']" class="w-4 h-4 shrink-0" />
+                            <span>{{ $tabItem['short'] ?? $tabItem['label'] }}</span>
+                        </button>
+                    @endforeach
                 </div>
 
                 {{-- ================= DATA DIRI ================= --}}

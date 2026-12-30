@@ -234,16 +234,16 @@
                         @endif
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 shrink-0">
+                    <span class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
                         <x-icon name="flame" class="w-4 h-4" />
                         Streak {{ $streak }} hari
                     </span>
-                    <x-button href="{{ route('exercises.index') }}" variant="outline" size="md">
+                    <x-button href="{{ route('exercises.index') }}" variant="outline" size="md" class="w-full sm:w-auto">
                         <x-icon name="list" class="w-4 h-4" />
                         Semua Gerakan
                     </x-button>
-                    <x-button href="{{ url('/progress?tab=berat') }}" variant="outline" size="md">
+                    <x-button href="{{ url('/progress?tab=berat') }}" variant="outline" size="md" class="w-full sm:w-auto">
                         <x-icon name="plus" class="w-4 h-4" />
                         Catat Berat
                     </x-button>

@@ -335,3 +335,16 @@ Catatan Fase 13:
 - Semua form wajib `@csrf`, `@method` untuk non-POST, nilai `old()`, error inline,
   dan tombol submit dengan spinner saat loading.
 - Semua aksi destruktif memakai `confirm-delete` (modal + form DELETE).
+
+---
+
+## Polish UI (Tahap 5 — audit tampilan semua halaman utama)
+
+Perbaikan tampilan tanpa fitur/menu/tab baru:
+
+- **Top bar mobile (`x-shell`):** baris judul halaman kedua di bawah logo dihapus; mobile kini hanya menampilkan baris logo + avatar (64px), judul halaman tetap ada sebagai `<h1>` di konten. Drawer akun `top-16` pas di bawah top bar.
+- **Kartu statistik (`x-stat-card`):** ikon sejajar label di pojok kanan, nilai (`whitespace-nowrap`) memakai lebar penuh kartu sehingga tidak pecah baris di 360px (Progres & Dashboard).
+- **Tab Profil mobile (`profile/edit`):** deretan pill horizontal yang terpotong diganti grid 5 kolom (ikon + label pendek: Data Diri, Tujuan, Alat, Kondisi, Akun) sehingga semua tab terlihat tanpa scroll samping; `aria-label` tetap memakai nama lengkap.
+- **Quick action Dashboard:** pill streak + tombol "Semua Gerakan" dan "Catat Berat" menjadi lebar penuh dan simetris di mobile, tetap satu baris di desktop.
+
+Verifikasi: `npm run build`, `php artisan view:cache`, `php artisan test` (124 lulus, 972 assertion), audit otomatis 360/768/1440 (18 halaman preview): 0 overflow, 1 `<h1>` per halaman, 0 kontrol <44px, 0 error console; screenshot mobile & desktop diperiksa manual.

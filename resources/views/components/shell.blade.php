@@ -191,9 +191,6 @@
                     </div>
                 </div>
             </div>
-            <div class="lg:hidden px-4 pb-3">
-                <p class="font-headline font-bold text-navy text-base truncate">{{ $title ?? 'BugarKu' }}</p>
-            </div>
         </header>
 
         {{-- Info akun mobile drawer --}}

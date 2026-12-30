@@ -89,6 +89,14 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 - [ ] `php artisan test` dijalankan sebagai laporan; kegagalan yang sudah ada sebelumnya terkait skema database test (`user_profiles`, `users.is_active`, `users.role`) bukan berasal dari view frontend.
 - [ ] `git status` hanya berisi perubahan frontend/docs yang diizinkan (tidak ada perubahan `app/**`, `database/**`, `tests/**`, `routes/web.php`, `routes/auth.php`, `config/**`, `.env`).
 
+## Polish UI Tahap 5 (hasil audit)
+
+- [ ] Top bar mobile hanya satu baris (logo + avatar), tanpa judul ganda di atas `<h1>` halaman.
+- [ ] Kartu statistik 360px: label dan nilai tidak pecah baris aneh; ikon di kanan atas sejajar label.
+- [ ] Tab Profil mobile: 5 tab terlihat semua dalam grid, tidak ada tab terpotong di tepi kanan.
+- [ ] Quick action Dashboard mobile: streak + "Semua Gerakan" + "Catat Berat" tersusun rapi selebar kartu, tanpa teks tombol terbungkus.
+- [ ] Semua pemeriksaan otomatis 360/768/1440 tetap 0 overflow, 1 `<h1>`, target sentuh ≥44px, 0 error console.
+
 ## Catatan baseline
 
 - Halaman `/_preview/...` membutuhkan `APP_ENV=local` dan sengaja tidak tersedia di production.
