@@ -250,9 +250,10 @@
                                 class="w-full min-h-11 px-3.5 py-2 flex items-center justify-between gap-2 text-left rounded-xl hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
                                 <span class="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-semibold text-navy">
                                     <x-icon name="pencil" class="w-4 h-4 shrink-0 text-primary-dark" />
-                                    <span class="truncate">Catat beban &amp; reps <span x-show="currentExerciseLogCount === 0" class="font-normal text-muted">(opsional)</span></span>
+                                    <span class="whitespace-nowrap">Catat beban &amp; reps</span>
                                 </span>
                                 <span class="flex items-center gap-2 shrink-0">
+                                    <span x-show="currentExerciseLogCount === 0" class="text-[11px] font-normal text-muted">Opsional</span>
                                     <span x-show="currentExerciseLogCount > 0" x-cloak
                                         class="text-[11px] font-semibold text-primary-dark"
                                         x-text="currentExerciseLogCount + ' terisi'"></span>

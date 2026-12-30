@@ -8,6 +8,15 @@ use Illuminate\View\View;
 class AppLayout extends Component
 {
     /**
+     * Terima judul & mode sebagai constructor supaya nilainya sampai ke view
+     * apa adanya (tidak di-escape lebih dulu oleh attribute bag).
+     */
+    public function __construct(
+        public ?string $title = null,
+        public string $mode = 'user',
+    ) {}
+
+    /**
      * Get the view / contents that represents the component.
      */
     public function render(): View

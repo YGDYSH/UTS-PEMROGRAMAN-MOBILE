@@ -348,3 +348,11 @@ Perbaikan tampilan tanpa fitur/menu/tab baru:
 - **Quick action Dashboard:** pill streak + tombol "Semua Gerakan" dan "Catat Berat" menjadi lebar penuh dan simetris di mobile, tetap satu baris di desktop.
 
 Verifikasi: `npm run build`, `php artisan view:cache`, `php artisan test` (124 lulus, 972 assertion), audit otomatis 360/768/1440 (18 halaman preview): 0 overflow, 1 `<h1>` per halaman, 0 kontrol <44px, 0 error console; screenshot mobile & desktop diperiksa manual.
+
+Lanjutan (detail program, riwayat, sesi):
+
+- **Judul dinamis dengan `&` tidak lagi ter-escape ganda:** `AppLayout` kini menerima `title` & `mode` lewat constructor sehingga nilainya tidak di-escape lebih dulu oleh attribute bag; perbaikan berlaku untuk `<title>`, topbar desktop, dan topbar mobile di semua halaman (mis. "Program Bakar Lemak & Ramah Sendi").
+- **Daftar gerakan di Detail Program:** di layar `md+` kartu gerakan memakai grid 2 kolom (cover 5/12 di kiri, judul, badge, deskripsi, cara melakukan, dan tombol di kanan rata kiri); di mobile tetap tersusun vertikal seperti sebelumnya. Halaman jadi jauh lebih pendek dan tidak menyisakan ruang kosong lebar.
+- **Filter Bulan di Riwayat Latihan:** input `type="month"` (yang tampil sebagai `--------- ----` di Chrome) diganti `<select>` "Semua bulan" + 12 bulan terakhir yang terbaca ("Desember 2026"); nilai yang sedang aktif di URL tetap dipertahankan, dan ringkasan filter memakai nama bulan yang sama.
+- **Label lipatan di Sesi Latihan:** "Catat beban & reps (opsional)" tidak terpotong elipsis lagi; "Opsional" pindah ke sisi kanan sejajar chevron, berganti menjadi "N terisi" saat sudah ada isian.
+- Test regresi: `tests/Feature/UiPolishStageFiveTest.php` (2 test, 16 assertion) untuk judul `&` dan filter bulan.

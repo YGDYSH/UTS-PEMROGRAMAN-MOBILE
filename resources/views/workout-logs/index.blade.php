@@ -33,6 +33,24 @@
     $hasMonthFilter = request()->filled('month');
     $selectedMonth = (string) request('month', '');
 
+    $monthOptions = [];
+    $monthCursor = \Carbon\Carbon::now()->startOfMonth();
+    for ($i = 0; $i < 12; $i++) {
+        $monthOptions[$monthCursor->format('Y-m')] = $bulanIndo[(int) $monthCursor->format('n')] . ' ' . $monthCursor->format('Y');
+        $monthCursor->subMonthNoOverflow();
+    }
+    if ($selectedMonth !== '' && ! isset($monthOptions[$selectedMonth])) {
+        try {
+            $selectedMonthDate = \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth);
+            if ($selectedMonthDate) {
+                $monthOptions[$selectedMonth] = $bulanIndo[(int) $selectedMonthDate->format('n')] . ' ' . $selectedMonthDate->format('Y');
+            }
+        } catch (\Throwable $e) {
+            // Format tidak dikenal: biarkan nilai aslinya dipakai sebagai label.
+        }
+    }
+    $selectedMonthLabel = $selectedMonth !== '' ? ($monthOptions[$selectedMonth] ?? $selectedMonth) : '';
+
     $openEditLogId = old('workout_log_id') ? (int) old('workout_log_id') : null;
     $manualErrors = $errors->any() && ! $openEditLogId;
     $openAddModal = $manualErrors;
@@ -67,8 +85,16 @@
             <div class="flex flex-col sm:flex-row sm:items-end gap-3">
                 <div class="flex-1 min-w-0">
                     <label for="month" class="block mb-1.5 text-sm font-medium text-navy">Filter Bulan</label>
-                    <input type="month" id="month" name="month" value="{{ $selectedMonth }}"
-                        class="w-full h-11 px-4 text-sm text-navy rounded-button bg-white border border-slate-300 transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <div class="relative">
+                        <select id="month" name="month"
+                            class="w-full h-11 pl-4 pr-9 text-sm text-navy rounded-button bg-white border border-slate-300 appearance-none cursor-pointer transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            <option value="">Semua bulan</option>
+                            @foreach ($monthOptions as $monthValue => $monthLabel)
+                                <option value="{{ $monthValue }}" @selected($selectedMonth === (string) $monthValue)>{{ $monthLabel }}</option>
+                            @endforeach
+                        </select>
+                        <x-icon name="chevron-down" class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+                    </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <x-button type="submit" variant="primary" size="md">
@@ -86,7 +112,7 @@
             @if ($hasMonthFilter)
                 <p class="mt-3 text-xs text-muted">
                     Menampilkan catatan latihan untuk bulan
-                    <span class="font-semibold text-navy">{{ $selectedMonth }}</span>.
+                    <span class="font-semibold text-navy">{{ $selectedMonthLabel }}</span>.
                 </p>
             @endif
         </form>

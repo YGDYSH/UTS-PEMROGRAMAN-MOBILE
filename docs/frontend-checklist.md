@@ -96,6 +96,10 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 - [ ] Tab Profil mobile: 5 tab terlihat semua dalam grid, tidak ada tab terpotong di tepi kanan.
 - [ ] Quick action Dashboard mobile: streak + "Semua Gerakan" + "Catat Berat" tersusun rapi selebar kartu, tanpa teks tombol terbungkus.
 - [ ] Semua pemeriksaan otomatis 360/768/1440 tetap 0 overflow, 1 `<h1>`, target sentuh ≥44px, 0 error console.
+- [ ] Judul program/gerakan yang mengandung `&` tampil normal di topbar, `<title>`, dan `<h1>` (tidak muncul `&amp;`).
+- [ ] Riwayat Latihan: filter bulan berupa dropdown yang terbaca, bukan input bulan kosong bergaris.
+- [ ] Detail Program (desktop): daftar gerakan tampil 2 kolom sejajar; di mobile tetap 1 kolom.
+- [ ] Sesi Latihan: label "Catat beban & reps" + "Opsional" tampil utuh tanpa elipsis di 360px.
 
 ## Catatan baseline
 

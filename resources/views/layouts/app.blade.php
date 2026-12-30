@@ -4,8 +4,8 @@
     aplikasi (sidebar, topbar, bottom nav) dipasang lewat komponen x-shell.
 --}}
 @php
-    $layoutTitle = isset($attributes) ? $attributes->get('title') : null;
-    $layoutMode = isset($attributes) ? $attributes->get('mode', 'user') : 'user';
+    $layoutTitle = $title ?? null;
+    $layoutMode = $mode ?? 'user';
 @endphp
 <x-shell :title="$layoutTitle" :mode="$layoutMode">
     {{ $slot }}
