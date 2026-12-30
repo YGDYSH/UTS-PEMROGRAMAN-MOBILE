@@ -4,6 +4,7 @@
     'ratio' => 'aspect-video',
     'rounded' => 'rounded-2xl',
     'iconSize' => 'w-10 h-10',
+    'labelClass' => '',
 ])
 
 @php
@@ -63,6 +64,6 @@
         <span class="relative w-14 h-14 rounded-2xl border bg-white/85 shadow-sm flex items-center justify-center {{ $palette['chip'] }}">
             <x-icon :name="$palette['icon']" class="{{ $iconSize }}" />
         </span>
-        <span class="relative text-[11px] font-semibold tracking-wide {{ $palette['label'] }}">{{ $placeholderLabel }}</span>
+        <span class="relative text-[11px] font-semibold tracking-wide {{ $palette['label'] }} {{ $labelClass }}">{{ $placeholderLabel }}</span>
     </div>
 </div>

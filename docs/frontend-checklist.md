@@ -100,6 +100,8 @@ Checklist ini dipakai untuk memverifikasi hasil Phase 13 (polish, responsive, ak
 - [ ] Riwayat Latihan: filter bulan berupa dropdown yang terbaca, bukan input bulan kosong bergaris.
 - [ ] Detail Program (desktop): daftar gerakan tampil 2 kolom sejajar; di mobile tetap 1 kolom.
 - [ ] Sesi Latihan: label "Catat beban & reps" + "Opsional" tampil utuh tanpa elipsis di 360px.
+- [ ] Katalog Gerakan (mobile 360px): kartu tampil horizontal (cover kecil di kiri, info di kanan) dan tombol "Lihat Detail" tetap selebar kartu.
+- [ ] Stepper Onboarding: semua judul langkah terbaca utuh tanpa elipsis di 360px.
 
 ## Catatan baseline
 

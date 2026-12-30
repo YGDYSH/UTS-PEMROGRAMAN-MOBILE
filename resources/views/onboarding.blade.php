@@ -259,7 +259,7 @@
                             <div class="min-w-0">
                                 <span class="block text-[10px] font-headline font-bold uppercase tracking-wider"
                                     x-bind:class="step === {{ $num }} ? 'text-primary-dark' : 'text-muted'">Langkah {{ $num }}</span>
-                                <span class="block text-xs sm:text-sm font-headline font-bold truncate text-navy">{{ $item['title'] }}</span>
+                                <span class="block text-xs sm:text-sm font-headline font-bold text-navy leading-snug">{{ $item['title'] }}</span>
                             </div>
                         </div>
                     @endforeach

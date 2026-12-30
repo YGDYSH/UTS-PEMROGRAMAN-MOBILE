@@ -356,3 +356,8 @@ Lanjutan (detail program, riwayat, sesi):
 - **Filter Bulan di Riwayat Latihan:** input `type="month"` (yang tampil sebagai `--------- ----` di Chrome) diganti `<select>` "Semua bulan" + 12 bulan terakhir yang terbaca ("Desember 2026"); nilai yang sedang aktif di URL tetap dipertahankan, dan ringkasan filter memakai nama bulan yang sama.
 - **Label lipatan di Sesi Latihan:** "Catat beban & reps (opsional)" tidak terpotong elipsis lagi; "Opsional" pindah ke sisi kanan sejajar chevron, berganti menjadi "N terisi" saat sudah ada isian.
 - Test regresi: `tests/Feature/UiPolishStageFiveTest.php` (2 test, 16 assertion) untuk judul `&` dan filter bulan.
+
+Lanjutan (katalog gerakan & onboarding):
+
+- **Kartu katalog gerakan lebih padat di mobile:** di bawah breakpoint `sm`, kartu berubah menjadi baris horizontal (cover persegi 96px di kiri, badge/judul/otot/alat di kanan, tombol "Lihat Detail" lebar penuh di bawah). Satu layar kini memuat sekitar 2–3 kartu alih-alih 1 kartu; tampilan desktop (`sm+`) tetap kartu vertikal di tengah.
+- **Label stepper onboarding tidak terpotong:** judul langkah di stepper (mis. "Tujuan & Target", "Alat Latihan") tidak lagi memakai `truncate`; teks boleh turun baris rata kiri sehingga tidak ada elipsis di 360px.

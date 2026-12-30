@@ -197,55 +197,64 @@
                     <article class="relative bg-white rounded-card border border-slate-100 shadow-card overflow-hidden flex flex-col">
                         <x-favorite-button :exercise="$exercise"
                             :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)"
-                            class="absolute top-3 right-3 z-20 shadow-sm" />
+                            class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 shadow-sm" />
 
-                        <div class="p-4 sm:p-5 flex-1 flex flex-col items-center text-center">
-                            <a href="{{ $catalogUrl }}"
-                                class="block w-full max-w-sm mx-auto rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                                aria-label="Lihat detail gerakan {{ $exerciseName }}">
-                                <x-exercise-cover :exercise="$exercise" ratio="aspect-video"
-                                    class="group-hover:border-primary/50 transition" />
-                            </a>
-
-                            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
-                                <x-badge :tone="$difficultyTones[$exerciseLevel] ?? 'gray'">
-                                    {{ $difficultyLabels[$exerciseLevel] ?? ucfirst($exerciseLevel) }}
-                                </x-badge>
-                                <x-badge :tone="$isActive ? 'green' : 'yellow'" dot>
-                                    {{ $isActive ? 'Aktif' : 'Nonaktif' }}
-                                </x-badge>
-                                @if (! empty($exercise->category))
-                                    <x-badge tone="gray">
-                                        <x-icon name="list" class="w-3 h-3" />
-                                        {{ $exercise->category }}
-                                    </x-badge>
-                                @endif
+                        <div class="p-3 flex-1 flex gap-3 sm:p-5 sm:block">
+                            <div class="relative w-24 h-24 shrink-0 sm:w-full sm:h-auto">
+                                <a href="{{ $catalogUrl }}"
+                                    class="block w-full h-full sm:max-w-sm sm:mx-auto rounded-xl sm:rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                    aria-label="Lihat detail gerakan {{ $exerciseName }}">
+                                    <x-exercise-cover :exercise="$exercise" ratio="aspect-square sm:aspect-video"
+                                        rounded="rounded-xl sm:rounded-2xl"
+                                        icon-size="w-7 h-7 sm:w-10 sm:h-10"
+                                        label-class="hidden sm:block"
+                                        class="h-full group-hover:border-primary/50 transition" />
+                                </a>
                             </div>
 
-                            <h2 class="mt-2 font-headline font-bold text-navy text-base sm:text-lg leading-snug">
-                                <a href="{{ $catalogUrl }}" class="hover:text-primary-dark transition">{{ $exerciseName }}</a>
-                            </h2>
-                            <p class="mt-0.5 text-xs text-muted">{{ $exercise->primary_muscle ?? 'Full Body' }}</p>
+                            <div class="min-w-0 flex-1 sm:mt-3.5 sm:flex sm:flex-col sm:items-center sm:text-center">
+                                <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 pr-10 sm:justify-center sm:pr-0">
+                                    <x-badge :tone="$difficultyTones[$exerciseLevel] ?? 'gray'">
+                                        {{ $difficultyLabels[$exerciseLevel] ?? ucfirst($exerciseLevel) }}
+                                    </x-badge>
+                                    <span class="hidden sm:inline-flex">
+                                        <x-badge :tone="$isActive ? 'green' : 'yellow'" dot>
+                                            {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                                        </x-badge>
+                                    </span>
+                                    @if (! empty($exercise->category))
+                                        <x-badge tone="gray">
+                                            <x-icon name="list" class="w-3 h-3" />
+                                            {{ $exercise->category }}
+                                        </x-badge>
+                                    @endif
+                                </div>
 
-                            @if (! empty($exercise->description))
-                                <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    {{ \Illuminate\Support\Str::limit((string) $exercise->description, 140) }}
-                                </p>
-                            @endif
+                                <h2 class="mt-1.5 sm:mt-2 font-headline font-bold text-navy text-sm sm:text-base lg:text-lg leading-snug pr-10 sm:pr-0">
+                                    <a href="{{ $catalogUrl }}" class="hover:text-primary-dark transition">{{ $exerciseName }}</a>
+                                </h2>
+                                <p class="mt-0.5 text-[11px] sm:text-xs text-muted">{{ $exercise->primary_muscle ?? 'Full Body' }}</p>
 
-                            <div class="mt-3 flex flex-wrap justify-center gap-1.5">
-                                <x-badge tone="gray">
-                                    <x-icon name="dumbbell" class="w-3.5 h-3.5" />
-                                    {{ \Illuminate\Support\Str::limit($toolLabel, 40) }}
-                                </x-badge>
-                                <x-badge tone="gray">
-                                    <x-icon name="clock" class="w-3.5 h-3.5" />
-                                    &plusmn; {{ $estimateMinutes($exercise) }} menit
-                                </x-badge>
+                                @if (! empty($exercise->description))
+                                    <p class="hidden sm:block mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        {{ \Illuminate\Support\Str::limit((string) $exercise->description, 140) }}
+                                    </p>
+                                @endif
+
+                                <div class="mt-2 sm:mt-3 flex flex-wrap gap-1.5 sm:justify-center">
+                                    <x-badge tone="gray">
+                                        <x-icon name="dumbbell" class="w-3.5 h-3.5" />
+                                        {{ \Illuminate\Support\Str::limit($toolLabel, 40) }}
+                                    </x-badge>
+                                    <x-badge tone="gray">
+                                        <x-icon name="clock" class="w-3.5 h-3.5" />
+                                        &plusmn; {{ $estimateMinutes($exercise) }} menit
+                                    </x-badge>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <div class="px-3 pb-3 sm:px-5 sm:pb-5">
                             <x-button href="{{ $catalogUrl }}" variant="outline" size="md" class="w-full">
                                 <x-icon name="eye" class="w-4 h-4" />
                                 Lihat Detail
