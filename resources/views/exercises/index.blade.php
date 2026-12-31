@@ -28,23 +28,12 @@
         'intermediate' => 'Menengah',
         'advanced' => 'Lanjut',
     ];
-    $difficultyTones = [
-        'beginner' => 'green',
-        'intermediate' => 'yellow',
-        'advanced' => 'red',
-    ];
-
-    $estimateMinutes = function ($exercise) {
-        $sets = max(1, (int) ($exercise->sets_default ?? 3));
-        $seconds = max(15, (int) ($exercise->duration_seconds ?? 45));
-        return max(1, (int) ceil($sets * ($seconds + 45) / 60));
-    };
 @endphp
 
 <x-app-layout title="Semua Gerakan">
     <div class="space-y-5">
         <x-page-header title="Semua Gerakan"
-            subtitle="Jelajahi seluruh gerakan latihan lengkap dengan gambar dan panduan cara melakukannya.">
+            subtitle="Jelajahi seluruh gerakan latihan lengkap dengan panduan cara melakukannya.">
             <x-slot:actions>
                 <x-button href="{{ route('recommendations') }}" variant="outline" size="md">
                     <x-icon name="target" class="w-4 h-4" />
@@ -117,7 +106,7 @@
             {{-- FILTER CEPAT: SESUAI ALAT SAYA & FAVORIT --}}
             <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                 <label for="exercise-suitable"
-                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-xs sm:text-sm font-semibold transition {{ $suitable ? 'border-primary bg-primary/5 text-primary-dark' : 'border-slate-200 bg-white text-navy hover:border-primary/50' }}">
+                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-sm font-semibold transition {{ $suitable ? 'border-primary bg-primary/5 text-primary-dark' : 'border-slate-200 bg-white text-navy hover:border-primary/50' }}">
                     <input id="exercise-suitable" type="checkbox" name="suitable" value="1" @checked($suitable)
                         class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
                     <x-icon name="dumbbell" class="w-4 h-4 shrink-0" />
@@ -125,7 +114,7 @@
                 </label>
 
                 <label for="exercise-favorite"
-                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-xs sm:text-sm font-semibold transition {{ $favorite ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-navy hover:border-rose-200' }}">
+                    class="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border cursor-pointer text-sm font-semibold transition {{ $favorite ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-navy hover:border-rose-200' }}">
                     <input id="exercise-favorite" type="checkbox" name="favorite" value="1" @checked($favorite)
                         class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
                     <x-icon :name="$favorite ? 'heart-filled' : 'heart'" class="w-4 h-4 shrink-0" />
@@ -136,7 +125,7 @@
                 </label>
 
                 @if (! empty($userTools))
-                    <p class="text-[11px] text-muted leading-snug sm:ml-auto">
+                    <p class="text-sm text-muted leading-snug sm:ml-auto">
                         Alat saya: <span class="font-medium text-slate-600">{{ implode(', ', $userTools) }}</span>
                     </p>
                 @endif
@@ -144,9 +133,9 @@
         </form>
 
         @if ($hasFilter)
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
                 <p>
-                    Menampilkan <strong class="text-navy">{{ $fromItem }}–{{ $toItem }}</strong>
+                    Menampilkan <strong class="text-navy">{{ $fromItem }}-{{ $toItem }}</strong>
                     dari <strong class="text-navy">{{ $totalExercises }}</strong> gerakan sesuai filter.
                 </p>
                 <a href="{{ route('exercises.index') }}"
@@ -156,7 +145,7 @@
                 </a>
             </div>
         @else
-            <p class="text-xs text-muted">
+            <p class="text-sm text-muted">
                 Menampilkan <strong class="text-navy">{{ $totalExercises }}</strong> gerakan lengkap.
             </p>
         @endif
@@ -183,84 +172,15 @@
         @else
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 items-stretch">
                 @foreach ($exerciseItems as $exercise)
-                    @php
-                        $exerciseName = $exercise->name ?? 'Latihan';
-                        $exerciseLevel = (string) ($exercise->difficulty ?? 'beginner');
-                        $isActive = (bool) ($exercise->is_active ?? true);
-                        $tools = array_values(array_filter(
-                            (array) ($exercise->required_tools ?? []),
-                            fn ($tool) => is_string($tool) && trim($tool) !== ''
-                        ));
-                        $toolLabel = $tools !== [] ? implode(', ', $tools) : 'Tanpa Alat';
-                        $catalogUrl = route('exercises.show', $exercise);
-                    @endphp
-                    <article class="relative bg-white rounded-card border border-slate-100 shadow-card overflow-hidden flex flex-col">
-                        <x-favorite-button :exercise="$exercise"
-                            :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)"
-                            class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 shadow-sm" />
-
-                        <div class="p-3 flex-1 flex gap-3 sm:p-5 sm:block">
-                            <div class="relative w-24 h-24 shrink-0 sm:w-full sm:h-auto">
-                                <a href="{{ $catalogUrl }}"
-                                    class="block w-full h-full sm:max-w-sm sm:mx-auto rounded-xl sm:rounded-2xl group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                                    aria-label="Lihat detail gerakan {{ $exerciseName }}">
-                                    <x-exercise-cover :exercise="$exercise" ratio="aspect-square sm:aspect-video"
-                                        rounded="rounded-xl sm:rounded-2xl"
-                                        icon-size="w-7 h-7 sm:w-10 sm:h-10"
-                                        label-class="hidden sm:block"
-                                        class="h-full group-hover:border-primary/50 transition" />
-                                </a>
-                            </div>
-
-                            <div class="min-w-0 flex-1 sm:mt-3.5 sm:flex sm:flex-col sm:items-center sm:text-center">
-                                <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 pr-10 sm:justify-center sm:pr-0">
-                                    <x-badge :tone="$difficultyTones[$exerciseLevel] ?? 'gray'">
-                                        {{ $difficultyLabels[$exerciseLevel] ?? ucfirst($exerciseLevel) }}
-                                    </x-badge>
-                                    <span class="hidden sm:inline-flex">
-                                        <x-badge :tone="$isActive ? 'green' : 'yellow'" dot>
-                                            {{ $isActive ? 'Aktif' : 'Nonaktif' }}
-                                        </x-badge>
-                                    </span>
-                                    @if (! empty($exercise->category))
-                                        <x-badge tone="gray">
-                                            <x-icon name="list" class="w-3 h-3" />
-                                            {{ $exercise->category }}
-                                        </x-badge>
-                                    @endif
-                                </div>
-
-                                <h2 class="mt-1.5 sm:mt-2 font-headline font-bold text-navy text-sm sm:text-base lg:text-lg leading-snug pr-10 sm:pr-0">
-                                    <a href="{{ $catalogUrl }}" class="hover:text-primary-dark transition">{{ $exerciseName }}</a>
-                                </h2>
-                                <p class="mt-0.5 text-[11px] sm:text-xs text-muted">{{ $exercise->primary_muscle ?? 'Full Body' }}</p>
-
-                                @if (! empty($exercise->description))
-                                    <p class="hidden sm:block mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                        {{ \Illuminate\Support\Str::limit((string) $exercise->description, 140) }}
-                                    </p>
-                                @endif
-
-                                <div class="mt-2 sm:mt-3 flex flex-wrap gap-1.5 sm:justify-center">
-                                    <x-badge tone="gray">
-                                        <x-icon name="dumbbell" class="w-3.5 h-3.5" />
-                                        {{ \Illuminate\Support\Str::limit($toolLabel, 40) }}
-                                    </x-badge>
-                                    <x-badge tone="gray">
-                                        <x-icon name="clock" class="w-3.5 h-3.5" />
-                                        &plusmn; {{ $estimateMinutes($exercise) }} menit
-                                    </x-badge>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="px-3 pb-3 sm:px-5 sm:pb-5">
-                            <x-button href="{{ $catalogUrl }}" variant="outline" size="md" class="w-full">
+                    <x-exercise-card :exercise="$exercise"
+                        :favorited="in_array((int) ($exercise->getKey() ?? 0), $favoriteIds, true)">
+                        <x-slot:action>
+                            <x-button href="{{ route('exercises.show', $exercise) }}" variant="outline" size="md" class="w-full">
                                 <x-icon name="eye" class="w-4 h-4" />
                                 Lihat Detail
                             </x-button>
-                        </div>
-                    </article>
+                        </x-slot:action>
+                    </x-exercise-card>
                 @endforeach
             </div>
 

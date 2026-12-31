@@ -1,14 +1,14 @@
-@if ($paginator->hasPages())
+﻿@if ($paginator->hasPages())
     @php
-        $baseLink = 'min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-button border text-xs sm:text-sm font-headline font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
+        $baseLink = 'min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-button border text-sm font-headline font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
         $activeLink = $baseLink . ' border-slate-300 bg-white text-navy hover:border-primary hover:text-primary-dark';
         $disabledLink = $baseLink . ' border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed';
-        $pageBase = 'min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-button border text-xs sm:text-sm font-headline font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
+        $pageBase = 'min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-button border text-sm font-headline font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
     @endphp
 
     <nav role="navigation" aria-label="Navigasi halaman"
         class="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p class="text-xs text-muted">
+        <p class="text-sm text-muted">
             Menampilkan
             <strong class="text-navy">{{ $paginator->firstItem() ?? 0 }}</strong>&ndash;<strong class="text-navy">{{ $paginator->lastItem() ?? 0 }}</strong>
             dari <strong class="text-navy">{{ $paginator->total() }}</strong> data

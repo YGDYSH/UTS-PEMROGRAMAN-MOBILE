@@ -100,7 +100,7 @@ class UiPolishStageOneTest extends TestCase
         $this->assertSame(1, substr_count($response->getContent(), 'Mulai Latihan'));
     }
 
-    public function test_exercise_without_image_shows_category_placeholder_on_catalog(): void
+    public function test_exercise_without_image_shows_neutral_placeholder_on_catalog(): void
     {
         $user = User::factory()->create([
             'role' => 'user',
@@ -122,8 +122,9 @@ class UiPolishStageOneTest extends TestCase
 
         $this->actingAs($user)->get(route('exercises.index'))
             ->assertOk()
-            ->assertSee('Ilustrasi Kekuatan')
-            ->assertSee('data-exercise-fallback', false);
+            ->assertSee('data-exercise-fallback', false)
+            ->assertSee('data-exercise-placeholder', false)
+            ->assertDontSee('Ilustrasi Kekuatan');
     }
 
     public function test_explore_preview_route_renders_in_local_environment(): void

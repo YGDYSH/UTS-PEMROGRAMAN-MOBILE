@@ -24,12 +24,12 @@
 
     {{-- ALAT --}}
     <fieldset>
-        <legend class="text-xs sm:text-sm font-headline font-bold text-navy">Alat yang Kamu Miliki</legend>
-        <p class="mt-0.5 text-[11px] text-muted leading-relaxed">Latihan tanpa alat selalu tersedia.</p>
+        <legend class="text-sm font-headline font-bold text-navy">Alat yang Kamu Miliki</legend>
+        <p class="mt-0.5 text-sm text-muted leading-relaxed">Latihan tanpa alat selalu tersedia.</p>
         <div class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/50 px-3">
             @foreach ($equipmentNames as $tool)
                 <label for="{{ $idPrefix }}-tool-{{ $loop->index }}"
-                    class="flex items-start gap-2.5 min-h-11 py-2.5 cursor-pointer text-xs sm:text-sm text-navy">
+                    class="flex items-start gap-2.5 min-h-11 py-2.5 cursor-pointer text-sm text-navy">
                     <input id="{{ $idPrefix }}-tool-{{ $loop->index }}" type="checkbox" name="tools[]"
                         value="{{ $tool }}" @checked(in_array($tool, $userTools, true))
                         class="mt-0.5 w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
@@ -41,12 +41,12 @@
 
     {{-- KONDISI --}}
     <fieldset>
-        <legend class="text-xs sm:text-sm font-headline font-bold text-navy">Kondisi Tubuh / Sendi</legend>
-        <p class="mt-0.5 text-[11px] text-muted leading-relaxed">Gerakan yang berisiko untuk kondisi ini akan disembunyikan.</p>
+        <legend class="text-sm font-headline font-bold text-navy">Kondisi Tubuh / Sendi</legend>
+        <p class="mt-0.5 text-sm text-muted leading-relaxed">Gerakan yang berisiko untuk kondisi ini akan disembunyikan.</p>
         <div class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/50 px-3">
             @foreach ($conditionNames as $condition)
                 <label for="{{ $idPrefix }}-condition-{{ $loop->index }}"
-                    class="flex items-start gap-2.5 min-h-11 py-2.5 cursor-pointer text-xs sm:text-sm text-navy">
+                    class="flex items-start gap-2.5 min-h-11 py-2.5 cursor-pointer text-sm text-navy">
                     <input id="{{ $idPrefix }}-condition-{{ $loop->index }}" type="checkbox" name="conditions[]"
                         value="{{ $condition }}" @checked(in_array($condition, $userConditions, true))
                         class="mt-0.5 w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/40 accent-emerald-600">
@@ -58,7 +58,7 @@
 
     {{-- KELOMPOK OTOT --}}
     <fieldset>
-        <legend class="text-xs sm:text-sm font-headline font-bold text-navy">Kelompok Otot Target</legend>
+        <legend class="text-sm font-headline font-bold text-navy">Kelompok Otot Target</legend>
         <div class="mt-2 flex flex-wrap gap-2">
             <x-chip type="radio" name="muscle" value="" :checked="$muscleFilter === ''">
                 Semua
@@ -74,7 +74,7 @@
     {{-- LEVEL & DURASI --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
         <div>
-            <label for="{{ $idPrefix }}-level" class="block mb-1.5 text-xs sm:text-sm font-headline font-bold text-navy">
+            <label for="{{ $idPrefix }}-level" class="block mb-1.5 text-sm font-headline font-bold text-navy">
                 Tingkat Kesulitan
             </label>
             <div class="relative">
@@ -90,7 +90,7 @@
         </div>
 
         <div>
-            <label for="{{ $idPrefix }}-duration" class="block mb-1.5 text-xs sm:text-sm font-headline font-bold text-navy">
+            <label for="{{ $idPrefix }}-duration" class="block mb-1.5 text-sm font-headline font-bold text-navy">
                 Estimasi Durasi
             </label>
             <div class="relative">

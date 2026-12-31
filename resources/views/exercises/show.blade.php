@@ -47,22 +47,22 @@
 
                 <div class="p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-center gap-1.5">
-                        <x-badge :tone="$difficultyTones[$difficulty] ?? 'gray'">
+                        <x-badge :tone="$difficultyTones[$difficulty] ?? 'gray'" size="md">
                             {{ $difficultyLabels[$difficulty] ?? ucfirst($difficulty) }}
                         </x-badge>
-                        <x-badge :tone="$isActive ? 'green' : 'yellow'" dot>
-                            {{ $isActive ? 'Aktif' : 'Nonaktif' }}
-                        </x-badge>
+                        @if (! $isActive)
+                            <x-badge tone="yellow" dot size="md">Nonaktif</x-badge>
+                        @endif
                         @if (! empty($exercise->category))
-                            <x-badge tone="gray">
-                                <x-icon name="list" class="w-3 h-3" />
+                            <x-badge tone="gray" size="md">
+                                <x-icon name="list" class="w-3.5 h-3.5" />
                                 {{ $exercise->category }}
                             </x-badge>
                         @endif
                     </div>
 
                     @if (! $isActive)
-                        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-center text-xs text-amber-900 leading-relaxed">
+                        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-center text-sm text-amber-900 leading-relaxed">
                             Gerakan ini sedang tidak ditampilkan di rekomendasi, tetapi detail lengkapnya tetap bisa kamu lihat.
                         </p>
                     @endif
@@ -78,7 +78,7 @@
                             <ol class="mt-3 space-y-2.5">
                                 @foreach ($instructionLines as $line)
                                     <li class="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
-                                        <span class="mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-primary-dark flex items-center justify-center text-[11px] font-bold shrink-0"
+                                        <span class="mt-0.5 w-6 h-6 rounded-full bg-primary/10 text-primary-dark flex items-center justify-center text-sm font-bold shrink-0"
                                             aria-hidden="true">{{ $loop->iteration }}</span>
                                         <span>{{ $line }}</span>
                                     </li>
@@ -95,7 +95,7 @@
         <aside class="lg:col-span-4 min-w-0 space-y-5">
             <section class="bg-white rounded-card border border-slate-100 shadow-card p-5 space-y-4">
                 <h2 class="font-headline font-bold text-navy text-base">Setelan Latihan</h2>
-                <dl class="grid grid-cols-2 gap-3 text-xs">
+                <dl class="grid grid-cols-2 gap-3 text-sm">
                     <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
                         <dt class="text-muted">Durasi</dt>
                         <dd class="mt-0.5 font-headline font-bold text-navy text-sm">
@@ -122,12 +122,12 @@
                     <h2 class="font-headline font-bold text-navy text-base">Alat yang Dibutuhkan</h2>
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         @forelse ($tools as $tool)
-                            <x-badge tone="gray">
-                                <x-icon name="dumbbell" class="w-3 h-3" />
+                            <x-badge tone="gray" size="md">
+                                <x-icon name="dumbbell" class="w-3.5 h-3.5" />
                                 {{ $tool }}
                             </x-badge>
                         @empty
-                            <p class="text-xs text-muted">Tidak membutuhkan alat khusus.</p>
+                            <p class="text-sm text-muted">Tidak membutuhkan alat khusus.</p>
                         @endforelse
                     </div>
                 </div>
@@ -136,12 +136,12 @@
                     <h2 class="font-headline font-bold text-navy text-base">Kondisi yang Perlu Dihindari</h2>
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         @forelse ($contraindicated as $condition)
-                            <x-badge tone="yellow">
-                                <x-icon name="shield" class="w-3 h-3" />
+                            <x-badge tone="yellow" size="md">
+                                <x-icon name="shield" class="w-3.5 h-3.5" />
                                 {{ $condition }}
                             </x-badge>
                         @empty
-                            <p class="text-xs text-muted">Aman untuk semua kondisi tubuh.</p>
+                            <p class="text-sm text-muted">Aman untuk semua kondisi tubuh.</p>
                         @endforelse
                     </div>
                 </div>
@@ -149,10 +149,6 @@
 
             <section class="bg-white rounded-card border border-slate-100 shadow-card p-5 space-y-2.5">
                 <x-favorite-button :exercise="$exercise" :favorited="$isFavorited ?? false" with-label full-width />
-                <x-button href="{{ $addToProgramUrl }}" variant="primary" size="md" class="w-full">
-                    <x-icon name="plus" class="w-4 h-4" />
-                    Tambah ke Program
-                </x-button>
                 <x-button href="{{ route('recommendations') }}" variant="outline" size="md" class="w-full">
                     <x-icon name="target" class="w-4 h-4" />
                     Lihat Rekomendasi
